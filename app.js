@@ -419,7 +419,7 @@ function renderDoctors() {
     const availToday = typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true;
     const availBadge = availToday
       ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-mint0"></span> Aaj Available</span>`
-      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200">Aaj Slot Full</span>`;
+      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Aaj Slot Full</span>`;
     return `
     <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
       <div class="flex items-start justify-between gap-3">

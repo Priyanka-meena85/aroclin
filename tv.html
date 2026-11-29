@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B4F6C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-app.svg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <title>CareWell Clinic · Waiting Room TV Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { tealbrand: "#0B4F6C", mint: "#F0F7FF" },
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"], display: ["Fraunces", "Georgia", "serif"] }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#091322] text-slate-100 font-sans min-h-screen flex flex-col justify-between p-6 sm:p-10 select-none">
+  <!-- Top Bar -->
+  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-900/60 pb-5">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-[#0B4F6C] border border-sky-400/30 flex items-center justify-center font-display text-3xl font-bold text-white shadow-lg">
+        +
+      </div>
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">CareWell Clinic · Live OPD Token Board</h1>
+        <p class="text-sm text-sky-300 font-medium">214, MG Road, Camp, Pune · Please wait in lounge until your token flashes</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="button" id="tv-voice-btn" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-400 transition shadow-md">
+        Announce Token (Hindi / EN)
+      </button>
+      <div class="px-4 py-2 rounded-xl bg-[#0F2236] border border-sky-800 text-right">
+        <span id="tv-clock" class="font-mono text-xl font-bold text-white block leading-none">--:--</span>
+        <span id="tv-date" class="text-[11px] text-sky-300 font-medium">Loading...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Now Serving + Next 3 -->
+  <main class="my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+    <section class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-[#0B4F6C] to-[#0F2236] border-2 border-amber-400/60 p-8 sm:p-12 flex flex-col justify-between shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-widest">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-950 animate-ping"></span> Now Serving
+        </span>
+        <span id="tv-room-badge" class="font-mono text-sm sm:text-base font-bold text-sky-200 bg-white/10 px-4 py-1.5 rounded-xl border border-white/15">
+          OPD Room 1
+        </span>
+      </div>
+
+      <div class="my-8 text-center">
+        <p class="text-sm uppercase tracking-[0.25em] text-sky-200 font-semibold">Token Number</p>
+        <div id="tv-now-token" class="token-pulse-anim inline-block font-display text-8xl sm:text-9xl font-bold text-white mt-2 tracking-tight">
+          #8
+        </div>
+        <h2 id="tv-now-patient" class="font-display text-3xl sm:text-4xl font-bold text-amber-300 mt-4">Ritu Sharma</h2>
+        <p id="tv-now-doctor" class="text-lg text-sky-100 mt-1 font-medium">Dr. Ananya Rao · General Physician</p>
+      </div>
+
+      <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs sm:text-sm text-sky-200">
+        <span>Kripya apna token number aane par OPD room me jaayein</span>
+        <span class="font-mono text-amber-300 font-semibold">Est. Wait: ~12 min/patient</span>
+      </div>
+    </section>
+
+    <section class="lg:col-span-5 rounded-3xl bg-[#111E33] border border-sky-900/70 p-8 flex flex-col justify-between shadow-xl">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-sky-900/70">
+          <h3 class="font-display text-2xl font-bold text-white">Next in Queue</h3>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0F2236] text-sky-300 border border-sky-800">Be Ready</span>
+        </div>
+        <div id="tv-next-list" class="mt-6 space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="mt-6 p-4 rounded-2xl bg-[#0F2236] border border-sky-800/80 text-xs text-sky-200 flex items-center justify-between">
+        <span>Emergency / Senior Citizen?</span>
+        <span class="font-bold text-amber-300">Please inform Front Desk</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="flex flex-wrap items-center justify-between gap-2 text-xs text-sky-300/80 border-t border-sky-900/60 pt-4">
+    <span>CareWell Clinic TV Display · Auto-syncs live with Front Desk &amp; Doctor Console</span>
+    <a href="/receptionist" class="text-amber-300 hover:underline font-semibold">← Back to Receptionist Desk</a>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      let lastSpokenToken = null;
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function announceToken(tokenNum, doctorName) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(
+          `Token number ${tokenNum}, please proceed to ${doctorName}. Token number ${tokenNum}.`
+        );
+        msg.lang = "en-IN";
+        msg.rate = 0.92;
+        window.speechSynthesis.speak(msg);
+      }
+
+      function renderTV() {
+        const now = new Date();
+        const clockEl = document.getElementById("tv-clock");
+        const dateEl = document.getElementById("tv-date");
+        if (clockEl) clockEl.textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        if (dateEl) dateEl.textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+        const queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        const tokenNum = Number(queueState.currentToken) || 8;
+        const doctors = window.CareWellData?.doctors || [];
+        const doc = doctors.find((d) => d.id === (queueState.doctorId || "ananya-rao")) || doctors[0];
+
+        const today = now.toISOString().split("T")[0];
+        const appts = readJson("carewell_appointments", []);
+        const activeList = appts
+          .filter((a) => (a.date === today || !a.date) && a.status !== "cancelled" && a.status !== "done" && a.status !== "noshow")
+          .sort((a, b) => (Number(a.tokenNo) || 999) - (Number(b.tokenNo) || 999));
+
+        const currentAppt = activeList.find((a) => Number(a.tokenNo) === tokenNum) || activeList[0];
+        const nextThree = activeList.filter((a) => Number(a.tokenNo) > tokenNum).slice(0, 3);
+
+        document.getElementById("tv-now-token").textContent = `#${tokenNum}`;
+        document.getElementById("tv-now-patient").textContent = currentAppt ? currentAppt.patientName : "OPD Consultation Active";
+        document.getElementById("tv-now-doctor").textContent = doc ? `${doc.name} · ${doc.specialty}` : "Dr. Ananya Rao · General Physician";
+        document.getElementById("tv-room-badge").textContent = doc && doc.id === "vikram-shah" ? "OPD Room 2" : "OPD Room 1";
+
+        const nextBox = document.getElementById("tv-next-list");
+        if (nextBox) {
+          if (nextThree.length === 0) {
+            nextBox.innerHTML = [1, 2, 3].map((offset) => `
+              <div class="p-4 rounded-2xl bg-[#0F2236] border border-sky-800/70 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <span class="px-3.5 py-2 rounded-xl bg-[#0B4F6C] text-white font-mono text-xl font-bold">#${tokenNum + offset}</span>
+                  <div>
+                    <p class="font-bold text-white text-base">Upcoming Slot</p>
+                    <p class="text-xs text-sky-300">Please keep reports ready</p>
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-amber-300">~${offset * 12} min</span>
+              </div>
+            `).join("");
+          } else {
+            nextBox.innerHTML = nextThree.map((a, idx) => {
+              const d = doctors.find((x) => x.id === a.doctorId);
+              return `
+                <div class="p-4 rounded-2xl bg-[#0F2236] border border-sky-800/70 flex items-center justify-between">
+                  <div class="flex items-center gap-4">
+                    <span class="px-3.5 py-2 rounded-xl bg-[#0B4F6C] text-white font-mono text-xl font-bold">#${a.tokenNo || tokenNum + idx + 1}</span>
+                    <div>
+                      <p class="font-bold text-white text-base">${a.patientName}</p>
+                      <p class="text-xs text-sky-300">${d ? d.name : "OPD Doctor"} · ${a.slot || "Walk-in"}</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${a.status === "checked-in" ? "bg-amber-500 text-slate-950" : "bg-white/10 text-sky-200"}">
+                    ${a.status === "checked-in" ? "Checked-in" : "Scheduled"}
+                  </span>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        if (lastSpokenToken !== null && lastSpokenToken !== tokenNum) {
+          announceToken(tokenNum, doc ? doc.name : "Doctor OPD Room");
+        }
+        lastSpokenToken = tokenNum;
+      }
+
+      document.getElementById("tv-voice-btn")?.addEventListener("click", () => {
+        const queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        const doctors = window.CareWellData?.doctors || [];
+        const doc = doctors.find((d) => d.id === (queueState.doctorId || "ananya-rao")) || doctors[0];
+        announceToken(Number(queueState.currentToken) || 8, doc ? doc.name : "Doctor OPD Room");
+      });
+
+      window.addEventListener("storage", renderTV);
+      renderTV();
+      setInterval(renderTV, 3000);
+    })();
+  </script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>

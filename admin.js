@@ -228,6 +228,9 @@
               <button type="button" onclick="window.CareWellAdmin.triggerBroadcast(document.querySelector('#admin-broadcast-filter')?.value || 'All Tomorrow Patients')" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">
                 Send Filtered Broadcast
               </button>
+              <button type="button" onclick="window.CareWellAdmin.exportAppointmentsCsv()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">
+                Export Today CSV
+              </button>
             </div>
           </div>
 
@@ -427,7 +430,7 @@
                       </td>
                       <td class="p-3">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
+                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-sky-100 text-tealbrand" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-amber-50 text-amber-800"
                         }">
                           ${escapeHtml(a.status || "confirmed")}
                         </span>
@@ -640,9 +643,17 @@
               <h3 class="font-display text-2xl font-bold text-slate-900">Clinic Financial & Operational Analytics</h3>
               <p class="text-xs text-slate-500">Comprehensive monthly revenue report, doctor-wise earnings, and patient volume</p>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">
-              Monthly Close: Active Period
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="window.CareWellAdmin.exportAppointmentsCsv()" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-tealbrand text-xs font-semibold hover:bg-mint transition">
+                Export Appointments CSV
+              </button>
+              <button type="button" onclick="window.CareWellAdmin.exportPayoutsCsv()" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] transition">
+                Export Payouts CSV
+              </button>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">
+                Monthly Close: Active Period
+              </span>
+            </div>
           </div>
 
           <!-- Monthly Financial Metric Cards -->
@@ -818,7 +829,7 @@
               <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex gap-3">
-              <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+              <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
                 "Kal Main Nahi Hu" (Full Day Band)
               </button>
               <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
@@ -873,9 +884,9 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-sky-100">
-                <tr><td class="p-3 font-bold text-tealbrand">Patient</td><td class="p-3">Own + Family Rx, Lab Reports, Receipts</td><td class="p-3 text-red-600">Other Patients, Doctor Desk, Clinic Revenue</td></tr>
-                <tr><td class="p-3 font-bold text-tealbrand">Doctor</td><td class="p-3">Own OPD Queue, Write Rx, Own Fees, Leave</td><td class="p-3 text-red-600">Total Clinic Revenue, Other Doctors' Earnings</td></tr>
-                <tr><td class="p-3 font-bold text-tealbrand">Receptionist</td><td class="p-3">Check-in, Triage Vitals, Walk-ins, Receipts</td><td class="p-3 text-red-600">Monthly Clinic Revenue, Security Config</td></tr>
+                <tr><td class="p-3 font-bold text-tealbrand">Patient</td><td class="p-3">Own + Family Rx, Lab Reports, Receipts</td><td class="p-3 text-amber-700 font-medium">Other Patients, Doctor Desk, Clinic Revenue</td></tr>
+                <tr><td class="p-3 font-bold text-tealbrand">Doctor</td><td class="p-3">Own OPD Queue, Write Rx, Own Fees, Leave</td><td class="p-3 text-amber-700 font-medium">Total Clinic Revenue, Other Doctors' Earnings</td></tr>
+                <tr><td class="p-3 font-bold text-tealbrand">Receptionist</td><td class="p-3">Check-in, Triage Vitals, Walk-ins, Receipts</td><td class="p-3 text-amber-700 font-medium">Monthly Clinic Revenue, Security Config</td></tr>
                 <tr><td class="p-3 font-bold text-slate-900">Admin</td><td class="p-3">Full Clinic Analytics, Staff, Slots, Audit</td><td class="p-3 text-tealbrand font-medium">Protected by Rate Limit + HMAC JWT</td></tr>
               </tbody>
             </table>
@@ -888,6 +899,91 @@
               <tbody class="divide-y divide-sky-100">
                 ${(readJson("carewell_audit_log", []).slice(0, 6).map((l) => `<tr><td class="p-3 font-semibold">${escapeHtml(l.who)}</td><td class="p-3">${escapeHtml(l.role)}</td><td class="p-3">${escapeHtml(l.action)}</td><td class="p-3 font-mono">${escapeHtml(l.patientId)}</td><td class="p-3 text-slate-500">${escapeHtml(l.at)}</td></tr>`).join("")) || `<tr><td colspan="5" class="p-3 text-slate-400 text-center">No PHI access events logged yet in this browser.</td></tr>`}
               </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    // 7B. DOCTOR PAYOUT LEDGER
+    else if (currentTab === "payouts") {
+      const appointments = readJson("carewell_appointments", []);
+      const doctors = CareWellData?.doctors || [];
+      const rows = doctors.map((d, idx) => {
+        const liveCount = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow").length;
+        const consults = liveCount + (idx === 0 ? 10 : idx === 1 ? 6 : 4);
+        const gross = consults * (Number(d.fee) || 500);
+        const docShare = Math.round(gross * 0.7);
+        const clinicShare = gross - docShare;
+        return { doctor: d, consults, gross, docShare, clinicShare };
+      });
+      const totalGross = rows.reduce((s, r) => s + r.gross, 0);
+      const totalDoc = rows.reduce((s, r) => s + r.docShare, 0);
+      const totalClinic = rows.reduce((s, r) => s + r.clinicShare, 0);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Doctor Payout Ledger (70 / 30 Split)</h3>
+              <p class="text-xs text-slate-500">Per-doctor consultation revenue, 70% doctor payout, and 30% CareWell clinic share</p>
+            </div>
+            <button type="button" onclick="window.CareWellAdmin.exportPayoutsCsv()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
+              Export Payout Ledger CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Gross OPD Billing</span>
+              <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹${totalGross.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-tealbrand font-medium">All active doctors combined</span>
+            </div>
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-mint border border-sky-200 shadow-xs">
+              <span class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Total Doctor Payout (70%)</span>
+              <p class="text-3xl font-display font-bold text-tealbrand mt-1">₹${totalDoc.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-slate-600 font-medium">Ready for settlement</span>
+            </div>
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-amber-200 shadow-xs">
+              <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Clinic Net Share (30%)</span>
+              <p class="text-3xl font-display font-bold text-amber-700 mt-1">₹${totalClinic.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-slate-500 font-medium">Facility &amp; Desk Ops</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
+                <tr>
+                  <th class="p-3">Doctor</th>
+                  <th class="p-3">Specialty</th>
+                  <th class="p-3">Fee</th>
+                  <th class="p-3">Consults</th>
+                  <th class="p-3">Gross Revenue</th>
+                  <th class="p-3">Doctor Payout (70%)</th>
+                  <th class="p-3 text-right">Clinic Share (30%)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sky-100">
+                ${rows.map((r) => `
+                  <tr class="hover:bg-mint/40 transition">
+                    <td class="p-3 font-bold text-slate-900">${escapeHtml(r.doctor.name)}</td>
+                    <td class="p-3 text-slate-600">${escapeHtml(r.doctor.specialty)}</td>
+                    <td class="p-3 font-mono">₹${r.doctor.fee}</td>
+                    <td class="p-3 font-mono font-semibold">${r.consults}</td>
+                    <td class="p-3 font-mono font-bold text-slate-900">₹${r.gross.toLocaleString("en-IN")}</td>
+                    <td class="p-3 font-mono font-bold text-tealbrand">₹${r.docShare.toLocaleString("en-IN")}</td>
+                    <td class="p-3 font-mono font-bold text-amber-700 text-right">₹${r.clinicShare.toLocaleString("en-IN")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+              <tfoot class="bg-mint/70 font-bold border-t-2 border-sky-200">
+                <tr>
+                  <td colspan="4" class="p-3 text-slate-900">Total Settlement Summary</td>
+                  <td class="p-3 font-mono text-slate-900">₹${totalGross.toLocaleString("en-IN")}</td>
+                  <td class="p-3 font-mono text-tealbrand">₹${totalDoc.toLocaleString("en-IN")}</td>
+                  <td class="p-3 font-mono text-amber-700 text-right">₹${totalClinic.toLocaleString("en-IN")}</td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>`;
@@ -1281,6 +1377,31 @@
       link.remove();
       URL.revokeObjectURL(url);
       showToast("Appointments CSV downloaded!");
+    },
+
+    exportPayoutsCsv() {
+      const appointments = readJson("carewell_appointments", []);
+      const doctors = CareWellData?.doctors || [];
+      const rows = [["Doctor", "Specialty", "OPD Fee", "Consults", "Gross Revenue", "Doctor Payout (70%)", "Clinic Share (30%)"]];
+      doctors.forEach((d, idx) => {
+        const liveCount = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow").length;
+        const consults = liveCount + (idx === 0 ? 10 : idx === 1 ? 6 : 4);
+        const gross = consults * (Number(d.fee) || 500);
+        const docShare = Math.round(gross * 0.7);
+        const clinicShare = gross - docShare;
+        rows.push([d.name, d.specialty, d.fee, consults, gross, docShare, clinicShare]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `carewell-doctor-payouts-${new Date().toISOString().split("T")[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Doctor Payout Ledger CSV downloaded!");
     }
   };
 

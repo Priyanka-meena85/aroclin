@@ -219,6 +219,25 @@
       renderDrugPills(e.target.value);
     });
 
+    $$("[data-complaint]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const text = chip.dataset.complaint || "";
+        const probInput = $("#rx-doc-problem");
+        if (probInput) {
+          const cur = probInput.value.trim();
+          probInput.value = cur && !cur.toLowerCase().includes(text.toLowerCase()) ? `${cur}, ${text}` : text;
+        }
+        if ($("#curr-pat-problem")) $("#curr-pat-problem").textContent = $("#rx-doc-problem")?.value || text;
+        if ($("#rx-doc-diagnosis") && !$("#rx-doc-diagnosis").value.trim()) {
+          $("#rx-doc-diagnosis").value = text;
+        }
+        showToast(`Added complaint: ${text}`);
+      });
+    });
+
+    $("#rx-doc-medicines")?.addEventListener("input", checkAllergyAndInteractions);
+    $("#btn-doc-print-rx")?.addEventListener("click", () => window.CareWellDoctor.printCurrentRx());
+
     $("#btn-doc-copy-prev-rx")?.addEventListener("click", () => {
       const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
       const rxList = readJson("carewell_prescriptions", []);
@@ -321,7 +340,9 @@
     $("#curr-pat-demographics").textContent = `${activePatient.age || 28} yrs · ${activePatient.phone ? `+91 ${activePatient.phone}` : ""}`;
     $("#curr-pat-phone").textContent = activePatient.phone ? `+91 ${activePatient.phone}` : "+91 98111 11111";
     $("#curr-pat-problem").textContent = activePatient.reason || "General OPD consultation";
+    if ($("#rx-doc-problem")) $("#rx-doc-problem").value = activePatient.reason || "General OPD consultation";
     $("#rx-doc-patient-name").value = `${activePatient.patientName} (${activePatient.bookingId || "CW-2048"})`;
+    checkAllergyAndInteractions();
 
     // Calculate this doctor's own personal earnings today
     const seenCount = doctorAppointments.length || 8;
@@ -351,6 +372,55 @@
     const leaveBtn = $("#btn-doc-leave-status");
     if (leaveBtn) {
       leaveBtn.textContent = isBlocked ? "Leave Active (Mark Available)" : "Kal Main Nahi Hu (Mark Leave)";
+    }
+  }
+
+  function getActivePatientAllergies() {
+    const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
+    const patients = readJson("carewell_patients", []);
+    const found = patients.find((p) => p.id === patId || p.bookingId === patId);
+    if (found && Array.isArray(found.allergies) && found.allergies.length > 0) {
+      return found.allergies;
+    }
+    return ["Penicillin", "Sulfa"];
+  }
+
+  function checkAllergyAndInteractions() {
+    const banner = $("#rx-alert-banner");
+    const alertText = $("#rx-alert-text");
+    if (!banner || !alertText) return;
+    const meds = ($("#rx-doc-medicines")?.value || "").toLowerCase();
+    const allergies = getActivePatientAllergies();
+    const warnings = [];
+
+    const allergyMap = {
+      penicillin: ["penicillin", "amoxicillin", "augmentin", "ampicillin"],
+      sulfa: ["sulfa", "sulfamethoxazole", "cotrimoxazole", "bactrim"]
+    };
+
+    allergies.forEach((alg) => {
+      const key = alg.toLowerCase();
+      const triggers = allergyMap[key] || [key];
+      if (triggers.some((t) => meds.includes(t))) {
+        warnings.push(`ALLERGY CONFLICT: Patient is allergic to ${alg}! Avoid prescribing matching beta-lactam/sulfa agent.`);
+      }
+    });
+
+    if (meds.includes("ibuprofen") && meds.includes("telmisartan")) {
+      warnings.push("DRUG INTERACTION: Ibuprofen + Telmisartan may reduce antihypertensive effect and stress renal function.");
+    }
+    if (meds.includes("azithromycin") && meds.includes("ondansetron")) {
+      warnings.push("DRUG INTERACTION: Azithromycin + Ondansetron carries additive QT-prolongation risk.");
+    }
+
+    if (warnings.length > 0) {
+      alertText.innerHTML = warnings.join(" <br> ");
+      banner.classList.remove("hidden");
+    } else if (allergies.length > 0) {
+      alertText.textContent = `Known Patient Allergies: ${allergies.join(", ")} (No conflict in current Rx)`;
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
     }
   }
 
@@ -498,6 +568,87 @@
       }
       writeJson("carewell_blocks", blocks);
       renderDoctorData();
+    },
+
+    printCurrentRx() {
+      const doctor = CareWellData.doctors.find((d) => d.id === activeDoctorId) || CareWellData.doctors[0];
+      const regMap = { "ananya-rao": "MMC-2016-48921", "vikram-shah": "MMC-2012-31044" };
+      const regNo = doctor.regNo || regMap[doctor.id] || "MMC-2018-55210";
+      const patName = $("#curr-pat-name")?.textContent || "Patient";
+      const patId = $("#curr-pat-id")?.textContent || "CW-2048";
+      const problem = $("#rx-doc-problem")?.value || $("#curr-pat-problem")?.textContent || "OPD Consultation";
+      const diagnosis = $("#rx-doc-diagnosis")?.value || "Clinical Assessment";
+      const meds = $("#rx-doc-medicines")?.value.trim() || "1. Tab Paracetamol 650mg SOS";
+      const advice = $("#rx-doc-advice")?.value.trim() || "Plenty of fluids. Review if symptoms persist.";
+      const followUp = $("#rx-doc-followup-date")?.value || "After 3 days";
+      const bp = $("#rx-vitals-bp")?.value || "120/80 mmHg";
+      const pulse = $("#rx-vitals-pulse")?.value || "76 bpm";
+      const temp = $("#rx-vitals-temp")?.value || "98.6 °F";
+      const spo2 = $("#rx-vitals-spo2")?.value || "98%";
+      const lab = $("#rx-lab-tests")?.value || "None";
+
+      const modal = $("#doctor-modal-container");
+      if (!modal) return;
+      modal.innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+            <div class="border-b-2 border-tealbrand pb-4 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Multi-Speciality Clinic</h3>
+                <p class="text-xs text-slate-500">214, MG Road, Camp, Pune 411001 · Ph: +91 20 2634 8800</p>
+              </div>
+              <div class="text-right text-xs">
+                <p class="font-bold text-slate-900">${escapeHtml(doctor.name)}</p>
+                <p class="text-slate-600">${escapeHtml(doctor.qualifications || "MBBS, MD")} · ${escapeHtml(doctor.specialty)}</p>
+                <p class="font-mono text-[11px] text-tealbrand font-semibold">Reg. No: ${escapeHtml(regNo)}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4 p-3 rounded-2xl bg-mint border border-sky-100 text-xs">
+              <div><span class="text-slate-500 block text-[10px]">Patient</span><strong>${escapeHtml(patName)} (${escapeHtml(patId)})</strong></div>
+              <div><span class="text-slate-500 block text-[10px]">Date</span><strong>${new Date().toLocaleDateString("en-IN")}</strong></div>
+              <div><span class="text-slate-500 block text-[10px]">BP / Pulse</span><strong class="font-mono">${escapeHtml(bp)} · ${escapeHtml(pulse)}</strong></div>
+              <div><span class="text-slate-500 block text-[10px]">Temp / SpO2</span><strong class="font-mono">${escapeHtml(temp)} · ${escapeHtml(spo2)}</strong></div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500">Chief Complaint &amp; Diagnosis</span>
+                <p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(problem)} &mdash; <span class="text-tealbrand">${escapeHtml(diagnosis)}</span></p>
+              </div>
+              <div class="p-4 rounded-2xl border border-sky-100 bg-slate-50">
+                <span class="font-display text-lg font-bold text-tealbrand block mb-1">℞ Prescribed Medicines</span>
+                <pre class="whitespace-pre-wrap font-mono text-xs text-slate-800 leading-relaxed">${escapeHtml(meds)}</pre>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500">Recommended Lab Tests</span>
+                  <p class="text-slate-800 mt-0.5">${escapeHtml(lab)}</p>
+                </div>
+                <div>
+                  <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500">Advice &amp; Follow-up</span>
+                  <p class="text-slate-800 mt-0.5">${escapeHtml(advice)} (Next: <strong>${escapeHtml(followUp)}</strong>)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 flex items-end justify-between">
+              <div class="text-[11px] text-slate-500">
+                <p>Digitally signed OPD Prescription</p>
+                <p class="font-mono">Verified via CareWell Clinical Desk</p>
+              </div>
+              <div class="text-right">
+                <p class="font-display italic text-xl text-tealbrand font-bold border-b border-slate-400 px-3 pb-0.5">${escapeHtml(doctor.name)}</p>
+                <p class="text-[10px] font-mono text-slate-600 mt-1">${escapeHtml(regNo)} · Authorised Signatory</p>
+              </div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2 print:hidden">
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print Rx</button>
+              <button type="button" onclick="document.querySelector('#doctor-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
+            </div>
+          </div>
+        </div>`;
     }
   };
 

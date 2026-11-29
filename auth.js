@@ -147,7 +147,7 @@
           <p class="text-xs text-slate-600">You are currently signed in as <strong>${escapeHtml(activeRole.toUpperCase())}</strong>. Other portals are locked until you log out.</p>
           <div class="flex flex-col sm:flex-row gap-2 pt-2">
             <a href="${targetUrl}" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold flex items-center justify-center hover:bg-[#083D54] transition">Open My ${escapeHtml(activeRole.toUpperCase())} Portal</a>
-            <button type="button" onclick="window.CareWellAuth.logout()" class="flex-1 h-11 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">Logout to Switch Role</button>
+            <button type="button" onclick="window.CareWellAuth.logout()" class="flex-1 h-11 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition">Logout to Switch Role</button>
           </div>
         </div>`;
     }
@@ -746,7 +746,7 @@
               <span class="icon ${iconClass} text-tealbrand"></span>
               <span class="hidden sm:inline">${escapeHtml(user.name.split(" ")[0])} (${roleBadge})</span>
             </a>
-            <button type="button" onclick="window.CareWellAuth.logout()" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="Logout" aria-label="Logout">
+            <button type="button" onclick="window.CareWellAuth.logout()" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition shrink-0" title="Logout" aria-label="Logout">
               <span class="icon icon-close text-slate-500"></span>
             </button>
           </div>

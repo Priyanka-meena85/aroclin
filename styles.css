@@ -381,9 +381,6 @@ html.dark-mode .bg-mint,
 html.dark-mode [class*="bg-mint\/"],
 html.dark-mode .bg-sky-50,
 html.dark-mode [class*="bg-sky-50\/"],
-html.dark-mode .bg-emerald-50,
-html.dark-mode [class*="bg-emerald-50\/"],
-html.dark-mode .bg-emerald-100,
 html.dark-mode .portal-kpi-card {
   background-color: #0f2236 !important;
   background-image: none !important;
@@ -407,10 +404,7 @@ html.dark-mode .text-slate-500,
 html.dark-mode .text-slate-400 {
   color: #cbd5e1 !important;
 }
-html.dark-mode .text-tealbrand,
-html.dark-mode .text-emerald-700,
-html.dark-mode .text-emerald-800,
-html.dark-mode .text-emerald-900 {
+html.dark-mode .text-tealbrand {
   color: #7dd3fc !important;
 }
 html.dark-mode .bg-tealbrand {
@@ -422,7 +416,6 @@ html.dark-mode .bg-tealbrand.text-white {
   color: #ffffff !important;
 }
 html.dark-mode [class*="border-sky-"],
-html.dark-mode [class*="border-emerald-"],
 html.dark-mode .border-slate-200,
 html.dark-mode .border-slate-100 {
   border-color: #1e3554 !important;
@@ -674,6 +667,36 @@ html.dark-mode .hero-orb-2 {
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 2px 6px rgba(11, 79, 108, 0.08);
+}
+
+html.dark-mode .crm-donut-hole {
+  background: #111e33 !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+html.dark-mode .crm-card-3d:hover {
+  box-shadow: 0 20px 36px -12px rgba(2, 6, 23, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-card-enter,
+  .token-pulse-anim,
+  .crm-counter,
+  .crm-spark-bar,
+  .call-pulse,
+  .floating-gold-bot {
+    animation: none !important;
+  }
+  .crm-card-3d,
+  .crm-card-3d:hover,
+  .crm-login-3d,
+  .crm-login-3d:hover,
+  .crm-heatmap-cell,
+  .crm-heatmap-cell:hover,
+  .crm-donut {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* =========================================================

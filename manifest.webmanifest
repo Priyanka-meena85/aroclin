@@ -1,0 +1,51 @@
+{
+  "name": "CareWell Clinic · Camp, Pune",
+  "short_name": "CareWell",
+  "description": "CareWell Multi-Speciality Clinic Web App — Appointment Booking, Live OPD Queue, Patient Vault, Doctor Rx, Receptionist & Admin.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0B4F6C",
+  "background_color": "#F0F7FF",
+  "icons": [
+    {
+      "src": "/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-app.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Patient Portal",
+      "short_name": "Patient",
+      "url": "/patient",
+      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Doctor Desk",
+      "short_name": "Doctor",
+      "url": "/doctor",
+      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Receptionist Desk",
+      "short_name": "Front Desk",
+      "url": "/receptionist",
+      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Waiting Room TV",
+      "short_name": "TV Board",
+      "url": "/tv",
+      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

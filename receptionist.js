@@ -330,16 +330,57 @@
                 <input id="rec-wi-weight" type="number" min="2" max="250" placeholder="65" value="65" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
               </div>
             </div>
-            <div>
-              <label for="rec-wi-doc" class="font-semibold text-slate-700 block mb-1">Doctor</label>
-              <select id="rec-wi-doc" class="h-10 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
-                ${doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)} · ₹${d.fee})</option>`).join("")}
-              </select>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rec-wi-doc" class="font-semibold text-slate-700 block mb-1">Doctor</label>
+                <select id="rec-wi-doc" class="h-10 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
+                  ${doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (₹${d.fee})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label for="rec-wi-paymode" class="font-semibold text-slate-700 block mb-1">Billing Mode</label>
+                <select id="rec-wi-paymode" class="h-10 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
+                  <option value="UPI">UPI (QR / GPay)</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card (POS)</option>
+                  <option value="Pay at Clinic">Pay Later at Desk</option>
+                </select>
+              </div>
             </div>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Generate Token &amp; Check-in</button>
+            <div id="rec-wi-dup-warn" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-900 font-medium"></div>
+            <button type="submit" id="rec-wi-submit" class="w-full h-11 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Generate Token &amp; Check-in</button>
           </form>
         </div>
       </div>`;
+
+    let dupConfirmed = false;
+    const checkDupPhone = () => {
+      const phone = ($("#rec-wi-phone")?.value || "").replace(/\D/g, "").slice(0, 10);
+      const warnEl = $("#rec-wi-dup-warn");
+      if (!warnEl) return null;
+      if (phone.length !== 10) {
+        warnEl.classList.add("hidden");
+        dupConfirmed = false;
+        return null;
+      }
+      const today = new Date().toISOString().split("T")[0];
+      const existing = readJson("carewell_appointments", []).find(
+        (a) => String(a.phone || "").replace(/\D/g, "").slice(-10) === phone && a.date === today && a.status !== "cancelled"
+      );
+      if (existing) {
+        warnEl.innerHTML = `⚠️ <strong>Duplicate Alert:</strong> ${escapeHtml(existing.patientName)} (+91 ${phone}) already has Token #${escapeHtml(existing.tokenNo || "—")} today (${escapeHtml(existing.status || "confirmed")}). Click submit again to confirm duplicate.`;
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+        dupConfirmed = false;
+      }
+      return existing;
+    };
+
+    $("#rec-wi-phone")?.addEventListener("input", () => {
+      dupConfirmed = false;
+      checkDupPhone();
+    });
 
     $("#form-rec-walkin")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -349,8 +390,15 @@
       const age = ($("#rec-wi-age")?.value || "").trim();
       const weight = ($("#rec-wi-weight")?.value || "").trim();
       const doctorId = $("#rec-wi-doc")?.value || "ananya-rao";
+      const paymentMode = $("#rec-wi-paymode")?.value || "UPI";
       if (name.length < 2 || phone.length !== 10) {
         showToast("Enter valid patient name and 10-digit mobile.");
+        return;
+      }
+      const existingDup = checkDupPhone();
+      if (existingDup && !dupConfirmed) {
+        dupConfirmed = true;
+        showToast(`Duplicate phone detected for ${existingDup.patientName} (Token #${existingDup.tokenNo}). Click again to proceed.`);
         return;
       }
       const today = new Date().toISOString().split("T")[0];
@@ -373,14 +421,14 @@
         visitType: "Walk-in",
         triageVitals: weight ? `${vitals} · ${weight}kg` : vitals,
         checkedInAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-        paymentMode: "Pay at Clinic",
+        paymentMode,
         status: "checked-in",
         createdAt: new Date().toISOString()
       });
       writeJson("carewell_appointments", appts);
       container.innerHTML = "";
       renderWorkspaceData();
-      showToast(`Walk-in Token #${tokenNo} (${bookingId}) checked in!`);
+      showToast(`Walk-in Token #${tokenNo} (${bookingId}) checked in via ${paymentMode}!`);
     });
   }
 
@@ -412,7 +460,10 @@
       const row = appts.find((a) => a.id === id);
       if (!row) return;
       const doc = (CareWellData?.doctors || []).find((d) => d.id === row.doctorId);
-      const fee = doc ? doc.fee : 500;
+      const baseFee = doc ? doc.fee : 500;
+      const gstAmount = Math.round(baseFee * 0.05);
+      const totalWithGst = baseFee + gstAmount;
+      const currentMode = row.paymentMode || "UPI";
       const container = $("#rec-modal-container");
       if (!container) return;
       container.innerHTML = `
@@ -420,8 +471,9 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
-                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Receipt</h3>
+                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Tax Receipt</h3>
                 <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001</p>
+                <p class="text-[10px] font-mono text-slate-500 mt-0.5">GSTIN: 27AABCC1234D1Z5 · SAC 9993</p>
               </div>
               <span class="font-mono text-xs font-bold text-slate-700">${escapeHtml(row.bookingId || row.token)}</span>
             </div>
@@ -429,15 +481,32 @@
               <div class="flex justify-between"><span class="text-slate-500">Patient:</span><strong>${escapeHtml(row.patientName)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Doctor:</span><strong>${escapeHtml(doc ? doc.name : row.doctorId)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Token / Slot:</span><strong>#${escapeHtml(row.tokenNo || "—")} · ${escapeHtml(row.slot)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Payment Mode:</span><strong>${escapeHtml(row.paymentMode || "Pay at Clinic")}</strong></div>
-              <div class="flex justify-between pt-2 border-t border-slate-100 text-sm"><span class="font-bold">Consultation Fee:</span><strong class="text-tealbrand">₹${fee}</strong></div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Payment Mode:</span>
+                <select id="rec-receipt-paymode" class="h-8 px-2.5 rounded-lg border border-sky-200 bg-mint text-tealbrand font-semibold text-xs outline-none">
+                  ${["UPI", "Cash", "Card", "Pay at Clinic"].map((m) => `<option value="${m}" ${currentMode === m ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-500">Consultation Fee:</span><span class="font-mono">₹${baseFee}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Clinic Service GST (5%):</span><span class="font-mono">₹${gstAmount}</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-200 text-sm"><span class="font-bold">Total Paid:</span><strong class="text-tealbrand font-mono">₹${totalWithGst}</strong></div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print Receipt</button>
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print GST Receipt</button>
               <button type="button" onclick="document.querySelector('#rec-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
             </div>
           </div>
         </div>`;
+      $("#rec-receipt-paymode")?.addEventListener("change", (ev) => {
+        const list = readJson("carewell_appointments", []);
+        const target = list.find((a) => a.id === id);
+        if (target) {
+          target.paymentMode = ev.target.value;
+          writeJson("carewell_appointments", list);
+          renderWorkspaceData();
+          showToast(`Billing mode updated to ${ev.target.value}`);
+        }
+      });
     }
   };
 

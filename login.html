@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B4F6C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-app.svg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Role-Based Login & Sign Up</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>if(localStorage.getItem("carewell_dark_mode")==="true"){document.documentElement.classList.add("dark-mode");}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -42,6 +47,8 @@
       </a>
 
       <div class="flex items-center gap-2">
+        <button type="button" id="portal-theme-toggle" onclick="(function(b){var d=document.documentElement.classList.toggle('dark-mode');localStorage.setItem('carewell_dark_mode',d?'true':'false');b.textContent=d?'Light':'Dark';})(this)" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition text-xs font-semibold">Dark</button>
+        <script>if(localStorage.getItem("carewell_dark_mode")==="true"){var t=document.getElementById("portal-theme-toggle");if(t)t.textContent="Light";}</script>
         <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 text-xs font-semibold transition shadow-xs">
           Website Home
         </a>
@@ -62,7 +69,7 @@
     </div>
 
     <!-- Interactive Mount Slot for Auth Engine -->
-    <div id="auth-page-container" class="max-w-lg mx-auto">
+    <div id="auth-page-container" class="crm-login-3d max-w-lg mx-auto">
       <!-- Mounted dynamically by auth.js -->
     </div>
 
@@ -72,7 +79,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         
         <!-- 1. Patient Card -->
-        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="crm-card-3d crm-card-enter bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2" style="animation-delay: 40ms">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-user"></span> Patient Access
           </div>
@@ -84,7 +91,7 @@
         </div>
 
         <!-- 2. Doctor Card -->
-        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="crm-card-3d crm-card-enter bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2" style="animation-delay: 100ms">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-stethoscope"></span> Doctor Access
           </div>
@@ -96,7 +103,7 @@
         </div>
 
         <!-- 3. Receptionist Card -->
-        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="crm-card-3d crm-card-enter bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2" style="animation-delay: 160ms">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-calendar"></span> Receptionist Access
           </div>
@@ -108,7 +115,7 @@
         </div>
 
         <!-- 4. Admin Card -->
-        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="crm-card-3d crm-card-enter bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2" style="animation-delay: 220ms">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-shield"></span> Admin Access
           </div>
@@ -139,5 +146,6 @@
       window.CareWellAuth.mountPageAuth("#auth-page-container", role, tab);
     });
   </script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

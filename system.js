@@ -475,7 +475,7 @@
           <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-sky-200 text-tealbrand font-medium hover:bg-sky-50">
             1. Confirm Appointment
           </button>
-          <button type="button" data-wa-quick="2" class="shrink-0 px-3 py-1 rounded-full bg-white border border-red-300 text-red-700 font-medium hover:bg-red-50">
+          <button type="button" data-wa-quick="2" class="shrink-0 px-3 py-1 rounded-full bg-white border border-amber-300 text-amber-800 font-medium hover:bg-amber-50">
             2. Cancel Appointment
           </button>
           <button type="button" data-wa-quick="book" class="shrink-0 px-3 py-1 rounded-full bg-tealbrand text-white font-medium hover:bg-[#083D54]">
@@ -743,7 +743,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4">
               <div>
                 <h3 class="font-display text-lg text-slate-900 flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
                   Missed Call Queue (AI Auto-Calling Engine)
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Doctor busy ho ya clinic phone miss ho jaye, AI Voice bot patient ko turant wapas call karta hai.</p>
@@ -761,7 +761,7 @@
                   return `
                 <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-2xl ${isRecovered ? "bg-mint text-tealbrand" : "bg-red-100 text-red-600"} flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-2xl ${isRecovered ? "bg-mint text-tealbrand" : "bg-amber-100 text-amber-700"} flex items-center justify-center shrink-0">
                       <span class="icon icon-phone w-5 h-5"></span>
                     </div>
                     <div>
@@ -769,7 +769,7 @@
                         <span class="font-semibold text-sm text-slate-900">${sEscapeHtml(call.name)}</span>
                         <span class="text-xs font-mono text-slate-500">+91 ${sEscapeHtml(call.phone)}</span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                          isRecovered ? "bg-mint text-tealbrand" : "bg-red-50 text-red-600 border border-red-200"
+                          isRecovered ? "bg-mint text-tealbrand" : "bg-amber-50 text-amber-800 border border-amber-200"
                         }">
                           ${sEscapeHtml(call.status || "Missed")}
                         </span>
@@ -988,7 +988,7 @@
         speakVoice(confirmMsg);
 
         controlsBox.innerHTML = `
-          <button id="btn-end-ai-call" type="button" class="w-full py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+          <button id="btn-end-ai-call" type="button" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
             End Call & Sync Booking
           </button>
         `;
@@ -1042,7 +1042,7 @@
         speakVoice(infoMsg);
 
         controlsBox.innerHTML = `
-          <button id="btn-end-ai-call" type="button" class="w-full py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+          <button id="btn-end-ai-call" type="button" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
             End Call & Send WhatsApp Info
           </button>
         `;
@@ -1277,7 +1277,7 @@
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-mono font-semibold text-tealbrand">${sEscapeHtml(a.bookingId || a.token)}</span>
                       <span class="px-2 py-0.5 rounded-full font-semibold ${
-                        a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "cancelled" ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600"
+                        a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "cancelled" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
                       }">
                         ${sEscapeHtml(a.status || "confirmed")}
                       </span>
@@ -1679,7 +1679,7 @@
                       </td>
                       <td class="p-3">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
+                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-sky-100 text-tealbrand" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-amber-50 text-amber-800"
                         }">
                           ${sEscapeHtml(a.status || "confirmed")}
                         </span>
@@ -1951,7 +1951,7 @@
               <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex gap-3">
-              <button type="button" onclick="window.CareWellSystem.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+              <button type="button" onclick="window.CareWellSystem.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
                  "Kal Main Nahi Hu" (Full Day Band)
               </button>
               <button type="button" onclick="window.CareWellSystem.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
@@ -3027,7 +3027,7 @@
 
         chatBox.innerHTML += `
           <div class="flex justify-end animate-in fade-in">
-            <div class="chat-bubble-patient p-3 shadow-xs text-slate-900 max-w-[70%] bg-red-100 text-red-900">
+            <div class="chat-bubble-patient p-3 shadow-xs text-slate-900 max-w-[70%] bg-amber-100 text-amber-900">
               <p class="font-bold">2</p>
               <span class="text-[10px] text-slate-500 block text-right mt-0.5">Just now · Sent</span>
             </div>
@@ -3436,10 +3436,10 @@
           <p class="mt-2 font-display text-3xl font-bold text-tealbrand">${desk.confirmed}</p>
           <p class="mt-1 text-xs text-slate-600">WhatsApp verified</p>
         </div>
-        <div class="rounded-2xl border border-red-100 bg-red-50/50 p-5">
-          <div class="flex items-center justify-between text-xs font-semibold text-red-700">
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-800">
             <span>Cancelled</span>
-            <span class="icon icon-close icon-sm text-red-600"></span>
+            <span class="icon icon-close icon-sm text-amber-700"></span>
           </div>
           <p class="mt-2 font-display text-3xl font-bold text-red-700">${desk.cancelled}</p>
           <p class="mt-1 text-xs text-slate-500">Slots auto-reopened</p>

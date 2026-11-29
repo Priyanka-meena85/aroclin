@@ -304,7 +304,7 @@
                         <span class="text-xs px-2 py-0.5 rounded-full font-bold ${
                           app.status === "confirmed" ? "bg-mint text-tealbrand" :
                           app.status === "done" ? "bg-slate-100 text-slate-700" :
-                          app.status === "cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
+                          app.status === "cancelled" ? "bg-amber-100 text-amber-800" : "bg-amber-50 text-amber-700"
                         }">
                           ${escapeHtml(app.status ? app.status.toUpperCase() : "CONFIRMED")}
                         </span>
@@ -331,7 +331,7 @@
                         <button type="button" onclick="window.CareWellPatient.rescheduleWithReason('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">
                           Slot Change
                         </button>
-                        <button type="button" onclick="window.CareWellPatient.cancelAppointment('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-red-50 hover:text-red-700 transition">
+                        <button type="button" onclick="window.CareWellPatient.cancelAppointment('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-amber-50 hover:text-amber-800 transition">
                           Cancel
                         </button>
                       ` : ""}

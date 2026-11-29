@@ -535,15 +535,15 @@
       const modalHtml = `
         <div class="p-6 sm:p-8 max-h-[85vh] overflow-y-auto" id="sec-audit-modal-root">
           <!-- Audit Modal Header -->
-          <div class="flex items-start justify-between border-b border-emerald-100 pb-5">
+          <div class="flex items-start justify-between border-b border-sky-100 pb-5">
             <div class="flex items-center gap-3">
-              <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-tealbrand flex items-center justify-center font-bold text-xl border border-emerald-300">
-                ️
+              <span class="w-12 h-12 rounded-2xl bg-mint text-tealbrand flex items-center justify-center font-bold text-xl border border-sky-200">
+                🛡️
               </span>
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="font-display text-2xl font-bold text-slate-900">20-Point Security & Trust Audit</h3>
-                  <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-xs">
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-tealbrand text-white shadow-xs">
                     ${audit.passed}/${audit.total} PASSED (100%)
                   </span>
                 </div>
@@ -556,7 +556,7 @@
           </div>
 
           <!-- Why Security Matters for Clinic Client Box -->
-          <div class="my-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-mint border border-emerald-200 text-xs text-slate-700 leading-relaxed">
+          <div class="my-5 p-4 rounded-2xl bg-mint border border-sky-200 text-xs text-slate-700 leading-relaxed">
             <p class="font-bold text-tealbrand text-sm mb-1"> Healthcare & Multi-Speciality Clinic Security Guarantee:</p>
             <p>
               Clinic ki website par patient ka <strong>Name, Phone, Medical Prescriptions, Blood Tests, Vitals aur Online Payments</strong> aate hain. 
@@ -569,24 +569,24 @@
             ${["01. Injection & Input", "02. Auth & Access", "03. Secrets & Tokens", "04. Config & Hygiene"].map((cat) => {
               const items = audit.details.filter((d) => d.category === cat);
               return `
-                <div class="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-5 shadow-2xs">
+                <div class="rounded-2xl border border-sky-100 bg-white p-4 sm:p-5 shadow-2xs">
                   <h4 class="font-bold text-sm text-slate-900 pb-2 border-b border-slate-100 flex items-center justify-between">
                     <span>${cat}</span>
-                    <span class="text-xs text-emerald-700 font-bold">${items.length}/${items.length} Checked </span>
+                    <span class="text-xs text-tealbrand font-bold">${items.length}/${items.length} Checked </span>
                   </h4>
                   <div class="mt-3 divide-y divide-slate-100">
                     ${items.map((item) => `
                       <div class="py-2.5 flex items-start justify-between gap-3 text-xs">
                         <div class="flex items-start gap-2">
-                          <span class="w-5 h-5 rounded-full bg-emerald-100 text-tealbrand flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
-                            
+                          <span class="w-5 h-5 rounded-full bg-mint text-tealbrand flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                            ✓
                           </span>
                           <div>
                             <span class="font-semibold text-slate-800">${item.point}. ${item.title}</span>
                             <p class="text-[11px] text-slate-500 mt-0.5 leading-normal">${item.description}</p>
                           </div>
                         </div>
-                        <span class="shrink-0 px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span class="shrink-0 px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-mint text-tealbrand border border-sky-200">
                           PASSED
                         </span>
                       </div>
