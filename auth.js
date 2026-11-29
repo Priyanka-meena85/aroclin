@@ -139,14 +139,14 @@
     if (activeRole && activeUser) {
       const targetUrl = activeRole === "admin" ? "admin.html" : activeRole === "doctor" ? "doctor.html" : activeRole === "receptionist" ? "receptionist.html" : "patient.html";
       return `
-        <div class="auth-box bg-white rounded-3xl border border-emerald-100 shadow-2xl overflow-hidden max-w-lg w-full mx-auto p-6 sm:p-8 text-center space-y-4">
+        <div class="auth-box bg-white rounded-3xl border border-sky-100 shadow-2xl overflow-hidden max-w-lg w-full mx-auto p-6 sm:p-8 text-center space-y-4">
           <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mx-auto">
             <span class="icon icon-shield"></span>
           </span>
           <h3 class="font-display text-xl font-bold text-slate-900">Active Session: ${escapeHtml(activeUser.name)}</h3>
           <p class="text-xs text-slate-600">You are currently signed in as <strong>${escapeHtml(activeRole.toUpperCase())}</strong>. Other portals are locked until you log out.</p>
           <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            <a href="${targetUrl}" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold flex items-center justify-center hover:bg-teal-700 transition">Open My ${escapeHtml(activeRole.toUpperCase())} Portal</a>
+            <a href="${targetUrl}" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold flex items-center justify-center hover:bg-[#083D54] transition">Open My ${escapeHtml(activeRole.toUpperCase())} Portal</a>
             <button type="button" onclick="window.CareWellAuth.logout()" class="flex-1 h-11 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">Logout to Switch Role</button>
           </div>
         </div>`;
@@ -154,9 +154,9 @@
     const doctors = readJson("carewell_doctors_db", CareWellData?.doctors || []);
 
     return `
-      <div class="auth-box bg-white rounded-3xl border border-emerald-100 shadow-2xl overflow-hidden max-w-lg w-full mx-auto">
+      <div class="auth-box bg-white rounded-3xl border border-sky-100 shadow-2xl overflow-hidden max-w-lg w-full mx-auto">
         <!-- Modal Top Bar -->
-        <div class="bg-slate-50 border-b border-emerald-100 p-4 sm:p-5 flex items-center justify-between">
+        <div class="bg-slate-50 border-b border-sky-100 p-4 sm:p-5 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-tealbrand text-white shadow-xs">
               <span class="icon icon-shield text-white"></span>
@@ -179,7 +179,7 @@
               <button type="button" data-role-btn="patient" class="py-2.5 px-2 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1 border ${
                 role === "patient"
                   ? "bg-tealbrand text-white border-tealbrand shadow-xs"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50"
               }">
                 <span class="icon icon-user ${role === "patient" ? "text-white" : "text-slate-700"}"></span>
                 <span>Patient</span>
@@ -187,7 +187,7 @@
               <button type="button" data-role-btn="doctor" class="py-2.5 px-2 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1 border ${
                 role === "doctor"
                   ? "bg-tealbrand text-white border-tealbrand shadow-xs"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50"
               }">
                 <span class="icon icon-stethoscope ${role === "doctor" ? "text-white" : "text-slate-700"}"></span>
                 <span>Doctor</span>
@@ -195,7 +195,7 @@
               <button type="button" data-role-btn="receptionist" class="py-2.5 px-2 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1 border ${
                 role === "receptionist"
                   ? "bg-tealbrand text-white border-tealbrand shadow-xs"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50"
               }">
                 <span class="icon icon-calendar ${role === "receptionist" ? "text-white" : "text-slate-700"}"></span>
                 <span>Reception</span>
@@ -203,7 +203,7 @@
               <button type="button" data-role-btn="admin" class="py-2.5 px-2 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1 border ${
                 role === "admin"
                   ? "bg-tealbrand text-white border-tealbrand shadow-xs"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50"
               }">
                 <span class="icon icon-shield ${role === "admin" ? "text-white" : "text-slate-700"}"></span>
                 <span>Admin</span>
@@ -242,17 +242,17 @@
           <form id="form-auth-patient-login" class="space-y-4 text-xs">
             <div>
               <label for="in-pat-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits)</label>
-              <input id="in-pat-phone" type="tel" autocomplete="tel" maxlength="10" placeholder="Jaise 9811111111" value="9811111111" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="in-pat-phone" type="tel" autocomplete="tel" maxlength="10" placeholder="Jaise 9811111111" value="9811111111" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
               <label for="in-pat-otp" class="font-semibold text-slate-700 block mb-1">OTP Code / Password</label>
-              <input id="in-pat-otp" type="password" autocomplete="current-password" maxlength="6" placeholder="Enter OTP (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="in-pat-otp" type="password" autocomplete="current-password" maxlength="6" placeholder="Enter OTP (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5">
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Patient Portal Login</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <button id="btn-quick-demo-patient" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition flex items-center justify-center gap-1.5">
+            <button id="btn-quick-demo-patient" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition flex items-center justify-center gap-1.5">
               <span class="icon icon-user"></span> 1-Click Demo Login as Riya Sharma (CW-2048)
             </button>
           </form>
@@ -263,22 +263,22 @@
           <form id="form-auth-patient-signup" class="space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Poora Naam (Full Name)</label>
-              <input id="up-pat-name" type="text" placeholder="Jaise Priya Verma" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="up-pat-name" type="text" placeholder="Jaise Priya Verma" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Mobile (10 Digits)</label>
-                <input id="up-pat-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Age (Years)</label>
-                <input id="up-pat-age" type="number" min="1" max="110" placeholder="28" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-age" type="number" min="1" max="110" placeholder="28" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Gender</label>
-                <select id="up-pat-gender" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 bg-white outline-none">
+                <select id="up-pat-gender" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
                   <option value="Other">Other</option>
@@ -286,11 +286,11 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Password / PIN</label>
-                <input id="up-pat-pwd" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-pwd" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <p class="text-[11px] text-slate-500">Naya Digital Health ID (CW-XXXX) turant generate hoga.</p>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
               <span>Sign Up & Patient Portal Kholein</span>
               <span class="icon icon-check"></span>
             </button>
@@ -308,19 +308,19 @@
           <form id="form-auth-doc-login" class="space-y-4 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Select Doctor Profile</label>
-              <select id="in-doc-select" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 bg-white outline-none focus:border-tealbrand">
+              <select id="in-doc-select" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 bg-white outline-none focus:border-tealbrand">
                 ${doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)})</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor Security PIN (Demo: 1234)</label>
-              <input id="in-doc-pin" type="password" maxlength="6" value="1234" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="in-doc-pin" type="password" maxlength="6" value="1234" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5">
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Doctor OPD Room Kholein</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <button id="btn-quick-demo-doctor" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition flex items-center justify-center gap-1.5">
+            <button id="btn-quick-demo-doctor" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition flex items-center justify-center gap-1.5">
               <span class="icon icon-stethoscope"></span> 1-Click Demo Login as Dr. Ananya Rao
             </button>
           </form>
@@ -331,12 +331,12 @@
           <form id="form-auth-doc-signup" class="space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor Name (With Dr. prefix)</label>
-              <input id="up-doc-name" type="text" placeholder="Dr. Rajesh Mehra" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="up-doc-name" type="text" placeholder="Dr. Rajesh Mehra" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Specialization</label>
-                <select id="up-doc-specialty" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 bg-white outline-none">
+                <select id="up-doc-specialty" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
                   <option value="General Physician">General Physician</option>
                   <option value="Cardiologist">Cardiologist</option>
                   <option value="Dermatologist">Dermatologist</option>
@@ -348,21 +348,21 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Consultation Fee (₹)</label>
-                <input id="up-doc-fee" type="number" value="500" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-doc-fee" type="number" value="500" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Degree / Qualification</label>
-                <input id="up-doc-degrees" type="text" placeholder="MBBS, MD" value="MBBS, MD" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-doc-degrees" type="text" placeholder="MBBS, MD" value="MBBS, MD" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Secret PIN (4-6 digits)</label>
-                <input id="up-doc-pin" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-doc-pin" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <p class="text-[11px] text-slate-500">Doctor OPD room register ho jayegi aur calendar mein jud jayegi.</p>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
               <span>Register Doctor & Open Workspace</span>
               <span class="icon icon-check"></span>
             </button>
@@ -379,13 +379,13 @@
         <form id="form-auth-rec-login" class="space-y-4 text-xs">
           <div>
             <label for="in-rec-user" class="font-semibold text-slate-700 block mb-1">Receptionist ID</label>
-            <input id="in-rec-user" type="text" autocomplete="username" value="reception@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+            <input id="in-rec-user" type="text" autocomplete="username" value="reception@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
           </div>
           <div>
             <label for="in-rec-pin" class="font-semibold text-slate-700 block mb-1">Front Desk PIN</label>
-            <input id="in-rec-pin" type="password" autocomplete="current-password" placeholder="Enter Desk PIN (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+            <input id="in-rec-pin" type="password" autocomplete="current-password" placeholder="Enter Desk PIN (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
           </div>
-          <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5">
+          <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
             <span>Open Receptionist Desk</span>
             <span class="icon icon-arrow-right"></span>
           </button>
@@ -402,11 +402,11 @@
           <form id="form-auth-admin-login" class="space-y-4 text-xs">
             <div>
               <label for="in-admin-user" class="font-semibold text-slate-700 block mb-1">Admin Username / Email</label>
-              <input id="in-admin-user" type="text" autocomplete="username" placeholder="admin@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="in-admin-user" type="text" autocomplete="username" placeholder="admin@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
               <label for="in-admin-pwd" class="font-semibold text-slate-700 block mb-1">Admin Password</label>
-              <input id="in-admin-pwd" type="password" autocomplete="current-password" placeholder="Enter Admin Password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="in-admin-pwd" type="password" autocomplete="current-password" placeholder="Enter Admin Password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Verify &amp; Open Admin Portal</span>
@@ -421,12 +421,12 @@
           <form id="form-auth-admin-signup" class="space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Staff Member Name</label>
-              <input id="up-adm-name" type="text" placeholder="Jaise Pooja Deshmukh" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="up-adm-name" type="text" placeholder="Jaise Pooja Deshmukh" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Clinic Role</label>
-                <select id="up-adm-role" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 bg-white outline-none">
+                <select id="up-adm-role" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
                   <option value="Receptionist">Receptionist</option>
                   <option value="Billing Executive">Billing Executive</option>
                   <option value="Clinic Manager">Clinic Manager</option>
@@ -434,12 +434,12 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Create Password</label>
-                <input id="up-adm-pwd" type="password" value="carewell123" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="up-adm-pwd" type="password" value="carewell123" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Clinic Security Key (Passcode: CAREWELL2026)</label>
-              <input id="up-adm-key" type="text" value="CAREWELL2026" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand font-mono">
+              <input id="up-adm-key" type="text" value="CAREWELL2026" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-mono">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
               <span>Register Staff & Open Admin Desk</span>
@@ -742,7 +742,7 @@
 
         authSlot.innerHTML = `
           <div class="flex items-center gap-1 shrink-0 whitespace-nowrap">
-            <a href="${portalUrl}" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full border border-emerald-200 bg-mint text-tealbrand text-xs font-bold hover:bg-emerald-100 transition shadow-2xs whitespace-nowrap" title="Open Your ${roleBadge} Workspace">
+            <a href="${portalUrl}" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-bold hover:bg-sky-100 transition shadow-2xs whitespace-nowrap" title="Open Your ${roleBadge} Workspace">
               <span class="icon ${iconClass} text-tealbrand"></span>
               <span class="hidden sm:inline">${escapeHtml(user.name.split(" ")[0])} (${roleBadge})</span>
             </a>

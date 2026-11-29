@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Admin & Reception Desk Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
       theme: {
         extend: {
           colors: {
-            tealbrand: "#0F766E",
-            mint: "#ECFDF5"
+            tealbrand: "#0B4F6C",
+            mint: "#F0F7FF"
           },
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
@@ -56,7 +56,7 @@
         <button type="button" onclick="document.querySelector('[data-admin-tab=security]')?.click()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-shield"></span> Security Audit
         </button>
-        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 transition shadow-xs">Website</a>
+        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 transition shadow-xs">Website</a>
         <button id="btn-admin-logout" type="button" class="hidden text-xs bg-red-500/20 text-red-100 border border-red-400/30 hover:bg-red-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
     </div>
@@ -65,7 +65,7 @@
   <!-- Main View Container -->
   <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <!-- Login Screen (Shown when not authenticated) -->
-    <div id="admin-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-emerald-100 p-8 shadow-sm text-center">
+    <div id="admin-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
       <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-4 shadow-xs">
         <span class="icon icon-check"></span>
       </span>
@@ -75,11 +75,11 @@
       <form id="form-admin-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
           <label for="admin-username" class="font-semibold text-slate-700 block mb-1">Username / ID</label>
-          <input id="admin-username" type="text" autocomplete="username" placeholder="admin@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="admin-username" type="text" autocomplete="username" placeholder="admin@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
           <label for="admin-password" class="font-semibold text-slate-700 block mb-1">Password</label>
-          <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter admin password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter admin password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs">
           Verify &amp; Open Admin Console
@@ -96,46 +96,46 @@
     <!-- Authenticated Admin Dashboard Workspace (Hidden until login) -->
     <div id="admin-workspace-view" class="hidden space-y-6">
       <!-- Portal Sub-Tab Bar -->
-      <div class="bg-white rounded-2xl border border-emerald-100 p-1.5 shadow-xs flex items-center justify-between gap-1 overflow-x-auto">
+      <div class="bg-white rounded-2xl border border-sky-100 p-1.5 shadow-xs flex items-center justify-between gap-1 overflow-x-auto">
         <div class="flex items-center gap-1 overflow-x-auto">
           <button type="button" data-admin-tab="dashboard" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition">
              Dashboard
           </button>
-          <button type="button" data-admin-tab="appointments" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="appointments" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Appointments
           </button>
-          <button type="button" data-admin-tab="patients" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="patients" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Patients Manager
           </button>
-          <button type="button" data-admin-tab="doctors" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="doctors" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Doctors Manager
           </button>
-          <button type="button" data-admin-tab="queue" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="queue" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Queue Controller
           </button>
-          <button type="button" data-admin-tab="followups" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="followups" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Follow-ups
           </button>
-          <button type="button" data-admin-tab="reports" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="reports" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Analytics
           </button>
-          <button type="button" data-admin-tab="slots" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="slots" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Slot Control
           </button>
-          <button type="button" data-admin-tab="security" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+          <button type="button" data-admin-tab="security" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Security &amp; Audit
           </button>
         </div>
       </div>
 
       <!-- Tab Content Placeholder (Rendered dynamically by admin.js) -->
-      <div id="admin-tab-content" class="bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-sm">
+      <div id="admin-tab-content" class="bg-white rounded-3xl border border-sky-100 p-6 sm:p-8 shadow-sm">
         Loading admin console...
       </div>
     </div>
   </main>
 
-  <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
     CareWell Clinic Management System · Admin Portal · Data saved locally
   </footer>
 

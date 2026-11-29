@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Patient Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
       theme: {
         extend: {
           colors: {
-            tealbrand: "#0F766E",
-            mint: "#ECFDF5"
+            tealbrand: "#0B4F6C",
+            mint: "#F0F7FF"
           },
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
@@ -50,7 +50,7 @@
         <a href="/#queue" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-clock"></span> Live Queue
         </a>
-        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 transition shadow-xs">Website</a>
+        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 transition shadow-xs">Website</a>
         <button id="btn-patient-logout" type="button" class="hidden text-xs bg-red-500/20 text-red-100 border border-red-400/30 hover:bg-red-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
     </div>
@@ -59,7 +59,7 @@
   <!-- Main View Container -->
   <main class="flex-1 max-w-6xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <!-- Patient Login Screen (Shown when not authenticated) -->
-    <div id="patient-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-emerald-100 p-8 shadow-sm text-center">
+    <div id="patient-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
       <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-4 shadow-xs">
         <span class="icon icon-shield"></span>
       </span>
@@ -69,19 +69,19 @@
       <form id="form-patient-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
           <label for="patient-login-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits) or ABHA ID</label>
-          <input id="patient-login-phone" type="tel" autocomplete="tel" value="9811111111" maxlength="14" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="patient-login-phone" type="tel" autocomplete="tel" value="9811111111" maxlength="14" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="patient-login-otp" class="font-semibold text-slate-700">OTP Code (Demo: 1234)</label>
+            <label for="patient-login-otp" class="font-semibold text-slate-700">OTP Code (Demo: 4289)</label>
             <button type="button" id="btn-send-patient-otp" class="text-[11px] font-bold text-tealbrand hover:underline">Send OTP</button>
           </div>
-          <input id="patient-login-otp" type="password" autocomplete="one-time-code" placeholder="Enter 4-digit OTP" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="patient-login-otp" type="password" autocomplete="one-time-code" placeholder="Enter 4-digit OTP" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
-        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs">
+        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
           Verify OTP & Open Portal
         </button>
-        <button id="btn-quick-patient-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition">
+        <button id="btn-quick-patient-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition">
            1-Click Demo Login as Riya Sharma (CW-2048)
         </button>
         <div class="pt-3 text-center border-t border-slate-100">
@@ -112,7 +112,7 @@
       </div>
 
       <!-- Profile Header & Family Switcher -->
-      <div class="p-6 rounded-3xl bg-mint border border-emerald-200/80 shadow-xs">
+      <div class="p-6 rounded-3xl bg-mint border border-sky-200/80 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
             <div id="patient-avatar-box" class="w-14 h-14 rounded-2xl bg-tealbrand text-white font-display text-xl flex items-center justify-center font-bold shadow-xs">
@@ -130,7 +130,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs text-emerald-800 bg-white border border-emerald-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5 shadow-2xs">
+            <span class="text-xs text-emerald-800 bg-white border border-sky-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5 shadow-2xs">
               <span class="icon icon-check"></span>
               ABDM / ABHA Ready
             </span>
@@ -141,13 +141,13 @@
         </div>
 
         <!-- Family Profiles Switcher -->
-        <div class="mt-5 pt-4 border-t border-emerald-200/60">
+        <div class="mt-5 pt-4 border-t border-sky-200/60">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs font-semibold text-tealbrand flex items-center gap-1.5">
               <span class="icon icon-check"></span>
               Family Profile Switcher (Ek Login me Family Members):
             </p>
-            <button type="button" id="btn-add-family-member" class="px-3 py-1 rounded-xl bg-white border border-emerald-200 text-tealbrand text-xs font-bold hover:bg-emerald-50 transition">
+            <button type="button" id="btn-add-family-member" class="px-3 py-1 rounded-xl bg-white border border-sky-200 text-tealbrand text-xs font-bold hover:bg-sky-50 transition">
               + Add Family Member
             </button>
           </div>
@@ -159,22 +159,22 @@
 
       <!-- Patient Health Snapshot Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+        <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Last Blood Pressure</span>
           <strong class="text-base font-display text-slate-900 mt-1 block">120 / 80 mmHg</strong>
           <span class="text-[11px] text-emerald-700 font-medium">Normal Range</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+        <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Blood Group</span>
           <strong id="patient-blood-stat" class="text-base font-display text-tealbrand mt-1 block">B+</strong>
           <span class="text-[11px] text-slate-500">Verified Record</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+        <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Known Allergies</span>
           <strong class="text-base font-display text-slate-900 mt-1 block">No Known Drug Allergy</strong>
           <span class="text-[11px] text-slate-500">Updated by Physician</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+        <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Security Status</span>
           <strong class="text-base font-display text-tealbrand mt-1 block">BOLA / OTP Protected</strong>
           <span class="text-[11px] text-emerald-700 font-medium">Encrypted PHI Session</span>
@@ -183,23 +183,23 @@
 
       <!-- Package Wallet, Referral & Doctor Health Tips Strip -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-between gap-3">
+        <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">CareWell Package Wallet</span>
             <p id="patient-wallet-bal" class="font-display text-xl font-bold text-slate-900 mt-0.5">₹2,000</p>
             <span class="text-[11px] text-emerald-700 font-medium">5 Visits · 10% Off Active</span>
           </div>
-          <button type="button" onclick="window.CareWellPatient.rechargeWallet()" class="px-3 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700 shrink-0">+ ₹2,000</button>
+          <button type="button" onclick="window.CareWellPatient.rechargeWallet()" class="px-3 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">+ ₹2,000</button>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-between gap-3">
+        <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Refer &amp; Earn ₹100 Off</span>
             <p class="font-mono text-sm font-bold text-slate-900 mt-1">CAREWELL-100</p>
             <span class="text-[11px] text-slate-500">Dost ko bhejo, dono ko ₹100 off</span>
           </div>
-          <button type="button" onclick="window.CareWellPatient.copyReferral()" class="px-3 py-2 rounded-xl bg-mint border border-emerald-200 text-tealbrand font-semibold hover:bg-emerald-100 shrink-0">Share</button>
+          <button type="button" onclick="window.CareWellPatient.copyReferral()" class="px-3 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 shrink-0">Share</button>
         </div>
-        <div class="p-4 rounded-2xl bg-mint/70 border border-emerald-200 shadow-xs">
+        <div class="p-4 rounded-2xl bg-mint/70 border border-sky-200 shadow-xs">
           <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Doctor Health Tip (30s)</span>
           <p class="font-semibold text-slate-900 mt-1">Dr. Ananya Rao: Monsoon &amp; Dengue</p>
           <p class="text-[11px] text-slate-600 mt-0.5">Paani jamne na dein, bukhar 2 din se zyada rahe to CBC zaroor karwayein.</p>
@@ -207,32 +207,32 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="bg-white rounded-2xl border border-emerald-100 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto">
+      <div class="bg-white rounded-2xl border border-sky-100 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto">
         <button type="button" data-patient-tab="appointments" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs">
            My Appointments (<span id="count-pat-appointments">1</span>)
         </button>
-        <button type="button" data-patient-tab="prescriptions" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+        <button type="button" data-patient-tab="prescriptions" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
            Digital Prescriptions (<span id="count-pat-prescriptions">1</span>)
         </button>
-        <button type="button" data-patient-tab="reports" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+        <button type="button" data-patient-tab="reports" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
            Medical Reports (<span id="count-pat-reports">1</span>)
         </button>
-        <button type="button" data-patient-tab="history" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition inline-flex items-center gap-1.5">
+        <button type="button" data-patient-tab="history" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition inline-flex items-center gap-1.5">
           <span class="icon icon-clock"></span> Visit History (<span id="count-pat-history">3</span>)
         </button>
-        <button type="button" data-patient-tab="healthcard" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition">
+        <button type="button" data-patient-tab="healthcard" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
            Digital Health Card
         </button>
       </div>
 
       <!-- Tab Content Area -->
-      <div id="patient-tab-content" class="bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-sm min-h-[350px]">
+      <div id="patient-tab-content" class="bg-white rounded-3xl border border-sky-100 p-6 sm:p-8 shadow-sm min-h-[350px]">
         Loading your health records...
       </div>
     </div>
   </main>
 
-  <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
     CareWell Clinic · Patient Health Portal · Protected by Phone + OTP
   </footer>
 

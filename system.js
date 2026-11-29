@@ -166,18 +166,23 @@
     container.innerHTML = `
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <!-- Main Token Status Card -->
-        <div class="lg:col-span-2 bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-100 pb-5">
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-sky-100 p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100 pb-5">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-tealbrand border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Queue Active
-              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-tealbrand border border-sky-200">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Queue Active
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                  <span class="icon icon-clock icon-xs text-tealbrand"></span> Updates in <span id="queue-countdown-sec">${window.__carewellQueueCountdown || 90}</span>s
+                </span>
+              </div>
               <h3 class="text-xl font-display text-slate-900 mt-2">${sEscapeHtml(doctor.name)} · OPD Room 1</h3>
               <p class="text-xs text-slate-500">${sEscapeHtml(doctor.specialty)} · ${sEscapeHtml(doctor.timing || "Monday to Saturday")}</p>
             </div>
             <div>
               <label for="queue-doctor-select" class="text-xs font-semibold text-slate-600 block mb-1">Doctor badlein</label>
-              <select id="queue-doctor-select" class="h-10 px-3 text-sm rounded-xl border border-emerald-200 bg-white outline-none">
+              <select id="queue-doctor-select" class="h-10 px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.id}" ${d.id === qState.doctorId ? "selected" : ""}>${sEscapeHtml(d.name)} (${sEscapeHtml(d.specialty)})</option>`).join("")}
               </select>
             </div>
@@ -197,11 +202,11 @@
               </p>
             </div>
 
-            <div class="bg-mint rounded-2xl p-5 border border-emerald-200 flex flex-col justify-between">
+            <div class="bg-mint rounded-2xl p-5 border border-sky-200 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between">
                   <p class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Aapka Token</p>
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-slate-600 font-mono">CW-2048</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-white border border-sky-200 text-slate-600 font-mono">CW-2048</span>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
                   <span class="text-5xl font-display font-bold text-slate-900">Token ${qState.yourToken}</span>
@@ -226,6 +231,15 @@
                 <span class="icon icon-radio text-emerald-600"></span>
                 Number aane se <strong>15 minute pehle WhatsApp message</strong> auto bhej diya jayega!
               </p>
+              ${diff > 0 ? `
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${Array.from({ length: Math.min(diff, 4) }, (_, i) => {
+                    const tok = qState.current + i + 1;
+                    const mins = Math.round((i + 1) * qState.avgMinsPerPatient);
+                    return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 border border-sky-200 text-slate-700">Token #${tok} (~${mins} min)</span>`;
+                  }).join("")}
+                </div>
+              ` : ""}
             </div>
           </div>
 
@@ -265,18 +279,18 @@
           </div>
 
           <!-- Quick Token Status Check -->
-          <div class="mt-5 pt-4 border-t border-emerald-100">
+          <div class="mt-5 pt-4 border-t border-sky-100">
             <label class="text-xs font-semibold text-slate-700 block mb-1.5">Kisi doosre token / phone ka status dekhein</label>
             <div class="flex gap-2">
-              <input id="queue-lookup-input" type="text" aria-label="Token number or mobile number" placeholder="Token No (jaise 12) ya Mobile" class="h-11 px-3.5 text-sm flex-1 rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
-              <button id="queue-lookup-btn" type="button" class="h-11 px-5 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700">Check</button>
+              <input id="queue-lookup-input" type="text" aria-label="Token number or mobile number" placeholder="Token No (jaise 12) ya Mobile" class="h-11 px-3.5 text-sm flex-1 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <button id="queue-lookup-btn" type="button" class="h-11 px-5 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54]">Check</button>
             </div>
             <p id="queue-lookup-result" class="text-xs mt-2 font-medium text-tealbrand hidden"></p>
           </div>
         </div>
 
         <!-- Patient Smart Queue Benefits & Portal Gateway -->
-        <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-2 text-tealbrand font-semibold text-sm">
               <span class="icon icon-shield text-emerald-600"></span>
@@ -300,24 +314,27 @@
             </div>
 
             <!-- Patient Portal Callout -->
-            <div class="mt-5 p-4 rounded-2xl bg-mint border border-emerald-200">
+            <div class="mt-5 p-4 rounded-2xl bg-mint border border-sky-200">
               <p class="text-xs font-bold text-tealbrand">Already Booked / Visited?</p>
               <p class="text-[11px] text-slate-600 mt-0.5">Apni digital prescription (Rx) aur lab reports download karein:</p>
-              <a href="/patient" class="mt-3 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 transition shadow-2xs">
+              <a href="/patient" class="mt-3 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] transition shadow-2xs">
                 <span class="icon icon-user"></span> Open Patient Portal →
               </a>
             </div>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+            <button id="btn-next-token" type="button" class="w-full py-2.5 px-4 rounded-xl bg-tealbrand hover:bg-[#083D54] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+              <span class="icon icon-arrow-right text-white"></span> Call Next Patient -> WhatsApp Auto-Alert Goes
+            </button>
             <details class="text-[11px] text-slate-400 cursor-pointer">
-              <summary class="hover:text-slate-600 font-medium"> Demo Queue Controls (For Evaluator)</summary>
+              <summary class="hover:text-slate-600 font-medium">More Demo Queue Controls</summary>
               <div class="mt-2 space-y-2 pt-2">
-                <button id="btn-next-token" type="button" class="w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center justify-center gap-1.5">
-                  <span class="icon icon-arrow-right text-tealbrand"></span> Call Next Token (+1)
-                </button>
-                <button id="btn-trigger-wa-alert" type="button" class="w-full py-2 rounded-lg bg-emerald-50 text-tealbrand hover:bg-emerald-100 text-xs font-medium flex items-center justify-center gap-1.5">
+                <button id="btn-trigger-wa-alert" type="button" class="w-full py-2 rounded-lg bg-emerald-50 text-tealbrand hover:bg-sky-100 text-xs font-medium flex items-center justify-center gap-1.5">
                   <span class="icon icon-message"></span> Simulate 15-Min Alert
+                </button>
+                <button id="btn-reset-queue" type="button" class="w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center justify-center gap-1.5">
+                  Reset Queue to Token #8
                 </button>
               </div>
             </details>
@@ -335,15 +352,7 @@
     });
 
     $s("#btn-next-token")?.addEventListener("click", () => {
-      qState.current += 1;
-      sWriteJson("carewell_queue_state", qState);
-      sShowToast(`Token ${qState.current} OPD room mein bulaya gaya!`);
-      // If within 15 min of user token, notify
-      if (qState.yourToken - qState.current === 2) {
-        sendAutomatedWhatsApp("9811111111", "Riya Sharma", ` Token Alert: Aapka Token No. ${qState.yourToken} aane me 15 minute baki hain. Kripya Clinic room ke pass pahuchein.`);
-      }
-      renderQueuePanel();
-      sRefreshIcons();
+      advanceQueueToken();
     });
 
     $s("#btn-trigger-wa-alert")?.addEventListener("click", () => {
@@ -408,7 +417,7 @@
 
     container.innerHTML = `
       <!-- Column 1: Live Interactive WhatsApp Chat Simulator -->
-      <div class="bg-white rounded-3xl border border-emerald-100 overflow-hidden shadow-sm flex flex-col h-[580px]">
+      <div class="bg-white rounded-3xl border border-sky-100 overflow-hidden shadow-sm flex flex-col h-[580px]">
         <!-- WhatsApp Header -->
         <div class="bg-[#075E54] text-white px-4 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -463,13 +472,13 @@
 
         <!-- Quick Action Suggestion Pills -->
         <div class="bg-[#f0f2f5] px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs">
-          <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 font-medium hover:bg-emerald-50">
+          <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 font-medium hover:bg-sky-50">
             1. Confirm Appointment
           </button>
           <button type="button" data-wa-quick="2" class="shrink-0 px-3 py-1 rounded-full bg-white border border-red-300 text-red-700 font-medium hover:bg-red-50">
             2. Cancel Appointment
           </button>
-          <button type="button" data-wa-quick="book" class="shrink-0 px-3 py-1 rounded-full bg-tealbrand text-white font-medium hover:bg-teal-700">
+          <button type="button" data-wa-quick="book" class="shrink-0 px-3 py-1 rounded-full bg-tealbrand text-white font-medium hover:bg-[#083D54]">
              Quick Auto-Book via WhatsApp
           </button>
           <button type="button" data-wa-quick="prescription" class="shrink-0 px-3 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
@@ -487,26 +496,26 @@
       </div>
 
       <!-- Column 2: WhatsApp Automation Hub & Outbox -->
-      <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm flex flex-col h-[580px]">
-        <div class="flex items-center justify-between border-b border-emerald-100 pb-4">
+      <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm flex flex-col h-[580px]">
+        <div class="flex items-center justify-between border-b border-sky-100 pb-4">
           <div>
             <h3 class="font-display text-lg text-slate-900">Clinic WhatsApp Broadcast Outbox</h3>
             <p class="text-xs text-slate-500">Automated reminders & confirmation logs sent to patients</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-tealbrand text-xs font-semibold border border-emerald-200">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-tealbrand text-xs font-semibold border border-sky-200">
             ${outboxMessages.length} Messages Logged
           </span>
         </div>
 
         <!-- Outbox Quick Test Buttons -->
-        <div class="py-3 flex flex-wrap gap-2 border-b border-emerald-100">
-          <button id="btn-wa-test-reminder" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-emerald-200 font-semibold hover:bg-emerald-100">
+        <div class="py-3 flex flex-wrap gap-2 border-b border-sky-100">
+          <button id="btn-wa-test-reminder" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
             + 1 Din Pehle Reminder
           </button>
-          <button id="btn-wa-test-followup" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-emerald-200 font-semibold hover:bg-emerald-100">
+          <button id="btn-wa-test-followup" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
             + 6 Mahine BP Follow-up
           </button>
-          <button id="btn-wa-test-rx" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-emerald-200 font-semibold hover:bg-emerald-100">
+          <button id="btn-wa-test-rx" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
             + Prescription Alert
           </button>
         </div>
@@ -702,25 +711,25 @@
       <div class="space-y-6">
         <!-- Top Metrics Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+          <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Missed Calls Today</span>
             <p class="text-3xl font-display font-bold text-slate-900 mt-1">${calls.length}</p>
             <span class="text-[11px] text-amber-600 font-medium">Auto-detected from phone line</span>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+          <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">AI Callbacks Recovered</span>
             <p class="text-3xl font-display font-bold text-tealbrand mt-1">${calls.filter((c) => c.status === "Recovered").length} / ${calls.length}</p>
             <span class="text-[11px] text-tealbrand font-medium">100% Missed Call Coverage</span>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+          <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Revenue Saved</span>
             <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹${calls.filter((c) => c.status === "Recovered").length * 500 + 600}</p>
             <span class="text-[11px] text-emerald-600 font-medium">Lost patients converted</span>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+          <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Voice Call Time</span>
             <p class="text-3xl font-display font-bold text-slate-900 mt-1">45 sec</p>
             <span class="text-[11px] text-slate-500 font-medium">Natural Hindi + English AI</span>
@@ -730,8 +739,8 @@
         <!-- Main Call Recovery Console -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Left 2 Cols: Missed Calls Table & AI Callback Trigger -->
-          <div class="lg:col-span-2 bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+          <div class="lg:col-span-2 bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4">
               <div>
                 <h3 class="font-display text-lg text-slate-900 flex items-center gap-2">
                   <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></span>
@@ -739,7 +748,7 @@
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Doctor busy ho ya clinic phone miss ho jaye, AI Voice bot patient ko turant wapas call karta hai.</p>
               </div>
-              <button id="btn-add-missed-call" type="button" class="text-xs px-3.5 py-2 rounded-xl bg-mint text-tealbrand border border-emerald-200 font-semibold hover:bg-emerald-100 shrink-0">
+              <button id="btn-add-missed-call" type="button" class="text-xs px-3.5 py-2 rounded-xl bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100 shrink-0">
                 + Simulate New Missed Call
               </button>
             </div>
@@ -775,7 +784,7 @@
                         ? `<span class="text-xs font-semibold text-tealbrand flex items-center gap-1">
                              <span class="icon icon-check text-emerald-600"></span> Booking Auto-Created
                            </span>`
-                        : `<button type="button" data-call-id="${call.id}" class="btn-start-ai-call px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 flex items-center gap-1.5 shadow-sm">
+                        : `<button type="button" data-call-id="${call.id}" class="btn-start-ai-call px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center gap-1.5 shadow-sm">
                              <span class="icon icon-phone"></span>
                              AI Callback Shuru Karo
                            </button>`
@@ -961,7 +970,7 @@
       controlsBox.innerHTML = `
         <div class="space-y-2">
           <p class="text-[11px] text-slate-300 text-center font-medium">Patient ka response select karein:</p>
-          <button id="ai-resp-1" type="button" class="w-full py-2 px-3 rounded-xl bg-tealbrand text-white text-xs font-medium hover:bg-teal-700 text-left">
+          <button id="ai-resp-1" type="button" class="w-full py-2 px-3 rounded-xl bg-tealbrand text-white text-xs font-medium hover:bg-[#083D54] text-left">
              "Haan, kal subah 11:30 AM ka slot book kar do."
           </button>
           <button id="ai-resp-2" type="button" class="w-full py-2 px-3 rounded-xl bg-white/10 text-slate-200 text-xs font-medium hover:bg-white/20 text-left">
@@ -1067,7 +1076,7 @@
     if (!portalLoggedIn) {
       // Render Login Screen
       container.innerHTML = `
-        <div class="max-w-md mx-auto bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-sm">
+        <div class="max-w-md mx-auto bg-white rounded-3xl border border-sky-100 p-6 sm:p-8 shadow-sm">
           <div class="text-center">
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <span class="icon icon-shield"></span>
@@ -1079,16 +1088,16 @@
           <form id="portal-login-form" class="mt-6 space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
-              <input id="portal-phone" type="tel" value="9811111111" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="portal-phone" type="tel" value="9811111111" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">OTP (Demo Code: 1234)</label>
-              <input id="portal-otp" type="text" value="1234" maxlength="4" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+              <input id="portal-otp" type="text" value="1234" maxlength="4" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
-            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700">
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54]">
               OTP Verify & Login
             </button>
-            <button id="btn-quick-portal-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold">
+            <button id="btn-quick-portal-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold">
                1-Click Demo Login as Riya Sharma (CW-2048)
             </button>
           </form>
@@ -1129,9 +1138,9 @@
     const memberAppointments = allAppointments.filter((a) => a.phone === "9811111111");
 
     container.innerHTML = `
-      <div class="bg-white rounded-3xl border border-emerald-100 overflow-hidden shadow-sm">
+      <div class="bg-white rounded-3xl border border-sky-100 overflow-hidden shadow-sm">
         <!-- Patient Profile Header & Family Switcher -->
-        <div class="bg-mint border-b border-emerald-100 p-5 sm:p-6">
+        <div class="bg-mint border-b border-sky-100 p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-tealbrand text-white font-display text-lg flex items-center justify-center font-bold">
@@ -1149,7 +1158,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <span class="text-xs text-emerald-800 bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1">
+              <span class="text-xs text-emerald-800 bg-emerald-100 border border-sky-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1">
                 <span class="icon icon-check text-tealbrand"></span>
                 No Paper Files: Sab Digital
               </span>
@@ -1160,7 +1169,7 @@
           </div>
 
           <!-- Family Profile Selector Chips (Ek Login me Riya + Papa + Mummy + Baccha) -->
-          <div class="mt-5 pt-4 border-t border-emerald-200/60">
+          <div class="mt-5 pt-4 border-t border-sky-200/60">
             <p class="text-xs font-semibold text-tealbrand mb-2 flex items-center gap-1">
               <span class="icon icon-user"></span>
               Family Profiles Switcher (Ek Login Me 4 Members):
@@ -1172,7 +1181,7 @@
                 <button type="button" data-portal-member="${mem.patientId}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   mem.patientId === currentMember.patientId
                     ? "bg-tealbrand text-white shadow-sm"
-                    : "bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-50"
+                    : "bg-white text-slate-700 border border-sky-200 hover:bg-sky-50"
                 }">
                    ${sEscapeHtml(mem.name)} (${sEscapeHtml(mem.relation)})
                 </button>
@@ -1184,7 +1193,7 @@
         </div>
 
         <!-- Portal Subnavigation Tabs -->
-        <div class="flex border-b border-emerald-100 overflow-x-auto bg-slate-50/50 px-4">
+        <div class="flex border-b border-sky-100 overflow-x-auto bg-slate-50/50 px-4">
           <button type="button" data-portal-tab="appointments" class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 ${
             activePortalTab === "appointments" ? "border-tealbrand text-tealbrand bg-white" : "border-transparent text-slate-500 hover:text-slate-800"
           }">
@@ -1251,7 +1260,7 @@
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <h4 class="font-semibold text-sm text-slate-800">Upcoming & Past Appointments for ${sEscapeHtml(member.name)}</h4>
-            <button type="button" data-open-booking class="text-xs px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">
+            <button type="button" data-open-booking class="text-xs px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
               + Naya Slot Book Karo
             </button>
           </div>
@@ -1263,7 +1272,7 @@
               ${appointments
                 .map(
                   (a) => `
-                <div class="p-4 rounded-2xl border border-emerald-100 bg-mint/40 flex flex-col justify-between">
+                <div class="p-4 rounded-2xl border border-sky-100 bg-mint/40 flex flex-col justify-between">
                   <div>
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-mono font-semibold text-tealbrand">${sEscapeHtml(a.bookingId || a.token)}</span>
@@ -1278,7 +1287,7 @@
                        ${sEscapeHtml(a.date)} · ⏰ ${sEscapeHtml(a.slot)} · <strong>Token No: ${sEscapeHtml(a.tokenNo || 12)}</strong>
                     </p>
                   </div>
-                  <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs">
+                  <div class="mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs">
                     <span class="text-slate-500">OPD Desk Confirmed</span>
                     ${
                       a.status !== "cancelled"
@@ -1314,20 +1323,20 @@
               ${prescriptions
                 .map(
                   (rx) => `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-sm flex flex-col justify-between">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-sm flex flex-col justify-between">
                   <div>
-                    <div class="flex items-center justify-between text-xs pb-2 border-b border-emerald-100">
+                    <div class="flex items-center justify-between text-xs pb-2 border-b border-sky-100">
                       <span class="font-semibold text-tealbrand">${sEscapeHtml(rx.doctor)}</span>
                       <span class="text-slate-500 font-mono"> ${sEscapeHtml(rx.date)}</span>
                     </div>
-                    <div class="mt-3 text-xs leading-relaxed text-slate-800 bg-mint/50 p-3 rounded-xl border border-emerald-100">
+                    <div class="mt-3 text-xs leading-relaxed text-slate-800 bg-mint/50 p-3 rounded-xl border border-sky-100">
                       <span class="text-[10px] font-bold text-tealbrand uppercase tracking-wider block mb-1">Rx Prescribed Medicines</span>
                       <p class="font-medium">${sEscapeHtml(rx.text)}</p>
                     </div>
                   </div>
                   <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-[11px] text-slate-500">Patient: ${sEscapeHtml(member.name)}</span>
-                    <button type="button" onclick="window.CareWellSystem.openPrescriptionModal('${rx.id}')" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 flex items-center gap-1.5">
+                    <button type="button" onclick="window.CareWellSystem.openPrescriptionModal('${rx.id}')" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center gap-1.5">
                       <span class="icon icon-download"></span> PDF Download / Print
                     </button>
                   </div>
@@ -1359,9 +1368,9 @@
               ${reports
                 .map(
                   (rep) => `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-sm flex flex-col justify-between">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-sm flex flex-col justify-between">
                   <div>
-                    <div class="flex items-center justify-between text-xs pb-2 border-b border-emerald-100">
+                    <div class="flex items-center justify-between text-xs pb-2 border-b border-sky-100">
                       <span class="px-2 py-0.5 rounded-full bg-mint text-tealbrand font-semibold">${sEscapeHtml(rep.type)}</span>
                       <span class="text-slate-500 font-mono">${sEscapeHtml(rep.date)}</span>
                     </div>
@@ -1370,7 +1379,7 @@
                   </div>
                   <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-[11px] text-emerald-700 font-medium"> Verified by Lab</span>
-                    <button type="button" onclick="window.CareWellSystem.openReportModal('${rep.id}')" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1.5">
+                    <button type="button" onclick="window.CareWellSystem.openReportModal('${rep.id}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 flex items-center gap-1.5">
                       <span class="icon icon-file-text"></span> View / Download
                     </button>
                   </div>
@@ -1392,7 +1401,7 @@
             <h4 class="font-semibold text-sm text-slate-800">Visit History Timeline for ${sEscapeHtml(member.name)}</h4>
             <p class="text-xs text-slate-500">12 Nov Fever, 10 Nov X-Ray, 05 Nov Checkup — Poori digital timeline.</p>
           </div>
-          <div class="relative border-l-2 border-emerald-200 ml-4 pl-6 space-y-6 py-2">
+          <div class="relative border-l-2 border-sky-200 ml-4 pl-6 space-y-6 py-2">
             ${visits
               .map(
                 (v) => `
@@ -1470,9 +1479,9 @@
     const totalToday = confirmedCount + doneCount + noShowCount;
 
     container.innerHTML = `
-      <div class="bg-white rounded-3xl border border-emerald-100 overflow-hidden shadow-sm">
+      <div class="bg-white rounded-3xl border border-sky-100 overflow-hidden shadow-sm">
         <!-- Admin Desk Subtabs -->
-        <div class="bg-mint border-b border-emerald-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-mint border-b border-sky-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-tealbrand"></span>
             <span class="font-display text-base font-bold text-slate-900">CareWell Clinic Admin & Doctor Desk</span>
@@ -1480,37 +1489,37 @@
 
           <div class="flex flex-wrap gap-1">
             <button type="button" data-admin-subtab="dashboard" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "dashboard" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "dashboard" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Dashboard
             </button>
             <button type="button" data-admin-subtab="appointments" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "appointments" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "appointments" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Appointments (${appointments.length})
             </button>
             <button type="button" data-admin-subtab="patients" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "patients" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "patients" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Patients Manager
             </button>
             <button type="button" data-admin-subtab="doctors" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "doctors" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "doctors" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
               ‍ Doctors (${CareWellData.doctors.length})
             </button>
             <button type="button" data-admin-subtab="followups" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "followups" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "followups" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Follow-ups
             </button>
             <button type="button" data-admin-subtab="reports" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "reports" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "reports" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Reports & Analytics
             </button>
             <button type="button" data-admin-subtab="slots" class="px-3 py-1.5 text-xs font-semibold rounded-xl ${
-              currentAdminTab === "slots" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-emerald-50"
+              currentAdminTab === "slots" ? "bg-tealbrand text-white" : "bg-white text-slate-700 hover:bg-sky-50"
             }">
                Slot Control
             </button>
@@ -1543,13 +1552,13 @@
         <div class="space-y-6">
           <!-- 4 Stats Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-mint/50">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-mint/50">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Bookings</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1">${totalToday}</p>
               <span class="text-xs text-tealbrand font-medium">Confirmed: ${confirmedCount} · Done: ${doneCount}</span>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">No-Show Rate</span>
               <div class="flex items-baseline gap-2 mt-1">
                 <span class="text-3xl font-display font-bold text-emerald-600">3%</span>
@@ -1558,13 +1567,13 @@
               <span class="text-xs text-emerald-600 font-medium">↓ 75% drop via WhatsApp alerts!</span>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's OPD Earning</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹7,200</p>
               <span class="text-xs text-slate-500">12 patients seen @ avg ₹600</span>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-mint/50">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-mint/50">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Monthly Earning Report</span>
               <p class="text-3xl font-display font-bold text-tealbrand mt-1">₹1,84,000</p>
               <span class="text-xs text-tealbrand font-medium">+18% vs last month</span>
@@ -1573,8 +1582,8 @@
 
           <!-- Quick Actions & Doctor Performance Overview -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 p-5 rounded-2xl border border-emerald-100 bg-white">
-              <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+            <div class="lg:col-span-2 p-5 rounded-2xl border border-sky-100 bg-white">
+              <div class="flex items-center justify-between pb-3 border-b border-sky-100">
                 <h4 class="font-semibold text-sm text-slate-800">Doctor-wise OPD Today</h4>
                 <span class="text-xs text-slate-500">Live Tokens & Patient Count</span>
               </div>
@@ -1603,14 +1612,14 @@
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-mint">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-mint">
               <h4 class="font-semibold text-sm text-tealbrand">Quick Admin Operations</h4>
               <p class="text-xs text-slate-600 mt-1">One-click OPD actions</p>
               <div class="mt-4 space-y-2">
-                <button type="button" data-open-booking class="w-full h-10 px-4 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 flex items-center justify-center gap-2">
+                <button type="button" data-open-booking class="w-full h-10 px-4 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center justify-center gap-2">
                   <span class="icon icon-check"></span> Book Walk-in Patient
                 </button>
-                <button type="button" onclick="window.CareWellSystem.triggerBroadcast('All Tomorrow Patients')" class="w-full h-10 px-4 rounded-xl border border-emerald-200 bg-white text-tealbrand text-xs font-semibold hover:bg-emerald-50 flex items-center justify-center gap-2">
+                <button type="button" onclick="window.CareWellSystem.triggerBroadcast('All Tomorrow Patients')" class="w-full h-10 px-4 rounded-xl border border-sky-200 bg-white text-tealbrand text-xs font-semibold hover:bg-sky-50 flex items-center justify-center gap-2">
                   <span class="icon icon-check"></span> Send Tomorrow's Reminders
                 </button>
               </div>
@@ -1629,14 +1638,14 @@
               <h4 class="font-semibold text-sm text-slate-800">Saari Bookings ek Table me</h4>
               <p class="text-xs text-slate-500">Patient, Doctor, Date, Time, Token, Status & Instant Actions</p>
             </div>
-            <button type="button" data-open-booking class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700 shrink-0">
+            <button type="button" data-open-booking class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">
               + New Appointment
             </button>
           </div>
 
-          <div class="overflow-x-auto rounded-2xl border border-emerald-100">
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-emerald-100">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
                 <tr>
                   <th class="p-3">ID / Token</th>
                   <th class="p-3">Patient</th>
@@ -1676,10 +1685,10 @@
                         </span>
                       </td>
                       <td class="p-3 text-right space-x-1">
-                        <button type="button" onclick="window.CareWellSystem.sendAppointmentReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-emerald-100 text-[11px] font-medium">
+                        <button type="button" onclick="window.CareWellSystem.sendAppointmentReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-sky-100 text-[11px] font-medium">
                            Remind
                         </button>
-                        <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-medium">
+                        <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-sky-100 text-[11px] font-medium">
                            Done
                         </button>
                         <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'noshow')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 text-[11px] font-medium">
@@ -1708,10 +1717,10 @@
               <p class="text-xs text-slate-500">Patient Search: Naam / Phone / Patient ID se. Poori History dekhein.</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" onclick="window.CareWellSystem.openAddPrescriptionModal()" class="text-xs px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">
+              <button type="button" onclick="window.CareWellSystem.openAddPrescriptionModal()" class="text-xs px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
                 + Add Prescription
               </button>
-              <button type="button" onclick="window.CareWellSystem.openUploadReportModal()" class="text-xs px-3 py-1.5 rounded-xl border border-emerald-200 bg-mint text-tealbrand font-semibold hover:bg-emerald-100">
+              <button type="button" onclick="window.CareWellSystem.openUploadReportModal()" class="text-xs px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand font-semibold hover:bg-sky-100">
                 + Upload Lab Report
               </button>
             </div>
@@ -1721,8 +1730,8 @@
             ${family
               .map(
                 (p) => `
-              <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-sm">
-                <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+              <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-sky-100">
                   <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-mint text-tealbrand font-bold flex items-center justify-center font-display">
                       ${sEscapeHtml(p.name[0])}
@@ -1758,7 +1767,7 @@
               <h4 class="font-semibold text-sm text-slate-800">Doctors Manager (Multi-Doctor System)</h4>
               <p class="text-xs text-slate-500">Doctor Add karo, Edit karo, Doctor-wise report & Best Doctor ka pata chalega.</p>
             </div>
-            <button type="button" onclick="window.CareWellSystem.openAddDoctorModal()" class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700 shrink-0">
+            <button type="button" onclick="window.CareWellSystem.openAddDoctorModal()" class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">
               + Naya Doctor Add Karo
             </button>
           </div>
@@ -1768,7 +1777,7 @@
               .map((d, index) => {
                 const isBest = index === 0; // Dr. Ananya Rao top doctor badge
                 return `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-sm flex flex-col justify-between">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-sm flex flex-col justify-between">
                   <div>
                     <div class="flex items-start justify-between">
                       <div>
@@ -1810,12 +1819,12 @@
               <h4 class="font-semibold text-sm text-slate-800">Automated Patient Follow-up System</h4>
               <p class="text-xs text-slate-500">BP / Diabetes / Vaccination Reminder — Purana patient wapas aayega, clinic earning badhegi.</p>
             </div>
-            <button type="button" onclick="window.CareWellSystem.sendAllFollowups()" class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700 shrink-0">
+            <button type="button" onclick="window.CareWellSystem.sendAllFollowups()" class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">
                Send All Due Reminders via WhatsApp
             </button>
           </div>
 
-          <div class="divide-y divide-emerald-100 rounded-2xl border border-emerald-100 bg-white overflow-hidden">
+          <div class="divide-y divide-emerald-100 rounded-2xl border border-sky-100 bg-white overflow-hidden">
             ${followups
               .map(
                 (f) => `
@@ -1828,7 +1837,7 @@
                   </div>
                   <p class="text-xs text-slate-600 mt-1">${sEscapeHtml(f.reason)}</p>
                 </div>
-                <button type="button" onclick="window.CareWellSystem.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 shrink-0 flex items-center gap-1.5">
+                <button type="button" onclick="window.CareWellSystem.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 shrink-0 flex items-center gap-1.5">
                   <span class="icon icon-send"></span> WhatsApp Reminder Bhejo
                 </button>
               </div>
@@ -1846,7 +1855,7 @@
         <div class="space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Doctor-wise Patient Count Bar Chart -->
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <h4 class="font-semibold text-sm text-slate-800">Doctor-wise Patient Count Bar Chart</h4>
               <p class="text-xs text-slate-500 mt-0.5">Kaunse Doctor ke paas kitne patients aate hain</p>
               
@@ -1894,7 +1903,7 @@
             </div>
 
             <!-- No-Show Analysis by Day -->
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <h4 class="font-semibold text-sm text-slate-800">No-Show Analysis (Kis din sabse zyada drop)</h4>
               <p class="text-xs text-slate-500 mt-0.5">WhatsApp Automation se pehle vs ab</p>
               
@@ -1930,22 +1939,22 @@
             <p class="text-xs text-slate-500">Doctor apne hisab se Slot Band / Khol sakta hai — "Kal main nahi hu".</p>
           </div>
 
-          <div class="p-5 rounded-2xl border border-emerald-100 bg-white space-y-4 max-w-lg">
+          <div class="p-5 rounded-2xl border border-sky-100 bg-white space-y-4 max-w-lg">
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1">Doctor Select Karein</label>
-              <select id="slot-ctrl-doctor" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none">
+              <select id="slot-ctrl-doctor" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.id}">${sEscapeHtml(d.name)}</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1">Tareekh (Date)</label>
-              <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none">
+              <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex gap-3">
               <button type="button" onclick="window.CareWellSystem.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
                  "Kal Main Nahi Hu" (Full Day Band)
               </button>
-              <button type="button" onclick="window.CareWellSystem.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">
+              <button type="button" onclick="window.CareWellSystem.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
                  Khol Do (Open Slots)
               </button>
             </div>
@@ -2014,7 +2023,7 @@
     const container = ensureModalContainer();
     container.innerHTML = `
       <div id="system-modal-backdrop" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div id="system-modal-dialog" class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95">
+        <div id="system-modal-dialog" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95">
           ${html}
         </div>
       </div>
@@ -2082,7 +2091,7 @@
             <p class="text-right"><strong>Rx Slip No:</strong> ${sEscapeHtml(rx.id)}</p>
           </div>
 
-          <div class="mt-5 bg-mint/50 p-4 rounded-2xl border border-emerald-200">
+          <div class="mt-5 bg-mint/50 p-4 rounded-2xl border border-sky-200">
             <span class="font-display text-2xl text-tealbrand font-bold">℞</span>
             <p class="text-sm text-slate-900 mt-2 font-medium leading-relaxed">${sEscapeHtml(rx.text)}</p>
           </div>
@@ -2096,7 +2105,7 @@
           </div>
 
           <div class="mt-6 flex justify-end gap-2">
-            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 flex items-center gap-1.5">
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center gap-1.5">
               <span class="icon icon-check"></span> Print / Save as PDF
             </button>
           </div>
@@ -2111,7 +2120,7 @@
 
       showModalHtml(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-start justify-between border-b border-emerald-100 pb-4">
+          <div class="flex items-start justify-between border-b border-sky-100 pb-4">
             <div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-mint text-tealbrand">${sEscapeHtml(rep.type)}</span>
               <h3 class="font-display text-xl font-bold text-slate-900 mt-1">${sEscapeHtml(rep.name)}</h3>
@@ -2131,7 +2140,7 @@
           </div>
 
           <div class="mt-6 flex justify-end gap-2">
-            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 flex items-center gap-1.5">
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center gap-1.5">
               <span class="icon icon-download"></span> Download Report PDF
             </button>
           </div>
@@ -2215,25 +2224,25 @@
               <span>Quick Questions (Tap to Ask & Listen):</span>
             </p>
             <div class="flex flex-wrap gap-1.5 pb-1 text-xs">
-              <button type="button" data-ai-q="Dr. Ananya Rao (General Physician) ki timing aur fees kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Dr. Ananya Rao (General Physician) ki timing aur fees kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Dr. Rao timing & fees
               </button>
-              <button type="button" data-ai-q="Bacche ko bukhar hai, Pediatrician doctor kab milenge?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Bacche ko bukhar hai, Pediatrician doctor kab milenge?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Bacche ke doctor (Pediatrician)
               </button>
-              <button type="button" data-ai-q="Daant me dard hai, Dentist available hai kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Daant me dard hai, Dentist available hai kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Dental doctor & fees
               </button>
-              <button type="button" data-ai-q="Raat ko clinic band hone ke baad call uthayega kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Raat ko clinic band hone ke baad call uthayega kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Raat ko AI call uthayega?
               </button>
-              <button type="button" data-ai-q="Abhi live token number kitna chal raha hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Abhi live token number kitna chal raha hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Live OPD Token Status
               </button>
-              <button type="button" data-ai-q="Skin allergy aur pimples ke liye kaunse doctor hain?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Skin allergy aur pimples ke liye kaunse doctor hain?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Skin / Allergy doctor
               </button>
-              <button type="button" data-ai-q="Clinic ka address aur Google Maps location kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Clinic ka address aur Google Maps location kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Address & Map
               </button>
             </div>
@@ -2242,7 +2251,7 @@
           <!-- Bottom Input Dock with Voice Commands & Recording -->
           <div class="mt-2.5 pt-2.5 border-t border-white/10 shrink-0">
             <div class="flex items-center gap-2">
-              <button id="btn-voice-note-record" type="button" class="h-10 px-3 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 text-emerald-300 hover:text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer" title="Send Voice Note">
+              <button id="btn-voice-note-record" type="button" class="h-10 px-3 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-emerald-300 hover:text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer" title="Send Voice Note">
                 <span class="icon icon-mic icon-xs text-emerald-400"></span>
                 <span class="hidden sm:inline">Voice Note</span>
               </button>
@@ -2919,7 +2928,7 @@
                 <p class="font-semibold text-[#075E54] mb-1">CareWell Clinic Automated System</p>
                 <p>Namaste <strong>${sEscapeHtml(name)}</strong> ji!</p>
                 <p class="mt-1">Aapka <strong>${sEscapeHtml(service)}</strong> slot <strong>${sEscapeHtml(slot)}</strong> hold ho gaya hai.</p>
-                <p class="mt-2 text-slate-600 bg-emerald-50/80 p-2 rounded-lg border border-emerald-100 font-medium">
+                <p class="mt-2 text-slate-600 bg-emerald-50/80 p-2 rounded-lg border border-sky-100 font-medium">
                   Confirm karne ke liye: <strong>"1"</strong> likhein<br>
                   Cancel karne ke liye: <strong>"2"</strong> likhein
                 </p>
@@ -3046,7 +3055,7 @@
     openAddDoctorModal() {
       showModalHtml(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900">Add New Doctor (Multi-Doctor System)</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
               <span class="icon icon-close"></span>
@@ -3055,34 +3064,34 @@
           <form id="form-add-doc" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor Name</label>
-              <input id="new-doc-name" type="text" placeholder="Dr. Rajesh Verma" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="new-doc-name" type="text" placeholder="Dr. Rajesh Verma" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Specialization</label>
-                <input id="new-doc-spec" type="text" placeholder="General / Pediatrics / Skin" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="new-doc-spec" type="text" placeholder="General / Pediatrics / Skin" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Fee (₹)</label>
-                <input id="new-doc-fee" type="number" placeholder="500" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="new-doc-fee" type="number" placeholder="500" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Location</label>
-                <input id="new-doc-loc" type="text" placeholder="Pune / Bhiwadi / Jaipur" value="Pune" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="new-doc-loc" type="text" placeholder="Pune / Bhiwadi / Jaipur" value="Pune" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Experience (Yrs)</label>
-                <input id="new-doc-exp" type="number" placeholder="10" value="8" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="new-doc-exp" type="number" placeholder="10" value="8" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Timings</label>
-              <input id="new-doc-time" type="text" placeholder="Mon–Sat, 10:00 AM – 2:00 PM" value="Mon–Sat, 10:00 AM – 2:00 PM" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="new-doc-time" type="text" placeholder="Mon–Sat, 10:00 AM – 2:00 PM" value="Mon–Sat, 10:00 AM – 2:00 PM" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
                 Save Doctor Profile
               </button>
             </div>
@@ -3127,7 +3136,7 @@
     openAddPrescriptionModal() {
       showModalHtml(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900">Add Digital Prescription</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
               <span class="icon icon-close"></span>
@@ -3136,7 +3145,7 @@
           <form id="form-add-rx" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Select Patient</label>
-              <select id="rx-patient-select" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <select id="rx-patient-select" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 <option value="CW-2048">Riya Sharma (CW-2048)</option>
                 <option value="CW-1980">Suresh Sharma (CW-1980)</option>
                 <option value="CW-1988">Lata Sharma (CW-1988)</option>
@@ -3145,16 +3154,16 @@
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor</label>
-              <select id="rx-doctor-select" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <select id="rx-doctor-select" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.name}">${sEscapeHtml(d.name)} (${sEscapeHtml(d.specialty)})</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Prescription Medicines & Advice</label>
-              <textarea id="rx-medicines" rows="3" placeholder="Jaise: Tab Pantocid 40mg 1 OD, Tab Paracetamol 650mg SOS" required class="w-full p-2.5 rounded-xl border border-emerald-200 outline-none"></textarea>
+              <textarea id="rx-medicines" rows="3" placeholder="Jaise: Tab Pantocid 40mg 1 OD, Tab Paracetamol 650mg SOS" required class="w-full p-2.5 rounded-xl border border-sky-200 outline-none"></textarea>
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
                 Save & Alert Patient via WhatsApp
               </button>
             </div>
@@ -3190,7 +3199,7 @@
     openUploadReportModal() {
       showModalHtml(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900">Upload Lab / Medical Report</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
               <span class="icon icon-close"></span>
@@ -3199,7 +3208,7 @@
           <form id="form-upload-report" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Select Patient</label>
-              <select id="rep-patient-select" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <select id="rep-patient-select" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 <option value="CW-2048">Riya Sharma (CW-2048)</option>
                 <option value="CW-1980">Suresh Sharma (CW-1980)</option>
                 <option value="CW-1988">Lata Sharma (CW-1988)</option>
@@ -3209,7 +3218,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Test Type</label>
-                <select id="rep-type-select" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <select id="rep-type-select" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                   <option value="Blood Test">Blood Test</option>
                   <option value="X-Ray">X-Ray</option>
                   <option value="Sugar Report">Sugar Report</option>
@@ -3218,15 +3227,15 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Report Title</label>
-                <input id="rep-name-input" type="text" placeholder="Fasting Sugar / Lipid Profile" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="rep-name-input" type="text" placeholder="Fasting Sugar / Lipid Profile" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor Finding Note</label>
-              <input id="rep-note-input" type="text" placeholder="Normal ranges / Review required" value="Physician review recommended" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="rep-note-input" type="text" placeholder="Normal ranges / Review required" value="Physician review recommended" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
                 Attach Report to Patient Portal
               </button>
             </div>
@@ -3336,15 +3345,248 @@
     }
   };
 
+  function advanceQueueToken(isAuto = false) {
+    const qState = sReadJson("carewell_queue_state", {
+      doctorId: "ananya-rao",
+      current: 8,
+      yourToken: 12,
+      avgMinsPerPatient: 7.5
+    });
+    if (isAuto && qState.current >= qState.yourToken) return;
+    qState.current += 1;
+    sWriteJson("carewell_queue_state", qState);
+
+    const desk = sReadJson("carewell_owner_desk", {
+      totalBookings: 14,
+      confirmed: 11,
+      cancelled: 2,
+      noShow: 1,
+      collection: 7200,
+      reviewsToday: 3,
+      missedCalls: 12,
+      recoveredCalls: 10
+    });
+    desk.collection += 500;
+    sWriteJson("carewell_owner_desk", desk);
+
+    const strip = $s("#hero-urgency-strip");
+    if (strip) {
+      strip.textContent = `Open till 8 PM · Token #${qState.current} running · 4.9 Google (620+ Reviews)`;
+    }
+
+    sendAutomatedWhatsApp(
+      "9811111111",
+      "Next Patient",
+      `OPD Alert: Token #${qState.current} ab OPD room mein bulaya gaya hai. Kripya doctor room ke paas pahuchein.`
+    );
+    if (!isAuto) {
+      sShowToast(`Token #${qState.current} ab OPD room mein bulaya gaya — Patient ko WhatsApp message bhej diya`);
+    }
+    if (qState.yourToken - qState.current === 2) {
+      sendAutomatedWhatsApp(
+        "9811111111",
+        "Riya Sharma",
+        `Token Alert: Aapka Token No. ${qState.yourToken} aane me 15 minute baki hain. Kripya Clinic room ke pass pahuchein.`
+      );
+    }
+    window.__carewellQueueCountdown = 90;
+    renderQueuePanel();
+    renderOwnerDashboard();
+    renderWhatsAppPanel();
+    sRefreshIcons();
+  }
+
+  function renderOwnerDashboard() {
+    const container = $s("#owner-desk-panel");
+    if (!container) return;
+
+    const qState = sReadJson("carewell_queue_state", {
+      doctorId: "ananya-rao",
+      current: 8,
+      yourToken: 12,
+      avgMinsPerPatient: 7.5
+    });
+    const desk = sReadJson("carewell_owner_desk", {
+      totalBookings: 14,
+      confirmed: 11,
+      cancelled: 2,
+      noShow: 1,
+      collection: 7200,
+      reviewsToday: 3,
+      missedCalls: 12,
+      recoveredCalls: 10
+    });
+    const nextTokenNum = qState.current + 1;
+
+    container.innerHTML = `
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl border border-sky-100 bg-mint/50 p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Aaj ki Bookings</span>
+            <span class="icon icon-calendar icon-sm text-tealbrand"></span>
+          </div>
+          <p class="mt-2 font-display text-3xl font-bold text-slate-950">${desk.totalBookings}</p>
+          <p class="mt-1 text-xs text-tealbrand font-medium">Live OPD Schedule</p>
+        </div>
+        <div class="rounded-2xl border border-sky-200 bg-emerald-50/70 p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-tealbrand">
+            <span>Confirmed</span>
+            <span class="icon icon-check icon-sm text-emerald-600"></span>
+          </div>
+          <p class="mt-2 font-display text-3xl font-bold text-tealbrand">${desk.confirmed}</p>
+          <p class="mt-1 text-xs text-slate-600">WhatsApp verified</p>
+        </div>
+        <div class="rounded-2xl border border-red-100 bg-red-50/50 p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-red-700">
+            <span>Cancelled</span>
+            <span class="icon icon-close icon-sm text-red-600"></span>
+          </div>
+          <p class="mt-2 font-display text-3xl font-bold text-red-700">${desk.cancelled}</p>
+          <p class="mt-1 text-xs text-slate-500">Slots auto-reopened</p>
+        </div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-800">
+            <span>No-Show</span>
+            <span class="icon icon-clock icon-sm text-amber-700"></span>
+          </div>
+          <p class="mt-2 font-display text-3xl font-bold text-amber-900">${desk.noShow}</p>
+          <p class="mt-1 text-xs text-slate-500">Auto-follow-up sent</p>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aaj ka Collection</p>
+            <p class="mt-1 font-display text-3xl font-bold text-slate-950">₹${desk.collection.toLocaleString("en-IN")}</p>
+            <p class="mt-1 text-xs text-emerald-700 font-semibold">${qState.current} patients seen today</p>
+          </div>
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-tealbrand">
+            <span class="icon icon-currency-rupee icon-md"></span>
+          </span>
+        </div>
+
+        <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Google Reviews Today</p>
+            <p class="mt-1 font-display text-3xl font-bold text-slate-950">+${desk.reviewsToday} <span class="text-base font-semibold text-amber-600">(4.9 avg)</span></p>
+            <p class="mt-1 text-xs text-slate-600">Auto-review link after checkup</p>
+          </div>
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+            <span class="icon icon-star icon-md"></span>
+          </span>
+        </div>
+
+        <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Missed Calls AI</p>
+            <p class="mt-1 font-display text-2xl font-bold text-slate-950">${desk.missedCalls} missed · <span class="text-tealbrand">${desk.recoveredCalls} recovered</span></p>
+            <p class="mt-1 text-xs text-emerald-700 font-semibold">83% patients saved from leaving</p>
+          </div>
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-tealbrand">
+            <span class="icon icon-phone icon-md"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-3xl bg-mint border border-sky-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-tealbrand">Receptionist 1-Click Control</p>
+          <p class="mt-1 text-base sm:text-lg font-display font-semibold text-slate-950">Abhi Token #${qState.current} andar hai · Agla Token #${nextTokenNum} ready hai</p>
+          <p class="text-xs text-slate-600 mt-0.5">Button dabate hi patient ke phone par WhatsApp alert chala jayega.</p>
+        </div>
+        <button id="owner-next-token-btn" type="button" class="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition">
+          <span>Next Token -> #${nextTokenNum}</span>
+          <span class="icon icon-message icon-sm text-white"></span>
+        </button>
+      </div>
+    
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl border border-sky-200 bg-mint/60 p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-tealbrand mb-3">Walk-In Token Issue</p>
+          <div class="flex gap-2">
+            <select id="walkin-doctor-select" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm outline-none">
+              <option value="ananya-rao">Dr. Ananya Rao (General Physician)</option>
+              <option value="vikram-shah">Dr. Vikram Shah (Cardiologist)</option>
+              <option value="meera-iyer">Dr. Meera Iyer (Dermatologist)</option>
+              <option value="arjun-patel">Dr. Arjun Patel (Orthopedics)</option>
+              <option value="neha-kulkarni">Dr. Neha Kulkarni (Gynecologist)</option>
+              <option value="sameer-khan">Dr. Sameer Khan (Pediatrician)</option>
+              <option value="kabir-jain">Dr. Kabir Jain (Dentist)</option>
+              <option value="leela-nair">Dr. Leela Nair (ENT)</option>
+            </select>
+            <button id="walkin-token-btn" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Issue Token</button>
+          </div>
+          <p id="walkin-result" class="hidden mt-2 text-xs font-semibold text-emerald-700"></p>
+        </div>
+        <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Aaj ka Collection Split</p>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="rounded-xl bg-mint/60 border border-sky-100 p-3">
+              <p class="text-[10px] font-semibold text-slate-500 uppercase">Cash</p>
+              <p id="desk-cash" class="mt-1 font-display text-xl font-bold text-slate-900">&#8377;3,200</p>
+            </div>
+            <div class="rounded-xl bg-tealbrand/5 border border-tealbrand/20 p-3">
+              <p class="text-[10px] font-semibold text-slate-500 uppercase">UPI</p>
+              <p id="desk-upi" class="mt-1 font-display text-xl font-bold text-tealbrand">&#8377;4,000</p>
+            </div>
+          </div>
+          <p class="mt-2 text-center text-xs font-bold text-slate-700">Total: <span id="desk-total-split">&#8377;7,200</span></p>
+        </div>
+      </div>
+    `;
+
+    $s("#owner-next-token-btn")?.addEventListener("click", () => {
+      advanceQueueToken(false);
+    });
+
+    $s("#walkin-token-btn")?.addEventListener("click", () => {
+      const doctorId = $s("#walkin-doctor-select")?.value;
+      const doctor = CareWellData.doctors.find(d => d.id === doctorId) || CareWellData.doctors[0];
+      const qState = sReadJson("carewell_queue_state", { current: 8, yourToken: 12 });
+      const newToken = qState.yourToken + 1;
+      qState.yourToken = newToken;
+      sWriteJson("carewell_queue_state", qState);
+      const desk = sReadJson("carewell_owner_desk", { totalBookings: 14, collection: 7200 });
+      desk.totalBookings += 1;
+      desk.confirmed = (desk.confirmed || 11) + 1;
+      sWriteJson("carewell_owner_desk", desk);
+      const resultEl = $s("#walkin-result");
+      if (resultEl) {
+        resultEl.textContent = `Walk-in Token #${newToken} issued for ${sEscapeHtml(doctor.name)} — Chaliye andar!`;
+        resultEl.classList.remove("hidden");
+      }
+      sShowToast(`Walk-in Token #${newToken} (${sEscapeHtml(doctor.name)}) ready!`);
+      renderOwnerDashboard();
+      renderQueuePanel();
+      sRefreshIcons();
+    });
+  }
+
   // Initialize System on load
   function initSystem() {
     initSystemStorage();
+    window.__carewellQueueCountdown = 90;
+    renderOwnerDashboard();
     renderQueuePanel();
     renderWhatsAppPanel();
     renderCallsPanel();
     renderPortalPanel();
     renderAdminPanel();
     sRefreshIcons();
+
+    if (!window.__carewellQueueTicker) {
+      window.__carewellQueueTicker = setInterval(() => {
+        window.__carewellQueueCountdown = (window.__carewellQueueCountdown || 90) - 1;
+        if (window.__carewellQueueCountdown <= 0) {
+          window.__carewellQueueCountdown = 90;
+          advanceQueueToken(true);
+        } else {
+          const el = $s("#queue-countdown-sec");
+          if (el) el.textContent = String(window.__carewellQueueCountdown);
+        }
+      }, 1000);
+    }
   }
 
   if (document.readyState === "loading") {

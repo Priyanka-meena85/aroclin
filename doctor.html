@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Doctor OPD Workspace & Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
       theme: {
         extend: {
           colors: {
-            tealbrand: "#0F766E",
-            mint: "#ECFDF5"
+            tealbrand: "#0B4F6C",
+            mint: "#F0F7FF"
           },
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
@@ -56,7 +56,7 @@
         <button type="button" onclick="window.CareWellDoctor.toggleLeave()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           Leave Toggle
         </button>
-        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 transition shadow-xs">Website</a>
+        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 transition shadow-xs">Website</a>
         <button id="btn-doc-logout" type="button" class="hidden text-xs bg-red-500/20 text-red-100 border border-red-400/30 hover:bg-red-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
     </div>
@@ -65,7 +65,7 @@
   <!-- Main View Container -->
   <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <!-- Doctor Login Screen (Shown when not authenticated) -->
-    <div id="doc-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-emerald-100 p-8 shadow-sm text-center">
+    <div id="doc-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
       <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-4 shadow-xs">
         <span class="icon icon-check"></span>
       </span>
@@ -75,20 +75,20 @@
       <form id="form-doc-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
           <label for="doc-select-profile" class="font-semibold text-slate-700 block mb-1">Doctor Profile</label>
-          <select id="doc-select-profile" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 bg-white outline-none focus:border-tealbrand">
+          <select id="doc-select-profile" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 bg-white outline-none focus:border-tealbrand">
             <!-- Populated from data.js -->
           </select>
         </div>
         <div>
           <label for="doc-pin-input" class="font-semibold text-slate-700 block mb-1">Doctor PIN</label>
-          <input id="doc-pin-input" type="password" autocomplete="current-password" placeholder="Enter 4-6 digit PIN" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="doc-pin-input" type="password" autocomplete="current-password" placeholder="Enter 4-6 digit PIN" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
-        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs">
+        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
           Verify PIN &amp; Open Doctor Workspace
         </button>
         <p class="text-[11px] text-slate-400 text-center">Demo Doctor PIN: <code>1234</code> (Rate-limited: 5 attempts)</p>
         <div class="pt-2 space-y-2">
-          <button id="btn-quick-login-rao" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition">
+          <button id="btn-quick-login-rao" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition">
              1-Click Login: Dr. Ananya Rao (General)
           </button>
           <button id="btn-quick-login-shah" type="button" class="w-full h-10 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">
@@ -134,29 +134,29 @@
         <!-- Left 2 Cols: Current Patient in Room & Digital Rx Pad -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Active Consultation Patient Card -->
-          <div class="p-6 rounded-3xl border border-emerald-100 bg-white shadow-sm">
-            <div class="flex items-center justify-between pb-4 border-b border-emerald-100">
+          <div class="p-6 rounded-3xl border border-sky-100 bg-white shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-sky-100">
               <div class="flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
                 <h3 class="font-display text-lg font-bold text-slate-900">Current Patient in Room</h3>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-tealbrand border border-emerald-200 font-mono">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-tealbrand border border-sky-200 font-mono">
                 Serving Token <span id="doc-current-token-num">8</span>
               </span>
             </div>
 
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div class="p-3.5 rounded-2xl bg-mint border border-emerald-100">
+              <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
                 <span class="text-slate-500 block text-[10px] uppercase font-semibold">Patient Name & ID</span>
                 <p id="curr-pat-name" class="font-bold text-slate-900 text-sm mt-0.5">Ritu Sharma</p>
                 <span id="curr-pat-id" class="text-tealbrand font-mono">CW-2048</span>
               </div>
-              <div class="p-3.5 rounded-2xl bg-mint border border-emerald-100">
+              <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
                 <span class="text-slate-500 block text-[10px] uppercase font-semibold">Age / Gender / Contact</span>
                 <p id="curr-pat-demographics" class="font-bold text-slate-900 text-sm mt-0.5">28 yrs · Female</p>
                 <span id="curr-pat-phone" class="text-slate-600 font-mono">+91 98111 11111</span>
               </div>
-              <div class="p-3.5 rounded-2xl bg-mint border border-emerald-100">
+              <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
                 <span class="text-slate-500 block text-[10px] uppercase font-semibold">Chief Complaint</span>
                 <p id="curr-pat-problem" class="font-bold text-slate-900 text-sm mt-0.5">Fever 3 days, mild headache</p>
                 <span class="text-emerald-700 font-medium">New Visit</span>
@@ -164,10 +164,10 @@
             </div>
 
             <div class="mt-4 flex flex-wrap gap-2 pt-3 border-t border-slate-100">
-              <button type="button" onclick="window.CareWellDoctor.callNextPatient()" class="px-4 py-2.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs flex items-center gap-1.5">
+              <button type="button" onclick="window.CareWellDoctor.callNextPatient()" class="px-4 py-2.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs flex items-center gap-1.5">
                 <span class="icon icon-check"></span> Call Next Patient (+1)
               </button>
-              <button type="button" onclick="window.CareWellDoctor.markConsultDone()" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1.5">
+              <button type="button" onclick="window.CareWellDoctor.markConsultDone()" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 flex items-center gap-1.5">
                 <span class="icon icon-check"></span> Mark Done
               </button>
               <button type="button" onclick="window.CareWellDoctor.viewCurrentPatientHistory()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
@@ -177,8 +177,8 @@
           </div>
 
           <!-- Digital Prescription Pad (Rx Writer) -->
-          <div class="p-6 sm:p-8 rounded-3xl border border-emerald-100 bg-white shadow-sm">
-            <div class="flex items-center justify-between pb-4 border-b border-emerald-100">
+          <div class="p-6 sm:p-8 rounded-3xl border border-sky-100 bg-white shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-sky-100">
               <div class="flex items-center gap-2">
                 <span class="font-display text-2xl font-bold text-tealbrand">℞</span>
                 <h3 class="font-display text-lg font-bold text-slate-900">Doctor's Digital Prescription Pad</h3>
@@ -194,7 +194,7 @@
                 </div>
                 <div>
                   <label for="rx-doc-diagnosis" class="font-semibold text-slate-700 block mb-1">Clinical Diagnosis</label>
-                  <input id="rx-doc-diagnosis" type="text" placeholder="Acute Viral Fever / Upper Respiratory" value="Viral Fever" class="h-10 w-full px-3.5 rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                  <input id="rx-doc-diagnosis" type="text" placeholder="Acute Viral Fever / Upper Respiratory" value="Viral Fever" class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
                 </div>
               </div>
 
@@ -202,16 +202,33 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label for="rx-doc-medicines" class="font-semibold text-slate-700">Prescribed Medicines & Dosage Plan</label>
                   <div class="flex flex-wrap gap-1">
-                    <button type="button" data-rx-tpl="fever" class="px-2 py-0.5 rounded-lg bg-mint border border-emerald-200 text-[10px] font-semibold text-tealbrand hover:bg-emerald-100">+ Fever</button>
-                    <button type="button" data-rx-tpl="acidity" class="px-2 py-0.5 rounded-lg bg-mint border border-emerald-200 text-[10px] font-semibold text-tealbrand hover:bg-emerald-100">+ Acidity</button>
-                    <button type="button" data-rx-tpl="bp" class="px-2 py-0.5 rounded-lg bg-mint border border-emerald-200 text-[10px] font-semibold text-tealbrand hover:bg-emerald-100">+ BP</button>
-                    <button type="button" data-rx-tpl="skin" class="px-2 py-0.5 rounded-lg bg-mint border border-emerald-200 text-[10px] font-semibold text-tealbrand hover:bg-emerald-100">+ Skin</button>
-                    <button type="button" data-rx-tpl="child" class="px-2 py-0.5 rounded-lg bg-mint border border-emerald-200 text-[10px] font-semibold text-tealbrand hover:bg-emerald-100">+ Child</button>
+                    <button type="button" data-rx-tpl="fever" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Fever</button>
+                    <button type="button" data-rx-tpl="acidity" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Acidity</button>
+                    <button type="button" data-rx-tpl="bp" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ BP</button>
+                    <button type="button" data-rx-tpl="skin" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Skin</button>
+                    <button type="button" data-rx-tpl="child" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Child</button>
                   </div>
                 </div>
-                <textarea id="rx-doc-medicines" rows="3" placeholder="1. Tab Paracetamol 650mg TDS x 3 days&#10;2. Tab Pantocid 40mg OD before breakfast&#10;3. ORS hydration" required class="w-full p-3 rounded-xl border border-emerald-200 outline-none focus:border-tealbrand font-mono text-xs"></textarea>
+                <textarea id="rx-doc-medicines" rows="3" placeholder="1. Tab Paracetamol 650mg TDS x 3 days&#10;2. Tab Pantocid 40mg OD before breakfast&#10;3. ORS hydration" required class="w-full p-3 rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-mono text-xs"></textarea>
               </div>
 
+              
+              <!-- 1-Click Rx Templates -->
+              <div class="mb-4 p-3.5 rounded-2xl border border-sky-100 bg-sky-50">
+                <span class="text-xs font-bold text-tealbrand block mb-2 uppercase tracking-wide">1-Click Rx Templates</span>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="rx-template-btn h-8 rounded-xl bg-white border border-sky-200 px-3 text-xs font-semibold text-slate-700 hover:bg-mint/50 hover:border-tealbrand transition" data-template="viral-fever">Viral Fever</button>
+                  <button type="button" class="rx-template-btn h-8 rounded-xl bg-white border border-sky-200 px-3 text-xs font-semibold text-slate-700 hover:bg-mint/50 hover:border-tealbrand transition" data-template="bp-followup">BP Follow-up</button>
+                  <button type="button" class="rx-template-btn h-8 rounded-xl bg-white border border-sky-200 px-3 text-xs font-semibold text-slate-700 hover:bg-mint/50 hover:border-tealbrand transition" data-template="allergic-rhinitis">Allergic Rhinitis</button>
+                  <button type="button" class="rx-template-btn h-8 rounded-xl bg-white border border-sky-200 px-3 text-xs font-semibold text-slate-700 hover:bg-mint/50 hover:border-tealbrand transition" data-template="diabetes-review">Diabetes Review</button>
+                  <button type="button" class="rx-template-btn h-8 rounded-xl bg-white border border-sky-200 px-3 text-xs font-semibold text-slate-700 hover:bg-mint/50 hover:border-tealbrand transition" data-template="pediatric-fever">Pediatric Fever</button>
+                </div>
+                <p id="rx-template-hint" class="mt-1.5 text-[11px] text-tealbrand font-semibold hidden"></p>
+              </div>
+              <!-- Patient Allergy & Past Visit Alert -->
+              <div id="rx-alert-banner" class="mb-4 p-3.5 rounded-2xl border border-amber-200 bg-amber-50 text-xs text-amber-900 hidden">
+                <span class="font-bold">Alert:</span> <span id="rx-alert-text"></span>
+              </div>
               <!-- Clinical Vitals & Lab Investigations (Clinic Features) -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <span class="font-semibold text-slate-800 block text-[11px] mb-2 uppercase tracking-wide">
@@ -249,11 +266,11 @@
 
               <div>
                 <label for="rx-doc-advice" class="font-semibold text-slate-700 block mb-1">Doctor Advice / Diet / Follow-up Notice</label>
-                <input id="rx-doc-advice" type="text" placeholder="Plenty of fluids. Review after 3 days if fever persists." value="Plenty of warm fluids. Review in 3 days." class="h-10 w-full px-3.5 rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+                <input id="rx-doc-advice" type="text" placeholder="Plenty of fluids. Review after 3 days if fever persists." value="Plenty of warm fluids. Review in 3 days." class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
 
               <div class="flex justify-end gap-2 pt-2">
-                <button type="submit" class="px-6 py-3 rounded-xl bg-tealbrand text-white font-semibold text-xs hover:bg-teal-700 shadow-xs flex items-center gap-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-tealbrand text-white font-semibold text-xs hover:bg-[#083D54] shadow-xs flex items-center gap-2">
                   <span class="icon icon-check"></span> Sign & Send Rx to Patient
                 </button>
               </div>
@@ -264,8 +281,8 @@
         <!-- Right Col: Queue Queue List & Today's Summary -->
         <div class="space-y-6">
           <!-- Upcoming Patients Queue -->
-          <div class="p-6 rounded-3xl border border-emerald-100 bg-white shadow-sm">
-            <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+          <div class="p-6 rounded-3xl border border-sky-100 bg-white shadow-sm">
+            <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <h4 class="font-semibold text-sm text-slate-900">Waiting Room Queue Today</h4>
               <span id="doc-queue-count" class="text-xs font-mono text-tealbrand font-bold">4 Waiting</span>
             </div>
@@ -276,14 +293,14 @@
           </div>
 
           <!-- Doctor Day Stats -->
-          <div class="p-6 rounded-3xl border border-emerald-100 bg-mint">
+          <div class="p-6 rounded-3xl border border-sky-100 bg-mint">
             <h4 class="font-semibold text-sm text-tealbrand mb-2">My OPD Performance Today</h4>
             <div class="space-y-2 text-xs">
-              <div class="flex justify-between py-1 border-b border-emerald-200/60">
+              <div class="flex justify-between py-1 border-b border-sky-200/60">
                 <span class="text-slate-600">Patients Seen:</span>
                 <span class="font-bold text-slate-900">12 Patients</span>
               </div>
-              <div class="flex justify-between py-1 border-b border-emerald-200/60">
+              <div class="flex justify-between py-1 border-b border-sky-200/60">
                 <span class="text-slate-600">Estimated Consultation Fee:</span>
                 <span class="font-bold text-tealbrand">₹6,000</span>
               </div>
@@ -298,7 +315,7 @@
     </div>
   </main>
 
-  <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
     CareWell Clinic Management System · Doctor OPD Room Workspace
   </footer>
 
@@ -311,5 +328,56 @@
   <script src="security.js"></script>
   <script src="auth.js"></script>
   <script src="doctor.js"></script>
+
+  <script>
+  (function() {
+    const templates = {
+      "viral-fever": {
+        diagnosis: "Viral Upper Respiratory Tract Infection (URTI)",
+        meds: "Tab. Paracetamol 500mg — 1 tab TDS x 5 days\nTab. Cetirizine 10mg — 1 tab HS x 5 days\nTab. Azithromycin 500mg — 1 tab OD x 3 days",
+        advice: "Plenty of warm fluids. Rest. Review in 3 days if fever persists above 102F."
+      },
+      "bp-followup": {
+        diagnosis: "Essential Hypertension — Controlled",
+        meds: "Tab. Amlodipine 5mg — 1 tab OD (Morning)\nTab. Telmisartan 40mg — 1 tab OD\nTab. Aspirin 75mg — 1 tab OD with food",
+        advice: "Salt restriction. Daily morning walk 30 min. BP monitoring weekly at home."
+      },
+      "allergic-rhinitis": {
+        diagnosis: "Allergic Rhinitis — Moderate Persistent",
+        meds: "Tab. Montelukast + Levocetirizine — 1 tab HS x 10 days\nNasal Spray Fluticasone — 2 puffs each nostril BD\nSaline nasal wash BD",
+        advice: "Avoid dust, cold air. Use mask outdoors. Follow up in 2 weeks."
+      },
+      "diabetes-review": {
+        diagnosis: "Type 2 Diabetes Mellitus — Review",
+        meds: "Tab. Metformin 500mg — 1 tab BD with meals\nTab. Glipizide 5mg — 1 tab AC breakfast",
+        advice: "Fasting blood sugar target < 110 mg/dL. HbA1c every 3 months. Diet: low sugar, high fibre."
+      },
+      "pediatric-fever": {
+        diagnosis: "Febrile Illness (Pediatric) — Viral",
+        meds: "Syrup Paracetamol 250mg/5ml — 5ml TDS (weight-based)\nSyrup Cetirizine 5mg/5ml — 5ml HS\nORS sachets — 1 sachet per episode of loose stool",
+        advice: "Sponging if temp > 101F. Adequate fluids. Review in 48 hrs if no improvement."
+      }
+    };
+
+    document.addEventListener("click", function(e) {
+      const btn = e.target.closest(".rx-template-btn");
+      if (!btn) return;
+      const tpl = templates[btn.dataset.template];
+      if (!tpl) return;
+      const diagEl = document.getElementById("rx-doc-diagnosis");
+      const medsEl = document.getElementById("rx-doc-medicines");
+      const adviceEl = document.getElementById("rx-doc-advice");
+      const hintEl = document.getElementById("rx-template-hint");
+      if (diagEl) diagEl.value = tpl.diagnosis;
+      if (medsEl) medsEl.value = tpl.meds;
+      if (adviceEl) adviceEl.value = tpl.advice;
+      if (hintEl) {
+        hintEl.textContent = btn.textContent.trim() + " template loaded. Zaroori changes karein then sign karein.";
+        hintEl.classList.remove("hidden");
+      }
+    });
+  })();
+  </script>
+
 </body>
 </html>

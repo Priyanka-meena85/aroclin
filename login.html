@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Role-Based Login & Sign Up</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
       theme: {
         extend: {
           colors: {
-            tealbrand: "#0F766E",
-            mint: "#ECFDF5"
+            tealbrand: "#0B4F6C",
+            mint: "#F0F7FF"
           },
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
@@ -42,7 +42,7 @@
       </a>
 
       <div class="flex items-center gap-2">
-        <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 text-xs font-semibold transition shadow-xs">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 text-xs font-semibold transition shadow-xs">
           Website Home
         </a>
       </div>
@@ -52,7 +52,7 @@
   <!-- Main View Container -->
   <main class="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <div class="text-center max-w-2xl mx-auto mt-4 mb-6">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-tealbrand border border-emerald-200">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-tealbrand border border-sky-200">
         <span class="icon icon-check"></span> Role-Based Access Isolation
       </span>
       <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-950 mt-2">Login & Sign Up Hub</h1>
@@ -67,12 +67,12 @@
     </div>
 
     <!-- Role Access Explanatory Cards -->
-    <div class="mt-14 pt-10 border-t border-emerald-100">
+    <div class="mt-14 pt-10 border-t border-sky-100">
       <h2 class="text-center font-display text-xl font-bold text-slate-900 mb-6">Role-Based Access Features</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         
         <!-- 1. Patient Card -->
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-user"></span> Patient Access
           </div>
@@ -84,7 +84,7 @@
         </div>
 
         <!-- 2. Doctor Card -->
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-stethoscope"></span> Doctor Access
           </div>
@@ -96,7 +96,7 @@
         </div>
 
         <!-- 3. Receptionist Card -->
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-calendar"></span> Receptionist Access
           </div>
@@ -108,7 +108,7 @@
         </div>
 
         <!-- 4. Admin Card -->
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs text-xs space-y-2">
+        <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs text-xs space-y-2">
           <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
             <span class="icon icon-shield"></span> Admin Access
           </div>
@@ -123,7 +123,7 @@
     </div>
   </main>
 
-  <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
     CareWell Clinic Management System · Camp, Pune
   </footer>
 

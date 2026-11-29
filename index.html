@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0F766E">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+  <meta name="theme-color" content="#0B4F6C">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
   <title>CareWell Clinic · Camp, Pune</title>
   <meta name="description" content="CareWell Clinic, Camp, Pune. Book a General Consultation, Cardiology, Dermatology, Orthopedics, Gynecology, or Pediatrics slot.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +17,8 @@
       theme: {
         extend: {
           colors: {
-            tealbrand: "#0F766E",
-            mint: "#ECFDF5"
+            tealbrand: "#0B4F6C",
+            mint: "#F0F7FF"
           },
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
@@ -32,7 +32,7 @@
 <body class="bg-white font-sans text-slate-800 antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 
-  <header class="sticky top-0 z-40 border-b border-emerald-100 bg-white/95 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-sky-100 bg-white/95 backdrop-blur">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
       <a href="#home" class="flex shrink-0 items-center gap-2.5">
         <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tealbrand text-white shadow-xs">
@@ -50,13 +50,13 @@
       <!-- Right Action Toolbar -->
       <div class="flex items-center gap-2 shrink-0">
         <!-- Bada Akshar (Big Font) & Dark Mode Toggles -->
-        <button type="button" id="big-font-toggle" class="hidden sm:inline-flex h-10 items-center justify-center rounded-full border border-emerald-200 bg-white px-2.5 text-xs font-bold text-tealbrand hover:bg-mint transition shrink-0" title="Bada Akshar (50+ Easy Read)" aria-label="Toggle Big Font">A+</button>
-        <button type="button" id="dark-mode-toggle" class="hidden sm:inline-flex h-10 items-center justify-center rounded-full border border-emerald-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition shrink-0" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">Dark</button>
+        <button type="button" id="big-font-toggle" class="hidden sm:inline-flex h-10 items-center justify-center rounded-full border border-sky-200 bg-white px-2.5 text-xs font-bold text-tealbrand hover:bg-mint transition shrink-0" title="Bada Akshar (50+ Easy Read)" aria-label="Toggle Big Font">A+</button>
+        <button type="button" id="dark-mode-toggle" class="hidden sm:inline-flex h-10 items-center justify-center rounded-full border border-sky-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition shrink-0" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">Dark</button>
         <!-- Language Toggle (Hinglish / English) -->
-        <button type="button" id="lang-toggle" class="inline-flex h-10 items-center justify-center rounded-full border border-emerald-200 bg-white px-3 text-xs font-bold text-tealbrand hover:bg-mint transition shrink-0" title="Switch Language (Hinglish / English)" aria-label="Switch Language">EN</button>
+        <button type="button" id="lang-toggle" class="inline-flex h-10 items-center justify-center rounded-full border border-sky-200 bg-white px-3 text-xs font-bold text-tealbrand hover:bg-mint transition shrink-0" title="Switch Language (Hinglish / English)" aria-label="Switch Language">EN</button>
 
         <!-- 24/7 AI Assistant Navbar Trigger (Themed to Brand) -->
-        <button type="button" onclick="window.CareWellSystem.openAICallModal()" class="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-emerald-200 bg-mint text-tealbrand text-xs font-bold hover:bg-emerald-100 transition shadow-2xs relative" title="24/7 AI Assistant (Voice & Chat)" aria-label="24/7 AI Assistant">
+        <button type="button" onclick="window.CareWellSystem.openAICallModal()" class="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-bold hover:bg-sky-100 transition shadow-2xs relative" title="24/7 AI Assistant (Voice & Chat)" aria-label="24/7 AI Assistant">
           <span class="icon icon-bot text-tealbrand"></span>
           <span class="hidden lg:inline">24/7 AI Assistant</span>
           <span class="pulse-dot-green"></span>
@@ -74,19 +74,19 @@
         <button type="button" data-open-booking class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-tealbrand text-white lg:hidden" aria-label="Appointment book karo">
           <span class="icon icon-calendar text-white"></span>
         </button>
-        <button type="button" data-open-booking class="hidden h-10 items-center gap-1.5 rounded-full bg-tealbrand px-4 text-xs font-semibold text-white lg:inline-flex shadow-xs hover:bg-teal-700 transition whitespace-nowrap">
+        <button type="button" data-open-booking class="hidden h-10 items-center gap-1.5 rounded-full bg-tealbrand px-4 text-xs font-semibold text-white lg:inline-flex shadow-xs hover:bg-[#083D54] transition whitespace-nowrap">
           <span class="icon icon-calendar text-white"></span>
           <span>Book Appointment</span>
         </button>
 
         <!-- Mobile Navigation Toggle -->
-        <button type="button" id="nav-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-200 text-tealbrand lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <button type="button" id="nav-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 text-tealbrand lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
           <span id="icon-menu" class="inline-flex"><span class="icon icon-menu text-tealbrand"></span></span>
           <span id="icon-close" class="hidden"><span class="icon icon-close text-tealbrand"></span></span>
         </button>
       </div>
     </div>
-    <div id="mobile-menu" class="hidden border-t border-emerald-100 bg-white px-4 py-3 lg:hidden"></div>
+    <div id="mobile-menu" class="hidden border-t border-sky-100 bg-white px-4 py-3 lg:hidden"></div>
   </header>
 
   <main id="main">
@@ -95,7 +95,7 @@
       <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
       <div class="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:items-center lg:px-8">
         <div class="lg:col-span-7">
-          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-tealbrand shadow-2xs">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-tealbrand shadow-2xs">
             <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="hero-urgency-strip">Open till 8 PM · Token #8 running · ★ 4.9 Google (620+ Reviews)</span>
           </div>
@@ -111,8 +111,8 @@
               <span class="icon icon-message text-white"></span>
               <span>Book on WhatsApp</span>
             </a>
-            <button type="button" data-open-booking id="hero-primary" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 active:scale-[0.99] transition"></button>
-            <a href="#doctors" id="hero-secondary" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full border border-emerald-200 bg-white px-6 text-sm font-semibold text-tealbrand shadow-xs hover:bg-emerald-50 transition"></a>
+            <button type="button" data-open-booking id="hero-primary" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] active:scale-[0.99] transition"></button>
+            <a href="#doctors" id="hero-secondary" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full border border-sky-200 bg-white px-6 text-sm font-semibold text-tealbrand shadow-xs hover:bg-sky-50 transition"></a>
             <a id="hero-call" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-slate-700 hover:bg-white/70 transition">
               <span class="icon icon-phone"></span>
               <span id="hero-call-label"></span>
@@ -120,18 +120,34 @@
           </div>
           <dl id="trust-row" class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"></dl>
           <div class="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-emerald-900">
-            <span class="rounded-full bg-white/80 border border-emerald-200 px-3 py-1">Zero 2-Hr Waiting</span>
-            <span class="rounded-full bg-white/80 border border-emerald-200 px-3 py-1">100% Digital Rx &amp; Lab PDF</span>
-            <span class="rounded-full bg-white/80 border border-emerald-200 px-3 py-1">Free 7-Day Follow-up</span>
-            <span class="rounded-full bg-white/80 border border-emerald-200 px-3 py-1">NABH Hygiene Protocol</span>
+            <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">Zero 2-Hr Waiting</span>
+            <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">100% Digital Rx &amp; Lab PDF</span>
+            <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">Free 7-Day Follow-up</span>
+            <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">NABH Hygiene Protocol</span>
+          </div>
+
+          <!-- White-Label Clinic Demo Switcher -->
+          <div class="mt-6 rounded-2xl border border-sky-200 bg-white/95 p-3.5 shadow-xs max-w-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mint text-tealbrand">
+                  <span class="icon icon-stethoscope icon-sm"></span>
+                </span>
+                <span class="text-xs font-bold text-slate-800">Apne clinic ke naam se dekho:</span>
+              </div>
+              <div class="flex flex-1 gap-2">
+                <input id="demo-clinic-name" type="text" maxlength="40" placeholder="Jaise: Sharma Clinic" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-xs sm:text-sm outline-none focus:border-tealbrand">
+                <button id="demo-clinic-apply" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Dekho</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <aside id="hero-opd-card" class="lg:col-span-5 card-3d-tilt relative rounded-2xl border border-emerald-200/80 bg-white p-6 sm:p-7 shadow-lg">
-          <div class="mb-4 overflow-hidden rounded-xl border border-emerald-100 aspect-[16/9]">
+        <aside id="hero-opd-card" class="lg:col-span-5 card-3d-tilt relative rounded-2xl border border-sky-200/80 bg-white p-6 sm:p-7 shadow-lg">
+          <div class="mb-4 overflow-hidden rounded-xl border border-sky-100 aspect-[16/9]">
             <img src="assets/clinic-interior.jpg" alt="CareWell Multi-Speciality Clinic Reception &amp; Waiting Area, Camp Pune" class="h-full w-full object-cover" loading="eager">
           </div>
-          <div class="float-badge-3d mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-tealbrand">
+          <div class="float-badge-3d mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-sky-200 px-3 py-1 text-[11px] font-bold text-tealbrand">
             <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
             Live Clinic Desk · Camp, Pune
           </div>
@@ -145,7 +161,7 @@
             </span>
           </div>
           <p id="next-slot-copy" class="mt-4 text-sm leading-6 text-slate-600"></p>
-          <dl id="hours-list" class="mt-6 space-y-3 border-t border-emerald-100 pt-5"></dl>
+          <dl id="hours-list" class="mt-6 space-y-3 border-t border-sky-100 pt-5"></dl>
           <button type="button" data-open-booking class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white">Isi clinic ka slot lo</button>
         </aside>
       </div>
@@ -160,13 +176,13 @@
       <!-- Symptoms to Department Auto-Suggest -->
       <div class="mt-6 flex flex-wrap items-center gap-2">
         <span class="text-xs font-semibold text-slate-500 mr-1">Symptom se doctor chunein:</span>
-        <button type="button" data-jump-specialty="General Physician" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Fever / Cold</button>
-        <button type="button" data-jump-specialty="Dermatologist" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Skin Rash / Acne</button>
-        <button type="button" data-jump-specialty="Dentist" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Tooth Pain</button>
-        <button type="button" data-jump-specialty="Pediatrician" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Child Fever / Vaccine</button>
-        <button type="button" data-jump-specialty="Orthopedics" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Knee / Back Pain</button>
-        <button type="button" data-jump-specialty="Cardiologist" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">BP / Heart</button>
-        <button type="button" data-jump-specialty="ENT" class="finder-chip rounded-full border border-emerald-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Ear / Throat</button>
+        <button type="button" data-jump-specialty="General Physician" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Fever / Cold</button>
+        <button type="button" data-jump-specialty="Dermatologist" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Skin Rash / Acne</button>
+        <button type="button" data-jump-specialty="Dentist" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Tooth Pain</button>
+        <button type="button" data-jump-specialty="Pediatrician" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Child Fever / Vaccine</button>
+        <button type="button" data-jump-specialty="Orthopedics" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Knee / Back Pain</button>
+        <button type="button" data-jump-specialty="Cardiologist" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">BP / Heart</button>
+        <button type="button" data-jump-specialty="ENT" class="finder-chip rounded-full border border-sky-200 bg-mint px-3.5 py-1.5 text-xs font-semibold text-tealbrand">Ear / Throat</button>
       </div>
       <div id="service-grid" class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
 
@@ -208,20 +224,20 @@
             </div>
           </div>
 
-          <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-sky-200 shadow-sm">
             <form id="form-hold-free-slot" class="space-y-3 text-xs">
               <div>
                 <label for="free-slot-name" class="font-semibold text-slate-700 block mb-1">Patient Name</label>
-                <input id="free-slot-name" type="text" placeholder="Aapka poora naam" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand font-medium">
+                <input id="free-slot-name" type="text" placeholder="Aapka poora naam" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-medium">
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label for="free-slot-phone" class="font-semibold text-slate-700 block mb-1">Mobile (10 Digits)</label>
-                  <input id="free-slot-phone" type="tel" inputmode="numeric" placeholder="10 digit mobile" maxlength="10" required class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand font-mono">
+                  <input id="free-slot-phone" type="tel" inputmode="numeric" placeholder="10 digit mobile" maxlength="10" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-mono">
                 </div>
                 <div>
                   <label for="free-slot-time" class="font-semibold text-slate-700 block mb-1">Slot Timing</label>
-                  <select id="free-slot-time" class="h-10 w-full px-2 text-xs rounded-xl border border-emerald-200 bg-white outline-none">
+                  <select id="free-slot-time" class="h-10 w-full px-2 text-xs rounded-xl border border-sky-200 bg-white outline-none">
                     <option value="Today 11:30 AM">Today 11:30 AM</option>
                     <option value="Tomorrow 10:00 AM">Tomorrow 10:00 AM</option>
                     <option value="Tomorrow 5:00 PM">Tomorrow 5:00 PM</option>
@@ -230,7 +246,7 @@
               </div>
               <div>
                 <label for="free-slot-service" class="font-semibold text-slate-700 block mb-1">Department / Specialty</label>
-                <select id="free-slot-service" class="h-10 w-full px-3 text-xs rounded-xl border border-emerald-200 bg-white outline-none">
+                <select id="free-slot-service" class="h-10 w-full px-3 text-xs rounded-xl border border-sky-200 bg-white outline-none">
                   <option value="General Physician OPD (Fever, BP, Diabetes)">General Physician OPD (Fever, BP, Diabetes)</option>
                   <option value="Pediatrics & Child Care (Dr. Sameer Khan)">Pediatrics & Child Care (Dr. Sameer Khan)</option>
                   <option value="Dermatology & Skin Clinic (Dr. Meera Iyer)">Dermatology & Skin Clinic (Dr. Meera Iyer)</option>
@@ -249,7 +265,7 @@
       </div>
     </section>
 
-    <section id="doctors" class="border-y border-emerald-100 bg-mint">
+    <section id="doctors" class="border-y border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="max-w-2xl">
           <p class="text-sm font-semibold text-tealbrand">Doctors</p>
@@ -257,27 +273,27 @@
           <p class="mt-3 text-sm leading-6 text-slate-600">Doctor search karein ya specialty, branch, availability aur fee ke hisaab se filter karein.</p>
         </div>
         <label class="mt-6 block text-sm font-semibold text-slate-800" for="doctor-search">Search by name / specialization</label>
-        <input id="doctor-search" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 bg-white px-3 text-base outline-none" placeholder="Jaise Meera, Skin, ENT">
+        <input id="doctor-search" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="Jaise Meera, Skin, ENT">
         <div id="doctor-filters" class="mt-4 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Filter by specialization"></div>
         <div id="location-filters" class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by location">
-          <button type="button" data-location="All" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">All</button>
-          <button type="button" data-location="Near Me" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Near Me</button>
-          <button type="button" data-location="Bhiwadi" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Bhiwadi</button>
-          <button type="button" data-location="Jaipur" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Jaipur</button>
+          <button type="button" data-location="All" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">All</button>
+          <button type="button" data-location="Near Me" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Near Me</button>
+          <button type="button" data-location="Bhiwadi" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Bhiwadi</button>
+          <button type="button" data-location="Jaipur" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Jaipur</button>
         </div>
         <div id="availability-filters" class="mt-2 flex flex-wrap gap-2 pb-1">
-          <button type="button" data-availability="All" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">All days</button>
-          <button type="button" data-availability="today" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Today Available</button>
-          <button type="button" data-availability="tomorrow" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Tomorrow</button>
-          <button type="button" id="filter-female-doc" data-gender="Female" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Female Doctor</button>
+          <button type="button" data-availability="All" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">All days</button>
+          <button type="button" data-availability="today" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Today Available</button>
+          <button type="button" data-availability="tomorrow" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Tomorrow</button>
+          <button type="button" id="filter-female-doc" data-gender="Female" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Female Doctor</button>
         </div>
         <div id="fee-filters" class="mt-2 flex flex-wrap gap-2 pb-1">
-          <button type="button" data-fee="All" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">All fees</button>
-          <button type="button" data-fee="under500" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">Under ₹500</button>
-          <button type="button" data-fee="mid" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">₹500 - ₹700</button>
-          <button type="button" data-fee="high" class="finder-chip shrink-0 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold">₹700+</button>
+          <button type="button" data-fee="All" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">All fees</button>
+          <button type="button" data-fee="under500" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">Under ₹500</button>
+          <button type="button" data-fee="mid" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">₹500 - ₹700</button>
+          <button type="button" data-fee="high" class="finder-chip shrink-0 rounded-full border border-sky-200 bg-white px-4 py-2 text-sm font-semibold">₹700+</button>
         </div>
-        <p id="doctor-empty" class="mt-4 hidden rounded-2xl border border-dashed border-emerald-200 bg-white p-4 text-sm text-slate-600"></p>
+        <p id="doctor-empty" class="mt-4 hidden rounded-2xl border border-dashed border-sky-200 bg-white p-4 text-sm text-slate-600"></p>
         <div id="doctor-grid" class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
       </div>
     </section>
@@ -297,11 +313,35 @@
             <p class="text-sm font-semibold text-tealbrand">Patient stories</p>
             <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Jo log aake gaye, unki baat.</h2>
           </div>
-          <div class="inline-flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-white px-4 py-2.5 shadow-xs">
+          <div class="inline-flex items-center gap-2.5 rounded-2xl border border-sky-200 bg-white px-4 py-2.5 shadow-xs">
             <span class="text-amber-500 text-base leading-none">★★★★★</span>
             <div class="text-xs">
               <span class="font-bold text-slate-900">4.9 / 5.0 Google Rating</span>
               <span class="block text-slate-500">620+ Verified Patient Reviews</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Verified Review Summary Bar -->
+        <div class="mt-6 rounded-2xl border border-sky-100 bg-white p-5 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="text-center">
+                <span class="font-display text-5xl font-bold text-slate-950">4.9</span>
+                <div class="text-amber-500 text-lg font-bold mt-0.5">★★★★★</div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Based on 620+ Verified Clinic Visits</p>
+              </div>
+            </div>
+            <div class="flex-1 max-w-sm space-y-1.5">
+              <div class="flex items-center gap-2 text-xs"><span class="w-6 font-semibold text-slate-700">5★</span><div class="flex-1 h-2 bg-sky-100 rounded-full overflow-hidden"><div class="h-2 bg-amber-400 rounded-full" style="width:84%"></div></div><span class="font-semibold text-slate-700">84%</span></div>
+              <div class="flex items-center gap-2 text-xs"><span class="w-6 font-semibold text-slate-700">4★</span><div class="flex-1 h-2 bg-sky-100 rounded-full overflow-hidden"><div class="h-2 bg-amber-400 rounded-full" style="width:11%"></div></div><span class="font-semibold text-slate-700">11%</span></div>
+              <div class="flex items-center gap-2 text-xs"><span class="w-6 font-semibold text-slate-700">3★</span><div class="flex-1 h-2 bg-sky-100 rounded-full overflow-hidden"><div class="h-2 bg-amber-400 rounded-full" style="width:4%"></div></div><span class="font-semibold text-slate-700">4%</span></div>
+              <div class="flex items-center gap-2 text-xs"><span class="w-6 font-semibold text-slate-700">1-2★</span><div class="flex-1 h-2 bg-sky-100 rounded-full overflow-hidden"><div class="h-2 bg-red-300 rounded-full" style="width:1%"></div></div><span class="font-semibold text-slate-700">1%</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-semibold text-emerald-800">General Medicine</span>
+              <span class="rounded-full bg-sky-50 border border-sky-200 px-3 py-1 font-semibold text-sky-800">Orthopedics</span>
+              <span class="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 font-semibold text-amber-800">Pediatrics</span>
             </div>
           </div>
         </div>
@@ -313,11 +353,11 @@
       <div class="max-w-3xl">
         <p class="text-sm font-semibold text-tealbrand">FAQ</p>
         <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Pehle se pucha jaata hai</h2>
-        <div id="faq-list" class="mt-6 border-t border-emerald-100"></div>
+        <div id="faq-list" class="mt-6 border-t border-sky-100"></div>
       </div>
     </section>
 
-    <section id="bookings" class="border-y border-emerald-100 bg-mint">
+    <section id="bookings" class="border-y border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div class="max-w-2xl">
@@ -325,7 +365,7 @@
             <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Aapki appointments</h2>
             <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">Apni active appointments yahan dekhein, reschedule karein, ya zaroorat padne par cancel karein.</p>
           </div>
-          <button type="button" data-open-booking class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition">Naya slot book karo</button>
+          <button type="button" data-open-booking class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] transition">Naya slot book karo</button>
         </div>
         <div id="booking-list" class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
       </div>
@@ -339,7 +379,7 @@
           <p id="visit-address" class="mt-4 text-base leading-7 text-slate-700"></p>
           <div id="visit-branches" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
           <dl id="visit-hours" class="mt-5 space-y-2 text-sm text-slate-600"></dl>
-          <div class="mt-4 overflow-hidden rounded-2xl border border-emerald-100 bg-slate-100">
+          <div class="mt-4 overflow-hidden rounded-2xl border border-sky-100 bg-slate-100">
             <iframe title="CareWell Clinic Camp Pune Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="h-44 w-full border-0" src="https://maps.google.com/maps?q=214%20MG%20Road%20Camp%20Pune&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
           </div>
           <p id="emergency-note" class="mt-5 rounded-2xl bg-mint p-4 text-sm leading-6 text-slate-700"></p>
@@ -352,33 +392,55 @@
               <span class="icon icon-phone"></span>
               <span>Call clinic</span>
             </a>
-            <a id="visit-whatsapp" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-emerald-200 px-5 text-sm font-semibold text-tealbrand">
+            <a id="visit-whatsapp" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
               <span class="icon icon-message"></span>
               <span>WhatsApp</span>
             </a>
-            <a id="visit-maps" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-emerald-200 px-5 text-sm font-semibold text-tealbrand">
+            <a id="visit-maps" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
               <span class="icon icon-map-pin"></span>
               <span>Directions</span>
             </a>
           </div>
         </div>
 
-        <form id="visit-form" novalidate class="lg:col-span-6 rounded-2xl border border-emerald-100 bg-mint p-6 sm:p-8 shadow-sm">
+        <form id="visit-form" novalidate class="lg:col-span-6 rounded-2xl border border-sky-100 bg-mint p-6 sm:p-8 shadow-sm">
           <h3 class="font-display text-2xl text-slate-950">Clinic ko message karo</h3>
           <p class="mt-2 text-sm leading-6 text-slate-600">Timing, reports, ya department ke baare mein poochhein. Clinic team jaldi contact karegi.</p>
           <label class="mt-5 block text-sm font-semibold text-slate-800" for="enquiry-name">Naam</label>
-          <input id="enquiry-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 bg-white px-3 text-base outline-none" placeholder="Aapka naam">
+          <input id="enquiry-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="Aapka naam">
           <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-phone">Phone</label>
-          <input id="enquiry-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 bg-white px-3 text-base outline-none" placeholder="10 digit mobile">
+          <input id="enquiry-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="10 digit mobile">
           <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-message">Message</label>
-          <textarea id="enquiry-message" name="message" maxlength="400" rows="4" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-3 py-3 text-base outline-none" placeholder="Jaise: kal shaam Dermatology ka slot hai kya?"></textarea>
+          <textarea id="enquiry-message" name="message" maxlength="400" rows="4" class="mt-2 w-full rounded-2xl border border-sky-200 bg-white px-3 py-3 text-base outline-none" placeholder="Jaise: kal shaam Dermatology ka slot hai kya?"></textarea>
           <p id="visit-error" class="mt-3 hidden text-sm font-medium text-red-700" role="alert"></p>
           <p id="visit-success" class="mt-3 hidden text-sm font-medium text-tealbrand" role="status"></p>
           <button type="submit" class="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white">Message bhejo</button>
         </form>
       </div>
     </section>
-    <section id="queue" class="border-t border-emerald-100 bg-mint">
+
+    <!-- Owner / Receptionist Live Desk -->
+    <section id="owner-desk" class="border-t border-sky-100 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-mint px-3 py-1 text-xs font-bold text-tealbrand">
+              <span class="icon icon-shield icon-xs"></span>
+              Sirf clinic staff ko dikhega (Password Protected)
+            </span>
+            <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Owner &amp; Receptionist Live Desk</h2>
+            <p class="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Aaj kitni bookings aayi, kitna collection hua, aur ek click me Next Token bulakar patient ko WhatsApp alert bhejein.</p>
+          </div>
+          <a href="/admin" class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-sky-200 bg-mint px-5 text-xs font-bold text-tealbrand hover:bg-sky-100 transition">
+            <span class="icon icon-key icon-sm"></span>
+            Full Admin Portal
+          </a>
+        </div>
+        <div id="owner-desk-panel" class="mt-6"></div>
+      </div>
+    </section>
+
+    <section id="queue" class="border-t border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <p class="text-sm font-semibold text-tealbrand">Live token</p>
         <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Queue abhi kahan hai?</h2>
@@ -400,6 +462,48 @@
         <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Missed call wapas cover hogi</h2>
         <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Agar clinic desk par call miss ho jaye to hamara 24/7 AI callback turant patient ko call karke slot confirm karta hai.</p>
         <div id="call-panel" class="mt-6"></div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="border-t border-sky-100 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-sm font-semibold text-tealbrand">Clinic Owners ke liye Plans</p>
+            <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Seedha hisaab, bina hidden charges</h2>
+            <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Apne clinic ke size ke hisaab se plan chunein. Setup aur WhatsApp integration hamari team 3 din mein live kar deti hai.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-mint border border-sky-200 px-4 py-2 text-xs font-bold text-tealbrand shrink-0">
+            <span class="icon icon-check icon-sm"></span>
+            Setup sirf 3 din me live
+          </span>
+        </div>
+        <div id="pricing-grid" class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- Owner Testimonials + 3 Din Me Live -->
+    <section id="owner-stories" class="border-t border-sky-100 bg-mint">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="rounded-3xl bg-tealbrand p-6 sm:p-8 text-white shadow-sm mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-100">
+              <span class="icon icon-clock icon-xs"></span>
+              3 Din Me Live Guarantee
+            </span>
+            <h3 class="mt-3 font-display text-2xl sm:text-3xl font-semibold">Aaj demo dekhein, 3 din mein apna clinic online le aayein</h3>
+            <p class="mt-2 text-sm text-emerald-100 max-w-2xl">Doctor profiles, WhatsApp automation, live OPD token screen aur reception desk — sab kuch ready-to-use milta hai.</p>
+          </div>
+          <button type="button" data-open-booking class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-tealbrand hover:bg-sky-50 transition shadow-sm">
+            <span class="icon icon-calendar"></span>
+            Free Clinic Demo Book Karein
+          </button>
+        </div>
+
+        <p class="text-sm font-semibold text-tealbrand">Clinic Owners ka Experience</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Jo clinics pehle se chal rahi hain</h2>
+        <div id="owner-stories-grid" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2"></div>
       </div>
     </section>
 
@@ -438,133 +542,188 @@
     <button type="button" id="booking-backdrop" class="absolute inset-0 bg-slate-900/50" aria-label="Close booking"></button>
     <div id="booking-sheet">
       <div id="booking-form-view" class="flex flex-col">
-        <header class="flex items-start justify-between gap-3 border-b border-emerald-100 px-4 py-4 sm:px-6">
-          <div>
+        <header class="border-b border-sky-100 px-4 py-4 sm:px-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
             <h2 id="booking-title" class="font-display text-2xl text-slate-950">Appointment book karo</h2>
-            <p class="mt-1 text-sm text-slate-500">Details bharo. Slot confirm hote hi token milta hai.</p>
+            <button type="button" id="booking-close" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-200 text-slate-700" aria-label="Close booking">
+              <span class="icon icon-close"></span>
+            </button>
           </div>
-          <button type="button" id="booking-close" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-emerald-200 text-slate-700" aria-label="Close booking">
-            <span class="icon icon-close"></span>
-          </button>
+          <div class="flex items-center gap-0">
+            <div class="flex-1 flex flex-col items-center">
+              <div id="step-dot-1" class="h-8 w-8 rounded-full bg-tealbrand text-white flex items-center justify-center text-xs font-bold shadow-sm">1</div>
+              <span class="mt-1 text-[10px] font-semibold text-tealbrand">Doctor &amp; Slot</span>
+            </div>
+            <div id="step-line-1" class="flex-1 h-0.5 bg-sky-200 mt-[-14px]"></div>
+            <div class="flex-1 flex flex-col items-center">
+              <div id="step-dot-2" class="h-8 w-8 rounded-full bg-sky-200 text-slate-500 flex items-center justify-center text-xs font-bold">2</div>
+              <span class="mt-1 text-[10px] font-semibold text-slate-400">Your Details</span>
+            </div>
+            <div id="step-line-2" class="flex-1 h-0.5 bg-sky-200 mt-[-14px]"></div>
+            <div class="flex-1 flex flex-col items-center">
+              <div id="step-dot-3" class="h-8 w-8 rounded-full bg-sky-200 text-slate-500 flex items-center justify-center text-xs font-bold">3</div>
+              <span class="mt-1 text-[10px] font-semibold text-slate-400">Verify &amp; Pay</span>
+            </div>
+          </div>
         </header>
         <form id="booking-form" novalidate class="flex min-h-0 flex-1 flex-col">
-          <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
-            <div class="rounded-2xl border border-emerald-200 bg-mint/70 p-3.5 text-xs">
-              <p class="font-bold text-tealbrand mb-2">Pre-Visit Symptom Checker (Auto-suggests Doctor)</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select id="sym-fever" aria-label="Fever duration" class="h-9 px-2 rounded-xl border border-emerald-200 bg-white outline-none">
-                  <option value="">Bukhar kitne din se?</option>
-                  <option value="ananya-rao">1-3 din (Fever/Cold)</option>
-                  <option value="sameer-khan">Bacche ko bukhar</option>
-                </select>
-                <select id="sym-area" aria-label="Specific symptom area" class="h-9 px-2 rounded-xl border border-emerald-200 bg-white outline-none">
-                  <option value="">Koi khaas takleef?</option>
-                  <option value="meera-iyer">Skin / Rash / Acne</option>
-                  <option value="kabir-jain">Daant mein dard</option>
-                  <option value="leela-nair">Kaan / Naak / Gala</option>
-                </select>
-                <select id="sym-chronic" aria-label="Chronic or joint symptom" class="h-9 px-2 rounded-xl border border-emerald-200 bg-white outline-none">
-                  <option value="">BP / Joint / Women?</option>
-                  <option value="vikram-shah">BP / Chest / Heart</option>
-                  <option value="arjun-patel">Knee / Back Pain</option>
-                  <option value="neha-kulkarni">Women's Health</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="text-sm font-semibold text-slate-800" for="patient-name">Patient ka naam</label>
-              <input id="patient-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 px-3 text-base outline-none" placeholder="Jaise Ritu Sharma">
-            </div>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label class="text-sm font-semibold text-slate-800" for="patient-phone">Phone</label>
-                <input id="patient-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 px-3 text-base outline-none" placeholder="10 digit mobile">
+          <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+
+            <!-- STEP 1: Doctor + Date + Slot -->
+            <div id="booking-step-1" class="space-y-4">
+              <div class="rounded-2xl border border-sky-200 bg-mint/70 p-3.5 text-xs">
+                <p class="font-bold text-tealbrand mb-2">Symptom se Doctor suggest hoga</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="sym-fever" aria-label="Fever duration" class="h-9 px-2 rounded-xl border border-sky-200 bg-white outline-none">
+                    <option value="">Bukhar kitne din se?</option>
+                    <option value="ananya-rao">1-3 din (Fever/Cold)</option>
+                    <option value="sameer-khan">Bacche ko bukhar</option>
+                  </select>
+                  <select id="sym-area" aria-label="Specific symptom area" class="h-9 px-2 rounded-xl border border-sky-200 bg-white outline-none">
+                    <option value="">Koi khaas takleef?</option>
+                    <option value="meera-iyer">Skin / Rash / Acne</option>
+                    <option value="kabir-jain">Daant mein dard</option>
+                    <option value="leela-nair">Kaan / Naak / Gala</option>
+                  </select>
+                  <select id="sym-chronic" aria-label="Chronic or joint symptom" class="h-9 px-2 rounded-xl border border-sky-200 bg-white outline-none">
+                    <option value="">BP / Joint / Women?</option>
+                    <option value="vikram-shah">BP / Chest / Heart</option>
+                    <option value="arjun-patel">Knee / Back Pain</option>
+                    <option value="neha-kulkarni">Women's Health</option>
+                  </select>
+                </div>
               </div>
               <div>
-                <label class="text-sm font-semibold text-slate-800" for="patient-age">Age</label>
-                <input id="patient-age" name="age" inputmode="numeric" maxlength="3" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 px-3 text-base outline-none" placeholder="Jaise 28">
+                <label class="text-sm font-semibold text-slate-800" for="patient-doctor">Doctor chunein</label>
+                <select id="patient-doctor" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none"></select>
+                <p id="doctor-meta" class="mt-2 text-sm text-slate-500"></p>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Date</p>
+                <div id="date-chips" class="mt-2 flex gap-2 overflow-x-auto pb-1"></div>
+                <label class="mt-2 block text-xs text-slate-500" for="patient-date">Koi aur din chunein</label>
+                <input id="patient-date" type="date" class="mt-1 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none">
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Live Slots</p>
+                <p class="mt-1 text-xs text-slate-500">Green = available &middot; Orange = jaldi bhar raha hai &middot; Grey = full</p>
+                <p id="slot-empty" class="mt-2 text-sm text-slate-500"></p>
+                <div id="slot-grid" class="mt-3 space-y-4"></div>
+              </div>
+              <fieldset>
+                <legend class="text-sm font-semibold text-slate-800">Visit type</legend>
+                <div class="mt-2 grid grid-cols-3 gap-2">
+                  <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-sky-200 px-2.5 text-xs sm:text-sm cursor-pointer">
+                    <input type="radio" name="visit-type" value="New visit" checked> New visit
+                  </label>
+                  <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-sky-200 px-2.5 text-xs sm:text-sm cursor-pointer">
+                    <input type="radio" name="visit-type" value="Follow-up"> Follow-up
+                  </label>
+                  <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-sky-200 bg-mint/50 px-2.5 text-xs sm:text-sm font-medium text-tealbrand cursor-pointer">
+                    <input type="radio" name="visit-type" value="Video Consult"> Video Consult
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- STEP 2: Patient Details -->
+            <div id="booking-step-2" class="space-y-4 hidden">
+              <div class="rounded-2xl border border-sky-100 bg-sky-50 p-3 text-xs text-slate-600">
+                <span class="font-bold text-tealbrand">Repeat Patient?</span> Phone number daalte hi naam aur age auto-fill ho jayega.
+              </div>
+              <div>
+                <label class="text-sm font-semibold text-slate-800" for="patient-name">Patient ka naam</label>
+                <input id="patient-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="Jaise Ritu Sharma">
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="text-sm font-semibold text-slate-800" for="patient-phone">Phone</label>
+                  <input id="patient-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="10 digit mobile">
+                </div>
+                <div>
+                  <label class="text-sm font-semibold text-slate-800" for="patient-age">Age</label>
+                  <input id="patient-age" name="age" inputmode="numeric" maxlength="3" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="Jaise 28">
+                </div>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800 mb-2">Booking kiske liye?</p>
+                <div class="flex flex-wrap gap-2">
+                  <label class="flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-medium cursor-pointer hover:bg-mint/50 transition">
+                    <input type="radio" name="booking-for" value="Self" checked> Khud ke liye
+                  </label>
+                  <label class="flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-medium cursor-pointer hover:bg-mint/50 transition">
+                    <input type="radio" name="booking-for" value="Parent"> Maa / Papa
+                  </label>
+                  <label class="flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-medium cursor-pointer hover:bg-mint/50 transition">
+                    <input type="radio" name="booking-for" value="Child"> Baccha
+                  </label>
+                  <label class="flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-medium cursor-pointer hover:bg-mint/50 transition">
+                    <input type="radio" name="booking-for" value="Spouse"> Spouse
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="text-sm font-semibold text-slate-800" for="patient-reason">Problem / Reason</label>
+                <textarea id="patient-reason" maxlength="180" rows="3" class="mt-2 w-full rounded-2xl border border-sky-200 px-3 py-3 text-base outline-none" placeholder="Jaise fever 3 din se, ya BP follow-up"></textarea>
               </div>
             </div>
-            <fieldset>
-              <legend class="text-sm font-semibold text-slate-800">Visit type</legend>
-              <div class="mt-2 grid grid-cols-3 gap-2">
-                <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-emerald-200 px-2.5 text-xs sm:text-sm cursor-pointer">
-                  <input type="radio" name="visit-type" value="New visit" checked>
-                  New visit
-                </label>
-                <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-emerald-200 px-2.5 text-xs sm:text-sm cursor-pointer">
-                  <input type="radio" name="visit-type" value="Follow-up">
-                  Follow-up
-                </label>
-                <label class="flex min-h-11 items-center gap-1.5 rounded-2xl border border-emerald-200 bg-mint/50 px-2.5 text-xs sm:text-sm font-medium text-tealbrand cursor-pointer">
-                  <input type="radio" name="visit-type" value="Video Consult">
-                  Video Consult
-                </label>
+
+            <!-- STEP 3: OTP + Payment + Confirm -->
+            <div id="booking-step-3" class="space-y-4 hidden">
+              <div id="booking-summary-preview" class="rounded-2xl border border-sky-200 bg-mint/60 p-4 text-xs space-y-1.5"></div>
+              <div class="rounded-2xl border border-tealbrand/30 bg-sky-50 p-4">
+                <p class="text-xs font-bold text-tealbrand mb-1">Phone Verify karo (OTP)</p>
+                <p class="text-[11px] text-slate-500 mb-2">Fake bookings se clinic bachane ke liye OTP zaroori hai. Demo OTP: <strong>4289</strong></p>
+                <div class="flex gap-2">
+                  <input id="booking-otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit OTP" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
+                  <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send OTP</button>
+                </div>
+                <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-emerald-700 hidden">OTP verified! Proceed to confirm.</p>
               </div>
-            </fieldset>
-            <div>
-              <label class="text-sm font-semibold text-slate-800" for="patient-doctor">Doctor</label>
-              <select id="patient-doctor" class="mt-2 h-12 w-full rounded-2xl border border-emerald-200 bg-white px-3 text-base outline-none"></select>
-              <p id="doctor-meta" class="mt-2 text-sm text-slate-500"></p>
+              <fieldset>
+                <legend class="text-sm font-semibold text-slate-800">Payment option</legend>
+                <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label class="flex min-h-11 items-center gap-2 rounded-2xl border border-sky-200 px-3 text-xs font-medium text-slate-700 cursor-pointer">
+                    <input type="radio" name="payment-mode" value="Pay at Clinic" checked>
+                    Pay at Clinic (Free Hold)
+                  </label>
+                  <label class="flex min-h-11 items-center gap-2 rounded-2xl border border-sky-200 bg-mint/60 px-3 text-xs font-medium text-tealbrand cursor-pointer">
+                    <input type="radio" name="payment-mode" value="Rs100 UPI Advance (Priority)">
+                    Rs100 UPI Advance (Priority)
+                  </label>
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-500">2 ghante pehle cancel = 100% refund &middot; 30 min pehle = 50% refund</p>
+              </fieldset>
+              <label class="flex items-start gap-2 rounded-2xl border border-sky-200 bg-mint/50 p-3 text-xs text-slate-700 cursor-pointer">
+                <input id="patient-consent" type="checkbox" checked required class="mt-0.5 h-4 w-4 accent-teal-700">
+                <span><strong>Data Privacy Consent:</strong> Mera naam aur mobile number sirf treatment, OPD token aur appointment reminders ke liye use hoga.</span>
+              </label>
+              <p class="text-xs leading-5 text-slate-500">Emergency symptoms pe slot wait mat karein.</p>
+              <p id="booking-error" class="hidden rounded-2xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert"></p>
             </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-800">Date</p>
-              <div id="date-chips" class="mt-2 flex gap-2 overflow-x-auto pb-1"></div>
-              <label class="mt-2 block text-xs text-slate-500" for="patient-date">Koi aur din</label>
-              <input id="patient-date" type="date" class="mt-1 h-12 w-full rounded-2xl border border-emerald-200 px-3 text-base outline-none">
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-800">Live time slots</p>
-              <p class="mt-1 text-xs text-slate-500">Green available hai. Orange jaldi bhar raha hai. Grey full hai.</p>
-              <p id="slot-empty" class="mt-2 text-sm text-slate-500"></p>
-              <div id="slot-grid" class="mt-3 space-y-4"></div>
-            </div>
-            <div>
-              <label class="text-sm font-semibold text-slate-800" for="patient-reason">Problem</label>
-              <textarea id="patient-reason" maxlength="180" rows="3" class="mt-2 w-full rounded-2xl border border-emerald-200 px-3 py-3 text-base outline-none" placeholder="Jaise fever 3 din se, ya BP follow-up"></textarea>
-            </div>
-            <fieldset>
-              <legend class="text-sm font-semibold text-slate-800">Payment option</legend>
-              <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <label class="flex min-h-11 items-center gap-2 rounded-2xl border border-emerald-200 px-3 text-xs font-medium text-slate-700 cursor-pointer">
-                  <input type="radio" name="payment-mode" value="Pay at Clinic" checked>
-                  Pay at Clinic (Free Hold)
-                </label>
-                <label class="flex min-h-11 items-center gap-2 rounded-2xl border border-emerald-200 bg-mint/60 px-3 text-xs font-medium text-tealbrand cursor-pointer">
-                  <input type="radio" name="payment-mode" value="₹100 UPI Advance (Priority)" checked>
-                  ₹100 UPI Advance (Priority)
-                </label>
-              </div>
-              <p class="mt-1.5 text-[11px] text-slate-500">Free slot = fake slot. 2 ghante pehle cancel = 100% full refund · 30 min pehle = 50% refund.</p>
-            </fieldset>
-            <label class="flex items-start gap-2 rounded-2xl border border-emerald-200 bg-mint/50 p-3 text-xs text-slate-700 cursor-pointer">
-              <input id="patient-consent" type="checkbox" checked required class="mt-0.5 h-4 w-4 accent-teal-700">
-              <span><strong>Data Privacy Consent:</strong> Mera naam aur mobile number sirf treatment, OPD token aur appointment reminders ke liye use hoga.</span>
-            </label>
-            <p class="text-xs leading-5 text-slate-500">Emergency symptoms (chest pain, saans ki takleef) pe slot wait mat karein — seedha nearest emergency ya helpline par call karein.</p>
-            <p id="booking-error" class="hidden rounded-2xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert"></p>
           </div>
-          <div class="sheet-footer border-t border-emerald-100 px-4 pt-4 sm:px-6">
-            <button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white">Booking confirm karo</button>
+          <div class="sheet-footer border-t border-sky-100 px-4 pt-4 sm:px-6 flex gap-2">
+            <button type="button" id="booking-prev-btn" class="hidden h-12 items-center justify-center rounded-full border border-sky-200 px-5 text-sm font-semibold text-slate-700 hover:bg-sky-50 transition">Back</button>
+            <button type="button" id="booking-next-btn" class="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white hover:bg-[#083D54] transition">Doctor &amp; Slot choose karo</button>
+            <button type="submit" id="booking-submit-btn" class="hidden h-12 flex-1 items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white hover:bg-[#083D54] transition">Booking Confirm Karo</button>
           </div>
         </form>
-      </div>
-
-      <div id="booking-success-view" hidden class="overflow-y-auto px-4 py-6 sm:px-6">
+      </div><div id="booking-success-view" hidden class="overflow-y-auto px-4 py-6 sm:px-6">
         <div class="flex items-start justify-between gap-3">
           <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand">
             <span class="icon icon-check"></span>
           </div>
-          <button type="button" id="booking-success-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 text-slate-700 hover:bg-slate-50" aria-label="Close confirmation">
+          <button type="button" id="booking-success-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-200 text-slate-700 hover:bg-slate-50" aria-label="Close confirmation">
             <span class="icon icon-close"></span>
           </button>
         </div>
         <h2 class="mt-4 font-display text-3xl text-slate-950">Slot lock ho gaya</h2>
         <p id="success-copy" class="mt-2 text-sm leading-6 text-slate-600"></p>
         <dl id="success-details" class="mt-5 space-y-3 rounded-3xl bg-mint p-4 text-sm"></dl>
+        <div id="success-wa-preview" class="mt-4 rounded-2xl border border-sky-200 bg-[#e7f8ee] p-3.5 text-xs text-slate-800"></div>
         <div class="mt-5 grid grid-cols-1 gap-3">
           <p id="success-channels" class="mt-3 text-sm leading-6 text-slate-600"></p>
-          <button type="button" id="success-email" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-emerald-200 text-sm font-semibold text-tealbrand">
+          <button type="button" id="success-email" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 text-sm font-semibold text-tealbrand">
             <span class="icon icon-mail"></span>
             Email confirmation
           </button>
@@ -572,11 +731,11 @@
             <span class="icon icon-message"></span>
             WhatsApp pe confirmation
           </button>
-          <button type="button" id="success-calendar" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-emerald-200 text-sm font-semibold text-tealbrand">
+          <button type="button" id="success-calendar" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 text-sm font-semibold text-tealbrand">
             <span class="icon icon-download"></span>
             Calendar file save karo
           </button>
-          <button type="button" id="success-done" class="inline-flex h-12 items-center justify-center rounded-full border border-emerald-200 text-sm font-semibold text-slate-700">Bookings dekho</button>
+          <button type="button" id="success-done" class="inline-flex h-12 items-center justify-center rounded-full border border-sky-200 text-sm font-semibold text-slate-700">Bookings dekho</button>
         </div>
       </div>
     </div>

@@ -74,16 +74,16 @@ function initials(name) {
 function doctorPortraitSvg(doctor) {
   const isFemale = doctor.gender === "Female";
   if (isFemale) {
-    return `<img src="assets/doctor-female.jpg" alt="Portrait of ${escapeHtml(doctor.name)}" class="h-14 w-14 rounded-2xl border border-emerald-200 object-cover shadow-xs shrink-0" loading="lazy">`;
+    return `<img src="assets/doctor-female.jpg" alt="Portrait of ${escapeHtml(doctor.name)}" class="h-14 w-14 rounded-2xl border border-sky-200 object-cover shadow-xs shrink-0" loading="lazy">`;
   }
-  const coatColor = "#065F46";
+  const coatColor = "#0B4F6C";
   const hairColor = isFemale ? "#1E293B" : "#0F172A";
   const badge = initials(doctor.name);
   return `
-    <svg viewBox="0 0 64 64" class="h-14 w-14 rounded-2xl border border-emerald-200 shadow-xs shrink-0" role="img" aria-label="Portrait of ${escapeHtml(doctor.name)}">
+    <svg viewBox="0 0 64 64" class="h-14 w-14 rounded-2xl border border-sky-200 shadow-xs shrink-0" role="img" aria-label="Portrait of ${escapeHtml(doctor.name)}">
       <defs>
         <linearGradient id="bg-${escapeHtml(doctor.id)}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ECFDF5"/>
+          <stop offset="0%" stop-color="#F0F7FF"/>
           <stop offset="100%" stop-color="#A7F3D0"/>
         </linearGradient>
       </defs>
@@ -92,7 +92,7 @@ function doctorPortraitSvg(doctor) {
       <path d="M25 45l7 11 7-11z" fill="#FFFFFF"/>
       <circle cx="32" cy="27" r="11" fill="#FDE68A"/>
       <path d="${isFemale ? "M20 27c0-9 5-14 12-14s12 5 12 14c-2-5-6-7-12-7s-10 2-12 7z" : "M21 25c0-8 5-12 11-12s11 4 11 12c-3-4-7-5-11-5s-8 1-11 5z"}" fill="${hairColor}"/>
-      <text x="54" y="14" text-anchor="end" font-size="8" font-weight="700" fill="#0F766E" font-family="Inter, sans-serif">${badge}</text>
+      <text x="54" y="14" text-anchor="end" font-size="8" font-weight="700" fill="#0B4F6C" font-family="Inter, sans-serif">${badge}</text>
     </svg>`;
 }
 
@@ -245,7 +245,7 @@ function renderNav() {
         <button type="button" onclick="window.CareWellAuth ? window.CareWellAuth.openModal('patient', 'login') : window.location.href='/login'" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-tealbrand text-xs font-semibold text-white shadow-2xs">
           <span class="icon icon-key"></span> Login / Sign Up (Patient, Doctor, Admin)
         </button>
-        <a href="/login" class="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-mint border border-emerald-200 text-xs font-semibold text-tealbrand">
+        <a href="/login" class="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-mint border border-sky-200 text-xs font-semibold text-tealbrand">
           <span class="icon icon-shield"></span> All Roles Gateway
         </a>
         <button type="button" data-open-booking class="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-300 bg-white text-xs font-semibold text-tealbrand">Appointment book karo</button>
@@ -277,7 +277,7 @@ function renderHero() {
     [`${formatInr(minFee)} se`, "Consultation fee"]
   ];
   $("#trust-row").innerHTML = stats.map(([value, label]) => `
-    <div class="rounded-2xl border border-emerald-100 bg-white px-4 py-3">
+    <div class="rounded-2xl border border-sky-100 bg-white px-4 py-3">
       <dt class="text-xs font-medium text-slate-500">${label}</dt>
       <dd class="mt-1 font-display text-2xl text-slate-950">${value}</dd>
     </div>`).join("");
@@ -317,7 +317,7 @@ function renderClinicStatus() {
 
 function renderServices() {
   $("#service-grid").innerHTML = CareWellData.services.map((service) => `
-    <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+    <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
       <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-tealbrand">
         <span class="icon icon-stethoscope text-tealbrand"></span>
       </span>
@@ -342,7 +342,7 @@ function renderPackages() {
   const box = $("#package-grid");
   if (!box || !Array.isArray(CareWellData.packages)) return;
   box.innerHTML = CareWellData.packages.map((pkg) => `
-    <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+    <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-sky-200 bg-white p-6 shadow-sm">
       <div class="flex items-start justify-between gap-2">
         <h4 class="font-display text-xl font-semibold text-slate-950">${escapeHtml(pkg.title)}</h4>
         <div class="text-right shrink-0">
@@ -352,7 +352,7 @@ function renderPackages() {
       </div>
       <p class="mt-2 flex-1 text-xs leading-5 text-slate-600">${escapeHtml(pkg.tests)}</p>
       <p class="mt-2 text-[11px] font-semibold text-emerald-700 mb-4">${escapeHtml(pkg.turnaround)}</p>
-      <button type="button" data-book-package="${escapeHtml(pkg.title)}" data-doctor="${escapeHtml(pkg.doctorId)}" class="mt-auto pt-0 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-mint border border-emerald-200 text-xs font-bold text-tealbrand hover:bg-emerald-100 transition">
+      <button type="button" data-book-package="${escapeHtml(pkg.title)}" data-doctor="${escapeHtml(pkg.doctorId)}" class="mt-auto pt-0 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-mint border border-sky-200 text-xs font-bold text-tealbrand hover:bg-sky-100 transition">
         Book Package · ${formatInr(pkg.price)}
       </button>
     </article>`).join("");
@@ -362,7 +362,7 @@ function renderFilters() {
   const groups = ["All", "General", "Pediatrics", "Skin", "Dental", "ENT", "Ortho", "Cardiology", "Gynecology"];
   $("#doctor-filters").innerHTML = groups.map((group) => {
     const selected = group === state.group;
-    return `<button type="button" role="tab" aria-selected="${selected}" data-group="${escapeHtml(group)}" class="finder-chip shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${selected ? "bg-tealbrand text-white" : "border border-emerald-200 bg-white text-slate-700"}">${escapeHtml(group)}</button>`;
+    return `<button type="button" role="tab" aria-selected="${selected}" data-group="${escapeHtml(group)}" class="finder-chip shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${selected ? "bg-tealbrand text-white" : "border border-sky-200 bg-white text-slate-700"}">${escapeHtml(group)}</button>`;
   }).join("");
   document.querySelectorAll(".finder-chip").forEach((chip) => {
     const key = chip.dataset.group ? "group" : chip.dataset.location ? "location" : chip.dataset.availability ? "availability" : chip.dataset.fee ? "fee" : "";
@@ -370,7 +370,7 @@ function renderFilters() {
     const on = chip.dataset[key] === state[key];
     chip.classList.toggle("bg-tealbrand", on);
     chip.classList.toggle("text-white", on);
-    chip.classList.toggle("border-emerald-200", !on);
+    chip.classList.toggle("border-sky-200", !on);
     chip.classList.toggle("bg-white", !on);
     chip.classList.toggle("text-slate-700", !on);
   });
@@ -414,18 +414,24 @@ function renderDoctors() {
     empty.textContent = "Is filter pe koi doctor nahi mila. Filter hata ke dobara dekho.";
     empty.classList.toggle("hidden", list.length > 0);
   }
-  $("#doctor-grid").innerHTML = list.map((doctor) => `
-    <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-emerald-100 bg-white p-5 shadow-xs">
+  $("#doctor-grid").innerHTML = list.map((doctor) => {
+    const todayIso = toISODate(new Date());
+    const availToday = typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true;
+    const availBadge = availToday
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aaj Available</span>`
+      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200">Aaj Slot Full</span>`;
+    return `
+    <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-start gap-3">
           <div class="relative">
             ${doctorPortraitSvg(doctor)}
-            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" title="Verified & Available"></span>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-emerald-500" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Aaj Available" : "Next Day Available"}"></span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <h3 class="font-display text-xl leading-tight text-slate-950">${escapeHtml(doctor.name)}</h3>
-              <span class="text-tealbrand text-xs" title="Verified Medical Practitioner"></span>
+              ${availBadge}
             </div>
             <p class="mt-0.5 text-xs font-semibold text-tealbrand">${escapeHtml(doctor.specialty)} · <span class="text-slate-500 font-normal">${escapeHtml(doctor.location || "Pune")}</span></p>
             <p class="text-[11px] font-medium text-slate-400 mt-0.5">${escapeHtml(doctor.qualifications)}${doctor.regNo ? ` · Reg: ${escapeHtml(doctor.regNo)}` : ""}</p>
@@ -437,25 +443,32 @@ function renderDoctors() {
       </div>
 
       <p class="mt-3 flex-1 text-xs leading-5 text-slate-600">${escapeHtml(doctor.bio)}</p>
+      ${doctor.reviews && doctor.reviews.length > 0 ? `
+        <div class="mt-2.5 rounded-2xl bg-sky-50/70 border border-sky-100 p-3 text-xs text-slate-700">
+          <span class="text-amber-500 font-bold mr-1">★★★★★</span>
+          <span class="italic">"${escapeHtml(doctor.reviews[0].text.slice(0, 90))}${doctor.reviews[0].text.length > 90 ? "..." : ""}"</span>
+          <span class="block mt-1 font-semibold text-slate-500">— ${escapeHtml(doctor.reviews[0].name)} <span class="text-emerald-600 font-bold not-italic text-[10px] ml-1">Verified OPD Visit</span></span>
+        </div>
+      ` : ""}
 
       <dl class="mt-3.5 grid grid-cols-2 gap-2 text-xs">
-        <div class="rounded-2xl bg-mint/60 border border-emerald-100/60 px-3 py-2">
+        <div class="rounded-2xl bg-mint/60 border border-sky-100/60 px-3 py-2">
           <dt class="text-[10px] uppercase font-semibold text-slate-500">Experience</dt>
           <dd class="font-bold text-slate-800 text-sm mt-0.5">${doctor.experienceYears} yrs</dd>
         </div>
-        <div class="rounded-2xl bg-mint/60 border border-emerald-100/60 px-3 py-2">
+        <div class="rounded-2xl bg-mint/60 border border-sky-100/60 px-3 py-2">
           <dt class="text-[10px] uppercase font-semibold text-slate-500">OPD Fee</dt>
           <dd class="font-bold text-tealbrand text-sm mt-0.5">${formatInr(doctor.fee)}</dd>
         </div>
       </dl>
 
       <!-- Next Slot Highlight Box -->
-      <div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
+      <div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-sky-100 flex items-center justify-between text-xs">
         <div>
           <span class="text-[10px] font-semibold text-tealbrand uppercase tracking-wider block">Next Available Slot</span>
           <span class="font-bold text-slate-900">${escapeHtml(nextSlotLabel(doctor))}</span>
         </div>
-        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-emerald-200 text-tealbrand shadow-2xs">${escapeHtml(doctorBadge(doctor))}</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-sky-200 text-tealbrand shadow-2xs">${escapeHtml(doctorBadge(doctor))}</span>
       </div>
 
       <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
@@ -467,16 +480,17 @@ function renderDoctors() {
 
       ${state.openReviews === doctor.id ? `<ul class="mt-2.5 space-y-2 text-xs text-slate-600 animate-in fade-in">${(doctor.reviews || []).map((review) => `<li class="rounded-xl bg-slate-50 border border-slate-100 p-2.5"><span class="font-semibold text-slate-800">${escapeHtml(review.name)}:</span> "${escapeHtml(review.text)}"</li>`).join("")}</ul>` : ""}
 
-      <button type="button" data-open-booking data-doctor="${escapeHtml(doctor.id)}" class="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tealbrand text-xs sm:text-sm font-semibold text-white hover:bg-teal-700 transition shadow-xs">
+      <button type="button" data-open-booking data-doctor="${escapeHtml(doctor.id)}" class="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tealbrand text-xs sm:text-sm font-semibold text-white hover:bg-[#083D54] transition shadow-xs">
         <span class="icon icon-calendar"></span>
         ${CareWellData.messages.bookCta}
       </button>
-    </article>`).join("");
+    </article>`;
+  }).join("");
 }
 
 function renderSteps() {
   $("#step-list").innerHTML = CareWellData.steps.map((step, index) => `
-    <li class="ux-card-hover h-full rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+    <li class="ux-card-hover h-full rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
       <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-tealbrand">
         <span class="icon icon-check text-tealbrand"></span>
       </span>
@@ -488,7 +502,7 @@ function renderSteps() {
 
 function renderStories() {
   $("#story-grid").innerHTML = CareWellData.testimonials.map((story) => `
-    <figure class="ux-card-hover flex h-full flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+    <figure class="ux-card-hover flex h-full flex-col rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
       <div class="flex items-center justify-between">
         <span class="icon icon-quote text-tealbrand"></span>
         <span class="text-amber-500 text-xs font-bold">${"★".repeat(story.rating || 5)}</span>
@@ -504,7 +518,7 @@ function renderStories() {
 
 function renderFaqs() {
   $("#faq-list").innerHTML = CareWellData.faqs.map((item, index) => `
-    <div class="border-b border-emerald-100">
+    <div class="border-b border-sky-100">
       <button type="button" class="flex min-h-[48px] w-full items-center justify-between gap-4 py-4 text-left hover:text-tealbrand transition" data-faq-button aria-expanded="false" aria-controls="faq-panel-${index}">
         <span class="font-semibold text-slate-900">${escapeHtml(item.q)}</span>
         <span class="icon icon-chevron-down text-tealbrand"></span>
@@ -577,7 +591,7 @@ function renderAppointments() {
   });
   if (!rows.length) {
     $("#booking-list").innerHTML = `
-      <div class="rounded-3xl border border-dashed border-emerald-200 bg-white p-6 text-sm leading-6 text-slate-600 lg:col-span-2">
+      <div class="rounded-3xl border border-dashed border-sky-200 bg-white p-6 text-sm leading-6 text-slate-600 lg:col-span-2">
         ${escapeHtml(CareWellData.messages.emptyBookings)}
       </div>`;
     return;
@@ -585,7 +599,7 @@ function renderAppointments() {
   $("#booking-list").innerHTML = rows.map((row) => {
     const doctor = doctorById(row.doctorId);
     return `
-      <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+      <article class="ux-card-hover flex h-full flex-col rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wide text-tealbrand">${escapeHtml(row.bookingId || row.token)} · Token No. ${escapeHtml(row.tokenNo || "—")}</p>
@@ -597,12 +611,14 @@ function renderAppointments() {
         <p class="mt-4 text-sm font-medium text-slate-800">${formatDate(row.date)} · ${formatSlot(row.slot)}</p>
         <p class="mt-1 text-sm text-slate-500">${escapeHtml(row.phone)}${row.reason ? ` · ${escapeHtml(row.reason)}` : ""}${row.paymentMode ? ` · ${escapeHtml(row.paymentMode)}` : ""}</p>
         <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          ${row.videoRoomUrl ? `<a class="inline-flex h-11 items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white sm:col-span-2 hover:bg-teal-700 transition" target="_blank" rel="noopener" href="${escapeHtml(row.videoRoomUrl)}">Join Video Consult</a>` : ""}
-          <a class="inline-flex h-11 items-center justify-center rounded-full border border-emerald-200 text-sm font-semibold text-tealbrand" target="_blank" rel="noopener" href="${whatsappUrl(bookingShareText(row))}">WhatsApp</a>
-          <a class="inline-flex h-11 items-center justify-center rounded-full border border-emerald-200 text-sm font-semibold text-slate-700" href="sms:+91${escapeHtml(row.phone)}?body=${encodeURIComponent(bookingShareText(row))}">SMS Fallback</a>
-          <button type="button" data-calendar="${escapeHtml(row.id)}" class="inline-flex h-11 items-center justify-center rounded-full border border-emerald-200 text-sm font-semibold text-tealbrand">Calendar</button>
-          <button type="button" data-reschedule="${escapeHtml(row.id)}" data-doctor="${escapeHtml(row.doctorId)}" class="inline-flex h-11 items-center justify-center rounded-full border border-emerald-200 text-sm font-semibold text-tealbrand">Reschedule</button>
+          ${row.videoRoomUrl ? `<a class="inline-flex h-11 items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white sm:col-span-2 hover:bg-[#083D54] transition" target="_blank" rel="noopener" href="${escapeHtml(row.videoRoomUrl)}">Join Video Consult</a>` : ""}
+          <a class="inline-flex h-11 items-center justify-center rounded-full border border-sky-200 text-sm font-semibold text-tealbrand" target="_blank" rel="noopener" href="${whatsappUrl(bookingShareText(row))}">WhatsApp</a>
+          <a class="inline-flex h-11 items-center justify-center rounded-full border border-sky-200 text-sm font-semibold text-slate-700" href="sms:+91${escapeHtml(row.phone)}?body=${encodeURIComponent(bookingShareText(row))}">SMS Fallback</a>
+          <button type="button" data-calendar="${escapeHtml(row.id)}" class="inline-flex h-11 items-center justify-center rounded-full border border-sky-200 text-sm font-semibold text-tealbrand">Calendar</button>
+          <button type="button" data-reschedule="${escapeHtml(row.id)}" data-doctor="${escapeHtml(row.doctorId)}" class="inline-flex h-11 items-center justify-center rounded-full border border-sky-200 text-sm font-semibold text-tealbrand">Reschedule</button>
+          <button type="button" data-rebook="${escapeHtml(row.id)}" class="inline-flex h-11 items-center justify-center rounded-full border border-sky-100 bg-mint/60 text-sm font-semibold text-tealbrand">1-Tap Rebook</button>
           <button type="button" data-cancel="${escapeHtml(row.id)}" class="inline-flex h-11 items-center justify-center rounded-full border border-red-200 text-sm font-semibold text-red-700">${CareWellData.messages.cancelCta}</button>
+          ${row.status === "completed" ? `<a href="https://g.page/r/review" target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800 sm:col-span-2"><span class="icon icon-star icon-sm"></span> Rate Dr. ${escapeHtml(doctor ? doctor.name.split(" ")[1] : "Doctor")}</a>` : ""}
         </div>
       </article>`;
   }).join("");
@@ -614,7 +630,7 @@ function renderVisit() {
   const branchesBox = $("#visit-branches");
   if (branchesBox && Array.isArray(clinic.branches)) {
     branchesBox.innerHTML = clinic.branches.map((b) => `
-      <div class="rounded-2xl border border-emerald-100 bg-mint/60 p-3">
+      <div class="rounded-2xl border border-sky-100 bg-mint/60 p-3">
         <p class="font-semibold text-tealbrand">${escapeHtml(b.label)}</p>
         <p class="mt-0.5 text-slate-600">${escapeHtml(b.address)}</p>
       </div>
@@ -657,7 +673,7 @@ function renderFooter() {
           </p>
         </div>
       </div>
-      <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 font-bold text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0">
+      <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 font-bold text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0">
         <span class="icon icon-shield"></span>
         <span>View 20-Point Security Report</span>
       </button>
@@ -874,7 +890,7 @@ function renderDateChips() {
   box.innerHTML = dates.map((iso) => {
     const on = iso === input.value;
     const label = new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" });
-    return `<button type="button" data-date-chip="${iso}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-tealbrand text-white" : "border border-emerald-200 bg-white text-slate-700"}">${label}</button>`;
+    return `<button type="button" data-date-chip="${iso}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-tealbrand text-white" : "border border-sky-200 bg-white text-slate-700"}">${label}</button>`;
   }).join("");
 }
 
@@ -921,6 +937,22 @@ function showBookingSuccess(row) {
       <dt class="text-slate-500">${label}</dt>
       <dd class="text-right font-semibold text-slate-900">${escapeHtml(value)}</dd>
     </div>`).join("");
+  const waBox = $("#success-wa-preview");
+  if (waBox) {
+    const clinicLabel = ($("#brand-name")?.textContent || "CareWell Clinic").trim();
+    const docLabel = doctor ? doctor.name : "Doctor";
+    waBox.innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="inline-flex items-center gap-1 font-bold text-[#075E54] uppercase tracking-wider text-[10px]">
+          <span class="icon icon-message icon-xs"></span> WhatsApp Confirmation Preview
+        </span>
+        <span class="text-[10px] font-semibold text-emerald-700">Auto-Sent</span>
+      </div>
+      <div class="rounded-xl bg-white p-3 shadow-2xs border border-sky-100 leading-relaxed text-slate-800">
+        <strong>${escapeHtml(clinicLabel)}:</strong> Namaste ${escapeHtml(row.patientName)}, Token No. <strong>${escapeHtml(row.tokenNo || "12")}</strong> confirm hai. ${escapeHtml(docLabel)} · ${escapeHtml(formatDate(row.date))} ${escapeHtml(formatSlot(row.slot))}.<br>
+        <span class="text-tealbrand font-semibold">Confirm: 1 likhe, Cancel: 2 likhe.</span>
+      </div>`;
+  }
   $("#booking-form-view").hidden = true;
   $("#booking-success-view").hidden = false;
   refreshIcons();
@@ -969,13 +1001,16 @@ function openBooking(doctorId, trigger, rescheduleId) {
     if (radio) radio.checked = true;
   }
   setBookingError("");
+  _bookingStep = 1;
+  _otpVerified = false;
+  goBookingStep(1);
   renderSlots();
   const modal = $("#booking-modal");
   modal.classList.remove("hidden");
   document.body.classList.add("overflow-hidden");
   requestAnimationFrame(() => modal.classList.add("is-open"));
   refreshIcons();
-  setTimeout(() => $("#patient-name").focus(), 50);
+  setTimeout(() => $("#patient-doctor").focus(), 80);
 }
 
 function closeBooking() {
@@ -1159,6 +1194,183 @@ function cancelAppointment(id) {
   updateBookingCountAndLists();
   if (!$("#booking-modal").classList.contains("hidden")) renderSlots();
   showToast(CareWellData.messages.cancelled);
+}
+
+
+// ============================================================
+// BOOKING STEPPER (3-step flow)
+// ============================================================
+let _bookingStep = 1;
+let _otpVerified = false;
+
+function goBookingStep(step) {
+  _bookingStep = step;
+  const s1 = $("#booking-step-1");
+  const s2 = $("#booking-step-2");
+  const s3 = $("#booking-step-3");
+  const prevBtn = $("#booking-prev-btn");
+  const nextBtn = $("#booking-next-btn");
+  const submitBtn = $("#booking-submit-btn");
+  if (!s1 || !s2 || !s3) return;
+
+  s1.classList.toggle("hidden", step !== 1);
+  s2.classList.toggle("hidden", step !== 2);
+  s3.classList.toggle("hidden", step !== 3);
+
+  prevBtn && prevBtn.classList.toggle("hidden", step === 1);
+  prevBtn && (prevBtn.style.display = step === 1 ? "none" : "inline-flex");
+
+  if (step === 3) {
+    nextBtn && nextBtn.classList.add("hidden");
+    submitBtn && submitBtn.classList.remove("hidden");
+    submitBtn && (submitBtn.style.display = "inline-flex");
+    // Render booking summary
+    const summaryEl = $("#booking-summary-preview");
+    if (summaryEl) {
+      const docEl = $("#patient-doctor");
+      const docName = docEl ? docEl.options[docEl.selectedIndex]?.text || "" : "";
+      const dateVal = $("#patient-date")?.value || "";
+      const slotVal = state.selectedSlot ? formatSlot(state.selectedSlot) : "—";
+      const name = $("#patient-name")?.value.trim() || "—";
+      const phone = $("#patient-phone")?.value || "—";
+      const visitType = document.querySelector('input[name="visit-type"]:checked')?.value || "New visit";
+      summaryEl.innerHTML = `
+        <p class="font-bold text-tealbrand mb-2">Booking Summary</p>
+        <div class="flex justify-between"><span class="text-slate-500">Doctor:</span><span class="font-semibold">${escapeHtml(docName)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Date:</span><span class="font-semibold">${escapeHtml(formatDate(dateVal))}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Slot:</span><span class="font-semibold">${escapeHtml(slotVal)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Patient:</span><span class="font-semibold">${escapeHtml(name)} (Phone: ${escapeHtml(phone)})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Visit Type:</span><span class="font-semibold">${escapeHtml(visitType)}</span></div>
+      `;
+    }
+  } else {
+    nextBtn && nextBtn.classList.remove("hidden");
+    submitBtn && submitBtn.classList.add("hidden");
+    submitBtn && (submitBtn.style.display = "none");
+  }
+
+  // Update step dots
+  [1,2,3].forEach(n => {
+    const dot = $("#step-dot-" + n);
+    if (!dot) return;
+    if (n < step) {
+      dot.className = "h-8 w-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold";
+      dot.textContent = n < step ? "✓" : String(n);
+    } else if (n === step) {
+      dot.className = "h-8 w-8 rounded-full bg-tealbrand text-white flex items-center justify-center text-xs font-bold shadow-sm";
+      dot.textContent = String(n);
+    } else {
+      dot.className = "h-8 w-8 rounded-full bg-sky-200 text-slate-500 flex items-center justify-center text-xs font-bold";
+      dot.textContent = String(n);
+    }
+    const stepLabelMap = { 1: "Doctor & Slot", 2: "Your Details", 3: "Verify & Pay" };
+    const span = dot.nextElementSibling;
+    if (span) {
+      span.className = n <= step ? "mt-1 text-[10px] font-semibold text-tealbrand" : "mt-1 text-[10px] font-semibold text-slate-400";
+    }
+  });
+
+  // Update next button label
+  if (nextBtn) {
+    if (step === 1) nextBtn.textContent = "Patient Details →";
+    if (step === 2) nextBtn.textContent = "Review & Confirm →";
+  }
+
+  // Auto-fill from previous booking if phone matches (repeat patient)
+  if (step === 2) {
+    const phoneInput = $("#patient-phone");
+    if (phoneInput) {
+      phoneInput.addEventListener("blur", () => {
+        const ph = phoneDigits(phoneInput.value);
+        const prev = getAppointments().find(a => a.phone === ph && a.status !== "cancelled");
+        if (prev) {
+          const nameIn = $("#patient-name");
+          const ageIn = $("#patient-age");
+          if (nameIn && !nameIn.value.trim()) nameIn.value = prev.patientName;
+          if (ageIn && !ageIn.value) ageIn.value = prev.age || "";
+          showToast("Repeat patient — naam aur age auto-fill ho gaya!");
+        }
+      }, { once: true });
+    }
+  }
+}
+
+function bindStepperEvents() {
+  const nextBtn = $("#booking-next-btn");
+  const prevBtn = $("#booking-prev-btn");
+  const sendOtpBtn = $("#booking-send-otp");
+  const otpInput = $("#booking-otp-input");
+  const otpStatus = $("#booking-otp-status");
+
+  nextBtn?.addEventListener("click", () => {
+    if (_bookingStep === 1) {
+      // Validate step 1: doctor and slot
+      const doctorId = $("#patient-doctor")?.value;
+      if (!doctorId || !doctorById(doctorId)) return showToast("Kripya doctor chunein.");
+      if (!$("#patient-date")?.value) return showToast("Kripya date chunein.");
+      if (!state.selectedSlot) return showToast("Kripya ek slot chunein.");
+      setBookingError("");
+      goBookingStep(2);
+      setTimeout(() => $("#patient-name")?.focus(), 50);
+    } else if (_bookingStep === 2) {
+      // Validate step 2: name, phone, age, reason
+      const name = $("#patient-name")?.value.trim() || "";
+      const phone = phoneDigits($("#patient-phone")?.value || "");
+      const age = Number($("#patient-age")?.value);
+      const reason = $("#patient-reason")?.value.trim() || "";
+      if (name.length < 2) return showToast(CareWellData.messages.name);
+      if (!validPhone(phone)) return showToast(CareWellData.messages.phone);
+      if (!Number.isInteger(age) || age < 1 || age > 110) return showToast(CareWellData.messages.age);
+      if (reason.length < 3) return showToast(CareWellData.messages.problem);
+      $("#patient-phone").value = phone;
+      setBookingError("");
+      _otpVerified = false;
+      if (otpStatus) { otpStatus.classList.add("hidden"); otpStatus.textContent = ""; }
+      if (otpInput) otpInput.value = "";
+      goBookingStep(3);
+    }
+  });
+
+  prevBtn?.addEventListener("click", () => {
+    if (_bookingStep > 1) {
+      setBookingError("");
+      goBookingStep(_bookingStep - 1);
+    }
+  });
+
+  sendOtpBtn?.addEventListener("click", () => {
+    const phone = phoneDigits($("#patient-phone")?.value || "");
+    if (!validPhone(phone)) {
+      showToast("Pehle valid phone number daalein.");
+      return;
+    }
+    if (sendOtpBtn) sendOtpBtn.textContent = "Sent!";
+    showToast("Demo OTP: 4289 — aapke phone par send kiya gaya!");
+    if (otpStatus) {
+      otpStatus.textContent = "OTP sent! Enter 4289 to verify.";
+      otpStatus.classList.remove("hidden");
+      otpStatus.className = "mt-1.5 text-[11px] font-semibold text-slate-600";
+    }
+    setTimeout(() => { if (sendOtpBtn) sendOtpBtn.textContent = "Resend OTP"; }, 20000);
+  });
+
+  otpInput?.addEventListener("input", () => {
+    if (otpInput.value.trim() === "4289") {
+      _otpVerified = true;
+      if (otpStatus) {
+        otpStatus.textContent = "Phone verified! Booking confirm kar sakte hain.";
+        otpStatus.classList.remove("hidden");
+        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-emerald-700";
+      }
+    } else if (otpInput.value.length === 4) {
+      _otpVerified = false;
+      if (otpStatus) {
+        otpStatus.textContent = "Galat OTP. Demo mein 4289 enter karein.";
+        otpStatus.classList.remove("hidden");
+        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-red-600";
+      }
+    }
+  });
 }
 
 function bindEvents() {
@@ -1378,6 +1590,40 @@ function bindEvents() {
     showToast(on ? "Dark Mode ON" : "Light Mode ON");
   });
 
+  // White-label clinic demo switcher
+  const applyDemoClinic = (rawName) => {
+    const clean = (rawName || "").trim();
+    if (!clean) {
+      showToast("Kripya apne clinic ka naam likhein.");
+      $("#demo-clinic-name")?.focus();
+      return;
+    }
+    const brandEl = $("#brand-name");
+    if (brandEl) brandEl.textContent = clean;
+    document.title = `${clean} · Camp, Pune`;
+    const kickerEl = $("#hero-kicker");
+    if (kickerEl) kickerEl.textContent = `${clean} · OPD Monday to Saturday`;
+    localStorage.setItem("carewell_whitelabel_name", clean);
+    showToast(`Demo ab ${clean} ke liye set hai!`);
+  };
+  const savedClinicName = localStorage.getItem("carewell_whitelabel_name");
+  if (savedClinicName) {
+    const brandEl = $("#brand-name");
+    if (brandEl) brandEl.textContent = savedClinicName;
+    document.title = `${savedClinicName} · Camp, Pune`;
+    const inputEl = $("#demo-clinic-name");
+    if (inputEl) inputEl.value = savedClinicName;
+  }
+  $("#demo-clinic-apply")?.addEventListener("click", () => {
+    applyDemoClinic($("#demo-clinic-name")?.value);
+  });
+  $("#demo-clinic-name")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyDemoClinic(e.target.value);
+    }
+  });
+
   // Language Toggle (Hinglish / English)
   const langToggle = $("#lang-toggle");
   if (langToggle) {
@@ -1434,6 +1680,71 @@ function bindEvents() {
   });
 }
 
+function renderPricing() {
+  const grid = $("#pricing-grid");
+  if (!grid || !Array.isArray(CareWellData.pricing)) return;
+  grid.innerHTML = CareWellData.pricing.map((tier) => `
+    <article class="ux-card-hover flex h-full flex-col rounded-3xl p-6 sm:p-7 ${
+      tier.highlight
+        ? "border-2 border-tealbrand bg-mint/40 shadow-md relative"
+        : "border border-sky-100 bg-white shadow-xs"
+    }">
+      ${tier.highlight ? `<span class="inline-flex self-start rounded-full bg-tealbrand px-3 py-1 text-[11px] font-bold text-white mb-3">Most Popular</span>` : ""}
+      <h3 class="font-display text-2xl font-semibold text-slate-950">${escapeHtml(tier.plan)}</h3>
+      <p class="mt-1 text-xs text-slate-500">${escapeHtml(tier.subtitle || "")}</p>
+      <div class="mt-4 flex items-baseline gap-1">
+        <span class="font-display text-4xl font-bold text-slate-950">${formatInr(tier.price)}</span>
+        <span class="text-xs font-medium text-slate-500">/ ${escapeHtml(tier.period)}</span>
+      </div>
+      <ul class="mt-6 flex-1 space-y-2.5 text-sm text-slate-700">
+        ${tier.features.map((feat) => `
+          <li class="flex items-start gap-2">
+            <span class="icon icon-check icon-sm text-tealbrand mt-0.5 shrink-0"></span>
+            <span>${escapeHtml(feat)}</span>
+          </li>`).join("")}
+      </ul>
+      <button type="button" data-open-booking class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full text-sm font-bold transition ${
+        tier.highlight
+          ? "bg-tealbrand text-white hover:bg-[#083D54] shadow-sm"
+          : "border border-sky-200 bg-white text-tealbrand hover:bg-mint"
+      }">
+        3-Day Setup Start Karein
+      </button>
+    </article>
+  `).join("");
+}
+
+function renderOwnerStories() {
+  const grid = $("#owner-stories-grid");
+  if (!grid || !Array.isArray(CareWellData.ownerTestimonials)) return;
+  grid.innerHTML = CareWellData.ownerTestimonials.map((item) => `
+    <article class="ux-card-hover flex flex-col justify-between rounded-3xl border border-sky-100 bg-white p-6 sm:p-7 shadow-sm">
+      <div>
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-tealbrand font-display text-lg font-bold text-white shadow-2xs">
+              ${escapeHtml(item.avatar)}
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-semibold text-slate-950">${escapeHtml(item.name)}</h3>
+              <p class="text-xs font-medium text-slate-500">${escapeHtml(item.clinic)}</p>
+            </div>
+          </div>
+          <span class="icon icon-quote icon-lg text-emerald-200 shrink-0"></span>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700">"${escapeHtml(item.quote)}"</p>
+      </div>
+      <div class="mt-5 pt-4 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-sky-200 px-3 py-1 font-bold text-tealbrand">
+          <span class="icon icon-trending-up icon-xs"></span>
+          ${escapeHtml(item.stat)}
+        </span>
+        <span class="font-semibold text-slate-500">${escapeHtml(item.beforeAfter || "")}</span>
+      </div>
+    </article>
+  `).join("");
+}
+
 function init() {
   seedAppointments();
   renderNav();
@@ -1447,6 +1758,8 @@ function init() {
   renderFaqs();
   renderAppointments();
   renderVisit();
+  renderPricing();
+  renderOwnerStories();
   renderFooter();
   renderClinicStatus();
   fillDoctorSelect("");

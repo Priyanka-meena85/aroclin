@@ -484,5 +484,70 @@ CareWellData.records = {
   calls: [
     { id: "call-1", name: "Ritu Sharma", phone: "9845011122", reason: "Call miss ho gaya, booking confirm karni thi", status: "Missed" },
     { id: "call-2", name: "Imran Qureshi", phone: "9765432109", reason: "Slot change pooch rahe the", status: "Missed" }
+  ],
+  pricing: [
+    {
+      plan: "Starter",
+      price: 1499,
+      period: "per month",
+      subtitle: "Single-doctor & small clinics ke liye",
+      features: [
+        "Live OPD Token System",
+        "WhatsApp Auto-Booking",
+        "Up to 3 Doctors",
+        "Patient Portal & Rx Download",
+        "24/7 AI Chat Assistant",
+        "Setup in 3 days"
+      ],
+      highlight: false
+    },
+    {
+      plan: "Clinic Pro",
+      price: 2999,
+      period: "per month",
+      subtitle: "Sabse popular · Multi-specialty clinics",
+      features: [
+        "Everything in Starter",
+        "AI Calling (Missed Call Recovery)",
+        "Owner & Receptionist Live Desk",
+        "Unlimited Doctors",
+        "Digital Prescription PDF",
+        "White-label Clinic Domain",
+        "Priority WhatsApp Support"
+      ],
+      highlight: true
+    },
+    {
+      plan: "Multi-Branch",
+      price: 5999,
+      period: "per month",
+      subtitle: "Hospital chains & diagnostic centers",
+      features: [
+        "Everything in Clinic Pro",
+        "Up to 5 Clinic Branches",
+        "Centralized Revenue Analytics",
+        "Custom Lab & Pharmacy Sync",
+        "Dedicated Account Manager"
+      ],
+      highlight: false
+    }
+  ],
+  ownerTestimonials: [
+    {
+      name: "Dr. Ramesh Gupta",
+      clinic: "Gupta Orthopedic Clinic, Bhopal",
+      quote: "Pehle waiting room mein 15 log baithe rehte the, ab sirf 3-4 rehte hain. Patients bolte hain ghar se live token dekh ke aana bahut easy lagta hai.",
+      stat: "75% waiting room rush khatam",
+      beforeAfter: "Before: 90 min wait -> After: 15 min wait",
+      avatar: "RG"
+    },
+    {
+      name: "Dr. Priya Nair",
+      clinic: "Nair Pediatrics, Kochi",
+      quote: "Missed calls recover hone laga, pehle hi mahine mein 40 naye patients add hue jo pehle phone nahi uthne ki wajah se doosre clinic chale jaate the.",
+      stat: "+40 patients/month recovered",
+      beforeAfter: "Before: 35% missed calls -> After: 92% booked",
+      avatar: "PN"
+    }
   ]
 };
