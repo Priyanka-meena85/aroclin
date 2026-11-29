@@ -32,7 +32,7 @@
     };
   </script>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col has-mobile-dock">
   <!-- Premium Top Navigation Bar -->
   <header class="portal-header-premium sticky top-0 z-40 shadow-md">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -396,6 +396,14 @@
 
   <div id="toast" class="fixed left-4 right-4 top-20 z-[60] hidden rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg sm:left-auto sm:right-6 sm:w-80" role="status"></div>
   <div id="doctor-modal-container"></div>
+
+  <!-- Mobile Bottom Quick-Nav -->
+  <nav aria-label="Mobile Doctor Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
+    <button type="button" onclick="window.CareWellDoctor?.callNextPatient()" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">Next +1</button>
+    <a href="#doc-waiting-list" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Queue</a>
+    <a href="#form-doc-rx" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Rx Pad</a>
+    <button type="button" onclick="window.CareWellDoctor?.printCurrentRx()" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-center font-bold">Print Rx</button>
+  </nav>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="data.js"></script>

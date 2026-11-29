@@ -21,6 +21,8 @@ const APP_SHELL = [
   "/system.js",
   "/pwa.js",
   "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
   "/icon-app.svg"
 ];
 

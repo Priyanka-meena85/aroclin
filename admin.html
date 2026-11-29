@@ -32,7 +32,7 @@
     };
   </script>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col has-mobile-dock">
   <!-- Premium Top Navigation Bar -->
   <header class="portal-header-premium sticky top-0 z-40 shadow-md">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -171,6 +171,14 @@
 
   <!-- Modal Container -->
   <div id="carewell-system-modals"></div>
+
+  <!-- Mobile Bottom Quick-Nav -->
+  <nav aria-label="Mobile Admin Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
+    <button type="button" onclick="document.querySelector('[data-admin-tab=dashboard]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Overview</button>
+    <button type="button" onclick="document.querySelector('[data-admin-tab=appointments]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Bookings</button>
+    <button type="button" onclick="document.querySelector('[data-admin-tab=payouts]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Payouts</button>
+    <button type="button" onclick="window.CareWellAdmin?.openWalkinTokenModal()" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Walk-in</button>
+  </nav>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="data.js"></script>

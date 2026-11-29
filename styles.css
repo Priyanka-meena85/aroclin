@@ -246,6 +246,33 @@ textarea:focus-visible {
   #doctor-grid {
     grid-template-columns: 1fr;
   }
+
+  /* Prevent iOS/Android auto-zoom when tapping form inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.has-mobile-dock {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+
+  .mobile-portal-dock {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (hover: none) {
+  .crm-card-3d:hover,
+  .crm-login-3d:hover,
+  .ux-card-hover:hover {
+    transform: none !important;
+  }
 }
 
 /* Custom Scrollbar for smooth aesthetic */
