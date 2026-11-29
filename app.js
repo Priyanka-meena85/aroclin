@@ -248,7 +248,7 @@ function renderNav() {
         <a href="/login" class="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-mint border border-sky-200 text-xs font-semibold text-tealbrand">
           <span class="icon icon-shield"></span> All Roles Gateway
         </a>
-        <button type="button" data-open-booking class="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-300 bg-white text-xs font-semibold text-tealbrand">Appointment book karo</button>
+        <button type="button" data-open-booking class="inline-flex h-11 items-center justify-center rounded-xl border border-sky-200 bg-white text-xs font-semibold text-tealbrand">Appointment book karo</button>
       </div>
     </div>`;
 }
@@ -351,7 +351,7 @@ function renderPackages() {
         </div>
       </div>
       <p class="mt-2 flex-1 text-xs leading-5 text-slate-600">${escapeHtml(pkg.tests)}</p>
-      <p class="mt-2 text-[11px] font-semibold text-emerald-700 mb-4">${escapeHtml(pkg.turnaround)}</p>
+      <p class="mt-2 text-[11px] font-semibold text-tealbrand mb-4">${escapeHtml(pkg.turnaround)}</p>
       <button type="button" data-book-package="${escapeHtml(pkg.title)}" data-doctor="${escapeHtml(pkg.doctorId)}" class="mt-auto pt-0 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-mint border border-sky-200 text-xs font-bold text-tealbrand hover:bg-sky-100 transition">
         Book Package · ${formatInr(pkg.price)}
       </button>
@@ -418,7 +418,7 @@ function renderDoctors() {
     const todayIso = toISODate(new Date());
     const availToday = typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true;
     const availBadge = availToday
-      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aaj Available</span>`
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-mint0"></span> Aaj Available</span>`
       : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200">Aaj Slot Full</span>`;
     return `
     <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
@@ -426,7 +426,7 @@ function renderDoctors() {
         <div class="flex items-start gap-3">
           <div class="relative">
             ${doctorPortraitSvg(doctor)}
-            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-emerald-500" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Aaj Available" : "Next Day Available"}"></span>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-mint0" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Aaj Available" : "Next Day Available"}"></span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -447,7 +447,7 @@ function renderDoctors() {
         <div class="mt-2.5 rounded-2xl bg-sky-50/70 border border-sky-100 p-3 text-xs text-slate-700">
           <span class="text-amber-500 font-bold mr-1">★★★★★</span>
           <span class="italic">"${escapeHtml(doctor.reviews[0].text.slice(0, 90))}${doctor.reviews[0].text.length > 90 ? "..." : ""}"</span>
-          <span class="block mt-1 font-semibold text-slate-500">— ${escapeHtml(doctor.reviews[0].name)} <span class="text-emerald-600 font-bold not-italic text-[10px] ml-1">Verified OPD Visit</span></span>
+          <span class="block mt-1 font-semibold text-slate-500">— ${escapeHtml(doctor.reviews[0].name)} <span class="text-tealbrand font-bold not-italic text-[10px] ml-1">Verified OPD Visit</span></span>
         </div>
       ` : ""}
 
@@ -463,7 +463,7 @@ function renderDoctors() {
       </dl>
 
       <!-- Next Slot Highlight Box -->
-      <div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-sky-100 flex items-center justify-between text-xs">
+      <div class="mt-3 p-3 rounded-2xl bg-mint/80 border border-sky-100 flex items-center justify-between text-xs">
         <div>
           <span class="text-[10px] font-semibold text-tealbrand uppercase tracking-wider block">Next Available Slot</span>
           <span class="font-bold text-slate-900">${escapeHtml(nextSlotLabel(doctor))}</span>
@@ -638,7 +638,7 @@ function renderVisit() {
   }
   const hoursSource = Array.isArray(clinic.weekHours) ? clinic.weekHours.map((w) => ({ days: w.day, time: w.time })) : clinic.hours;
   $("#hours-list") && ($("#visit-hours").innerHTML = hoursSource.map((row) => `
-    <div class="flex justify-between gap-4 border-b border-emerald-50 pb-1">
+    <div class="flex justify-between gap-4 border-b border-sky-200 pb-1">
       <dt class="font-semibold text-slate-700">${escapeHtml(row.days)}</dt>
       <dd class="font-medium text-slate-800 text-right">${escapeHtml(row.time)}</dd>
     </div>`).join(""));
@@ -656,19 +656,19 @@ function renderFooter() {
   const { clinic, nav } = CareWellData;
   $("#site-footer").innerHTML = `
     <!-- Top Security & Trust Assurance Banner -->
-    <div class="mb-12 pb-8 border-b border-emerald-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="mb-12 pb-8 border-b border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex items-start sm:items-center gap-3.5">
-        <span class="w-12 h-12 rounded-2xl bg-white/10 text-emerald-300 border border-emerald-400/30 flex items-center justify-center font-bold text-xl shrink-0">
+        <span class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-xl shrink-0">
           
         </span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h4 class="font-display text-lg font-bold text-white">20-Point Security & Medical Privacy Shield</h4>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-slate-950 uppercase tracking-wider">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-mint0 text-slate-950 uppercase tracking-wider">
               20/20 PASSED (100%)
             </span>
           </div>
-          <p class="text-xs text-emerald-200/80 mt-0.5 leading-relaxed">
+          <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
             Zero BOLA/IDOR Data Leakage · SQL Parameterization · Rate Limiting · End-to-End Encrypted Prescriptions & Lab Records
           </p>
         </div>
@@ -690,13 +690,13 @@ function renderFooter() {
           </span>
           <div>
             <span class="block font-display text-xl font-bold leading-none text-white">${escapeHtml(clinic.name)}</span>
-            <span class="block text-[11px] text-emerald-300 font-medium mt-0.5">Primary Care & Multi-Speciality Clinic</span>
+            <span class="block text-[11px] text-amber-300 font-medium mt-0.5">Primary Care & Multi-Speciality Clinic</span>
           </div>
         </div>
-        <p class="text-emerald-100/80 text-xs leading-relaxed max-w-sm">
+        <p class="text-sky-100/80 text-xs leading-relaxed max-w-sm">
           Camp Pune's premier paperless healthcare facility. Zero waiting room crowds with live queue tracking, digital prescriptions, WhatsApp auto-reminders, and 24/7 AI voice call recovery.
         </p>
-        <div class="pt-2 flex flex-wrap gap-2 text-[10px] font-bold text-emerald-200">
+        <div class="pt-2 flex flex-wrap gap-2 text-[10px] font-bold text-sky-200">
           <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> NABH Quality Protocol</span>
           <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> ISO 9001:2015</span>
           <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> HIPAA Compliant</span>
@@ -705,42 +705,42 @@ function renderFooter() {
 
       <!-- Col 2: Clinical Specialities -->
       <div class="space-y-3">
-        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-emerald-800 pb-2">
+        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-sky-200 pb-2">
           Clinical Specialities
         </span>
-        <div class="flex flex-col gap-2 text-emerald-200/90">
+        <div class="flex flex-col gap-2 text-sky-200/90">
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-stethoscope text-emerald-300"></span> General Physician OPD
+            <span class="icon icon-stethoscope text-amber-300"></span> General Physician OPD
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-heart text-emerald-300"></span> Pediatrics & Child Care
+            <span class="icon icon-heart text-amber-300"></span> Pediatrics & Child Care
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-heart text-emerald-300"></span> Dermatology & Skin Care
+            <span class="icon icon-heart text-amber-300"></span> Dermatology & Skin Care
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-heart text-emerald-300"></span> Dental Surgery & Toothache
+            <span class="icon icon-heart text-amber-300"></span> Dental Surgery & Toothache
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-heart text-emerald-300"></span> ENT (Ear, Nose, Throat)
+            <span class="icon icon-heart text-amber-300"></span> ENT (Ear, Nose, Throat)
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#services">
-            <span class="icon icon-heart text-emerald-300"></span> Orthopedics & Joint Care
+            <span class="icon icon-heart text-amber-300"></span> Orthopedics & Joint Care
           </a>
         </div>
       </div>
 
       <!-- Col 3: Role Portals & Patient Tools -->
       <div class="space-y-3">
-        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-emerald-800 pb-2">
+        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-sky-200 pb-2">
           Dedicated Portals
         </span>
-        <div class="flex flex-col gap-2 text-emerald-200/90">
+        <div class="flex flex-col gap-2 text-sky-200/90">
           <a class="hover:text-white transition flex items-center gap-1.5" href="/patient">
-            <span class="icon icon-user text-emerald-300"></span> Patient Portal (Rx & Reports)
+            <span class="icon icon-user text-amber-300"></span> Patient Portal (Rx & Reports)
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="/doctor">
-            <span class="icon icon-stethoscope text-emerald-300"></span> Doctor OPD Console
+            <span class="icon icon-stethoscope text-amber-300"></span> Doctor OPD Console
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="/admin">
             <span class="icon icon-shield"></span> Reception & Admin Desk
@@ -749,7 +749,7 @@ function renderFooter() {
             <span class="icon icon-key"></span> Role Gateway & Sign Up
           </a>
           <a class="hover:text-white transition flex items-center gap-1.5" href="#queue">
-            <span class="icon icon-radio text-emerald-300"></span> Live OPD Token Stepper
+            <span class="icon icon-radio text-amber-300"></span> Live OPD Token Stepper
           </a>
           <button type="button" onclick="window.CareWellSystem ? window.CareWellSystem.openAICallModal() : null" class="text-left hover:text-white transition flex items-center gap-1.5 text-amber-300 font-semibold">
             <span class="icon icon-bot text-tealbrand"></span> 24/7 AI Night Receptionist
@@ -759,16 +759,16 @@ function renderFooter() {
 
       <!-- Col 4: Timings & Emergency -->
       <div class="space-y-3">
-        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-emerald-800 pb-2">
+        <span class="font-bold text-white text-xs uppercase tracking-wider block border-b border-sky-200 pb-2">
           OPD Hours & Location
         </span>
-        <div class="space-y-2 text-emerald-100/90 leading-relaxed">
+        <div class="space-y-2 text-sky-100/90 leading-relaxed">
           <p><strong class="text-white block">Monday – Saturday:</strong> 9:00 AM – 1:00 PM<br>4:00 PM – 7:00 PM</p>
           <p><strong class="text-white block">Sunday:</strong> Emergency On-Call Only</p>
-          <div class="pt-2 border-t border-emerald-800/60">
+          <div class="pt-2 border-t border-sky-200">
             <p class="font-bold text-white">Emergency Helpline:</p>
             <a href="tel:+919876543210" class="text-amber-300 font-bold hover:underline block text-sm mt-0.5">+91 98765 43210</a>
-            <p class="text-[11px] text-emerald-300 mt-1">214, MG Road, Camp, Pune</p>
+            <p class="text-[11px] text-amber-300 mt-1">214, MG Road, Camp, Pune</p>
           </div>
         </div>
       </div>
@@ -776,12 +776,12 @@ function renderFooter() {
     </div>
 
     <!-- Bottom Legal & Compliance Sub-Bar -->
-    <div class="mt-12 pt-6 border-t border-emerald-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] text-emerald-300/80">
+    <div class="mt-12 pt-6 border-t border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] text-amber-300/80">
       <div class="space-y-1">
         <p>© 2026 CareWell Healthcare & Multi-Speciality Clinic Systems. All rights reserved.</p>
-        <p class="text-emerald-400/60">Medical Disclaimer: Clinical records, vitals and digital prescriptions are strictly encrypted under patient-only access controls.</p>
+        <p class="text-tealbrand">Medical Disclaimer: Clinical records, vitals and digital prescriptions are strictly encrypted under patient-only access controls.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-4 text-emerald-200">
+      <div class="flex flex-wrap items-center gap-4 text-sky-200">
         <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="hover:text-white transition underline font-medium">
           20-Point Security Audit Report
         </button>
@@ -946,7 +946,7 @@ function showBookingSuccess(row) {
         <span class="inline-flex items-center gap-1 font-bold text-[#075E54] uppercase tracking-wider text-[10px]">
           <span class="icon icon-message icon-xs"></span> WhatsApp Confirmation Preview
         </span>
-        <span class="text-[10px] font-semibold text-emerald-700">Auto-Sent</span>
+        <span class="text-[10px] font-semibold text-tealbrand">Auto-Sent</span>
       </div>
       <div class="rounded-xl bg-white p-3 shadow-2xs border border-sky-100 leading-relaxed text-slate-800">
         <strong>${escapeHtml(clinicLabel)}:</strong> Namaste ${escapeHtml(row.patientName)}, Token No. <strong>${escapeHtml(row.tokenNo || "12")}</strong> confirm hai. ${escapeHtml(docLabel)} · ${escapeHtml(formatDate(row.date))} ${escapeHtml(formatSlot(row.slot))}.<br>
@@ -1254,7 +1254,7 @@ function goBookingStep(step) {
     const dot = $("#step-dot-" + n);
     if (!dot) return;
     if (n < step) {
-      dot.className = "h-8 w-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold";
+      dot.className = "h-8 w-8 rounded-full bg-mint0 text-white flex items-center justify-center text-xs font-bold";
       dot.textContent = n < step ? "✓" : String(n);
     } else if (n === step) {
       dot.className = "h-8 w-8 rounded-full bg-tealbrand text-white flex items-center justify-center text-xs font-bold shadow-sm";
@@ -1360,7 +1360,7 @@ function bindStepperEvents() {
       if (otpStatus) {
         otpStatus.textContent = "Phone verified! Booking confirm kar sakte hain.";
         otpStatus.classList.remove("hidden");
-        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-emerald-700";
+        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-tealbrand";
       }
     } else if (otpInput.value.length === 4) {
       _otpVerified = false;
@@ -1584,9 +1584,12 @@ function bindEvents() {
     const on = document.documentElement.classList.toggle("big-font-mode");
     showToast(on ? "Bada Akshar Mode ON (Easy Reading)" : "Normal Font Size");
   });
-  $("#dark-mode-toggle")?.addEventListener("click", () => {
+  const dmBtn = $("#dark-mode-toggle");
+  if (dmBtn) dmBtn.textContent = document.documentElement.classList.contains("dark-mode") ? "Light" : "Dark";
+  dmBtn?.addEventListener("click", () => {
     const on = document.documentElement.classList.toggle("dark-mode");
-    $("#dark-mode-toggle").textContent = on ? "Light" : "Dark";
+    localStorage.setItem("carewell_dark_mode", on ? "1" : "0");
+    dmBtn.textContent = on ? "Light" : "Dark";
     showToast(on ? "Dark Mode ON" : "Light Mode ON");
   });
 
@@ -1730,12 +1733,12 @@ function renderOwnerStories() {
               <p class="text-xs font-medium text-slate-500">${escapeHtml(item.clinic)}</p>
             </div>
           </div>
-          <span class="icon icon-quote icon-lg text-emerald-200 shrink-0"></span>
+          <span class="icon icon-quote icon-lg text-sky-200 shrink-0"></span>
         </div>
         <p class="text-sm sm:text-base leading-relaxed text-slate-700">"${escapeHtml(item.quote)}"</p>
       </div>
       <div class="mt-5 pt-4 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-sky-200 px-3 py-1 font-bold text-tealbrand">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-mint border border-sky-200 px-3 py-1 font-bold text-tealbrand">
           <span class="icon icon-trending-up icon-xs"></span>
           ${escapeHtml(item.stat)}
         </span>

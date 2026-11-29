@@ -28,6 +28,7 @@
       }
     };
   </script>
+  <script>if(localStorage.getItem("carewell_dark_mode")==="1")document.documentElement.classList.add("dark-mode");</script>
 </head>
 <body class="bg-white font-sans text-slate-800 antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
@@ -40,7 +41,7 @@
         </span>
         <span class="whitespace-nowrap">
           <span id="brand-name" class="block font-display text-lg font-bold leading-none text-slate-900">CareWell</span>
-          <span class="block text-[11px] sm:text-xs font-semibold text-emerald-700">Clinic · Camp, Pune</span>
+          <span class="block text-[11px] sm:text-xs font-semibold text-tealbrand">Clinic · Camp, Pune</span>
         </span>
       </a>
 
@@ -96,7 +97,7 @@
       <div class="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:items-center lg:px-8">
         <div class="lg:col-span-7">
           <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-tealbrand shadow-2xs">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="h-2 w-2 rounded-full bg-mint0 animate-pulse"></span>
             <span id="hero-urgency-strip">Open till 8 PM · Token #8 running · ★ 4.9 Google (620+ Reviews)</span>
           </div>
           <p id="hero-kicker" class="mt-3 text-sm font-semibold text-tealbrand"></p>
@@ -105,10 +106,10 @@
             <span id="hero-emphasis" class="mt-1 block italic text-tealbrand"></span>
           </h1>
           <p id="hero-body" class="mt-5 max-w-xl text-base leading-7 text-slate-600"></p>
-          <p class="mt-2 text-xs font-semibold text-emerald-800">Consultation from ₹350 · Follow-up free for 7 days · Your number is only used for booking reminders</p>
+          <p class="mt-2 text-xs font-semibold text-tealbrand">Consultation from ₹350 · Follow-up free for 7 days · Your number is only used for booking reminders</p>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a id="hero-whatsapp" target="_blank" rel="noopener" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#1ebd5a] active:scale-[0.99] transition">
-              <span class="icon icon-message text-white"></span>
+            <a id="hero-whatsapp" target="_blank" rel="noopener" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-sky-200 bg-white px-6 text-sm font-bold text-tealbrand shadow-xs hover:bg-mint active:scale-[0.99] transition">
+              <span class="icon icon-message text-tealbrand"></span>
               <span>Book on WhatsApp</span>
             </a>
             <button type="button" data-open-booking id="hero-primary" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] active:scale-[0.99] transition"></button>
@@ -119,7 +120,7 @@
             </a>
           </div>
           <dl id="trust-row" class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"></dl>
-          <div class="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-emerald-900">
+          <div class="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-tealbrand">
             <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">Zero 2-Hr Waiting</span>
             <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">100% Digital Rx &amp; Lab PDF</span>
             <span class="rounded-full bg-white/80 border border-sky-200 px-3 py-1">Free 7-Day Follow-up</span>
@@ -147,8 +148,8 @@
           <div class="mb-4 overflow-hidden rounded-xl border border-sky-100 aspect-[16/9]">
             <img src="assets/clinic-interior.jpg" alt="CareWell Multi-Speciality Clinic Reception &amp; Waiting Area, Camp Pune" class="h-full w-full object-cover" loading="eager">
           </div>
-          <div class="float-badge-3d mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-sky-200 px-3 py-1 text-[11px] font-bold text-tealbrand">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <div class="float-badge-3d mb-3 inline-flex items-center gap-1.5 rounded-full bg-mint border border-sky-200 px-3 py-1 text-[11px] font-bold text-tealbrand">
+            <span class="h-2 w-2 rounded-full bg-mint0 animate-ping"></span>
             Live Clinic Desk · Camp, Pune
           </div>
           <div class="flex items-start justify-between gap-3">
@@ -193,17 +194,17 @@
             <p class="text-sm font-semibold text-tealbrand">Preventive Health Packages</p>
             <h3 class="font-display text-2xl sm:text-3xl font-semibold text-slate-950 mt-1">Blood Tests &amp; Full Body Checkup</h3>
           </div>
-          <span class="text-xs font-semibold text-emerald-700">Reports same-day on WhatsApp &amp; Patient Portal</span>
+          <span class="text-xs font-semibold text-tealbrand">Reports same-day on WhatsApp &amp; Patient Portal</span>
         </div>
         <div id="package-grid" class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3"></div>
       </div>
 
       <!-- Priority OPD Slot (Instant WhatsApp Auto-Booking) -->
-      <div id="hold-free-slot-box" class="mt-10 rounded-2xl border-2 border-emerald-300 bg-gradient-to-br from-mint via-white to-emerald-50 p-6 sm:p-8 shadow-sm">
+      <div id="hold-free-slot-box" class="mt-10 rounded-2xl border-2 border-sky-200 bg-gradient-to-br from-mint via-white to-mint p-6 sm:p-8 shadow-sm">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#25D366]/10 text-emerald-800 border border-[#25D366]/30">
-              <span class="icon icon-message text-[#25D366]"></span> Instant WhatsApp Slot Hold
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-tealbrand border border-amber-200">
+              <span class="icon icon-message text-tealbrand"></span> Instant WhatsApp Slot Hold
             </span>
             <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
               Priority OPD Consultation — Hold a Clinic Slot
@@ -212,14 +213,14 @@
               General Medicine, Pediatrics, Skin, Dental, ENT ya Ortho ke liye priority slot hold karein. Form submit karte hi aapke mobile par instant WhatsApp booking confirmation aayega ("1" confirm, "2" cancel).
             </p>
             <div class="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-              <span class="flex items-center gap-1.5 text-emerald-800">
-                <span class="icon icon-check text-[#25D366]"></span> Zero Waiting Room Rush
+              <span class="flex items-center gap-1.5 text-tealbrand">
+                <span class="icon icon-check text-tealbrand"></span> Zero Waiting Room Rush
               </span>
-              <span class="flex items-center gap-1.5 text-emerald-800">
-                <span class="icon icon-check text-[#25D366]"></span> Instant Token Generated
+              <span class="flex items-center gap-1.5 text-tealbrand">
+                <span class="icon icon-check text-tealbrand"></span> Instant Token Generated
               </span>
-              <span class="flex items-center gap-1.5 text-emerald-800">
-                <span class="icon icon-check text-[#25D366]"></span> 15 Min Pehle WhatsApp Alert
+              <span class="flex items-center gap-1.5 text-tealbrand">
+                <span class="icon icon-check text-tealbrand"></span> 15 Min Pehle WhatsApp Alert
               </span>
             </div>
           </div>
@@ -255,7 +256,7 @@
                   <option value="Orthopedics & Joint Care (Dr. Arjun Patel)">Orthopedics & Joint Care (Dr. Arjun Patel)</option>
                 </select>
               </div>
-              <button id="btn-test-wa-autobook" type="submit" class="w-full h-12 rounded-xl bg-[#25D366] hover:bg-[#1ebd5a] text-white font-bold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 mt-2">
+              <button id="btn-test-wa-autobook" type="submit" class="w-full h-12 rounded-xl bg-tealbrand hover:bg-[#083D54] text-white font-bold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 mt-2">
                 <span class="icon icon-message"></span>
                 <span>Hold Slot & Get WhatsApp Alert</span>
               </button>
@@ -339,7 +340,7 @@
               <div class="flex items-center gap-2 text-xs"><span class="w-6 font-semibold text-slate-700">1-2★</span><div class="flex-1 h-2 bg-sky-100 rounded-full overflow-hidden"><div class="h-2 bg-red-300 rounded-full" style="width:1%"></div></div><span class="font-semibold text-slate-700">1%</span></div>
             </div>
             <div class="flex flex-wrap gap-2 text-xs">
-              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-semibold text-emerald-800">General Medicine</span>
+              <span class="rounded-full bg-mint border border-sky-200 px-3 py-1 font-semibold text-tealbrand">General Medicine</span>
               <span class="rounded-full bg-sky-50 border border-sky-200 px-3 py-1 font-semibold text-sky-800">Orthopedics</span>
               <span class="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 font-semibold text-amber-800">Pediatrics</span>
             </div>
@@ -488,12 +489,12 @@
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="rounded-3xl bg-tealbrand p-6 sm:p-8 text-white shadow-sm mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-100">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-sky-100">
               <span class="icon icon-clock icon-xs"></span>
               3 Din Me Live Guarantee
             </span>
             <h3 class="mt-3 font-display text-2xl sm:text-3xl font-semibold">Aaj demo dekhein, 3 din mein apna clinic online le aayein</h3>
-            <p class="mt-2 text-sm text-emerald-100 max-w-2xl">Doctor profiles, WhatsApp automation, live OPD token screen aur reception desk — sab kuch ready-to-use milta hai.</p>
+            <p class="mt-2 text-sm text-sky-100 max-w-2xl">Doctor profiles, WhatsApp automation, live OPD token screen aur reception desk — sab kuch ready-to-use milta hai.</p>
           </div>
           <button type="button" data-open-booking class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-tealbrand hover:bg-sky-50 transition shadow-sm">
             <span class="icon icon-calendar"></span>
@@ -513,26 +514,26 @@
     <!-- Reel Feature 2: Floating Bot Button (Raat Ko AI Call Uthayega - Themed to CareWell) -->
     <button id="floating-ai-bot" type="button" onclick="window.CareWellSystem.openAICallModal()" class="floating-ai-brand" title="Raat Ko AI Call Uthayega (24/7 AI Receptionist)">
       <span class="relative flex h-3 w-3">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-mint"></span>
       </span>
       <span class="icon icon-bot text-white" style="width: 1.35rem; height: 1.35rem;"></span>
       <div class="text-left leading-none pr-1">
-        <span class="block text-[9px] uppercase font-bold tracking-wider text-emerald-200">24/7 Night Care</span>
+        <span class="block text-[9px] uppercase font-bold tracking-wider text-sky-200">24/7 Night Care</span>
         <span class="block text-xs font-bold text-white mt-0.5">AI Receptionist</span>
       </div>
     </button>
 
     <div class="flex items-center gap-2">
-      <a id="emergency-float" class="inline-flex h-11 items-center justify-center rounded-full bg-red-600 px-4 text-xs font-bold text-white shadow-lg">Emergency Call</a>
-      <a id="wa-float" target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-tealbrand px-4 text-xs font-bold text-white shadow-lg">
-        <span class="icon icon-message text-white"></span>
+      <a id="emergency-float" class="inline-flex h-11 items-center justify-center rounded-full bg-amber-600 hover:bg-amber-700 px-4 text-xs font-bold text-white shadow-lg transition">Emergency Call</a>
+      <a id="wa-float" target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-sky-200 bg-white px-4 text-xs font-bold text-tealbrand shadow-lg hover:bg-mint transition">
+        <span class="icon icon-message text-tealbrand"></span>
         WhatsApp
       </a>
     </div>
   </div>
 
-  <footer class="bg-gradient-to-b from-tealbrand via-emerald-950 to-slate-950 text-emerald-50">
+  <footer class="bg-gradient-to-b from-tealbrand via-[#0B4F6C] to-slate-950 text-sky-100">
     <div id="site-footer" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"></div>
   </footer>
 
@@ -678,7 +679,7 @@
                   <input id="booking-otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit OTP" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
                   <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send OTP</button>
                 </div>
-                <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-emerald-700 hidden">OTP verified! Proceed to confirm.</p>
+                <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-tealbrand hidden">OTP verified! Proceed to confirm.</p>
               </div>
               <fieldset>
                 <legend class="text-sm font-semibold text-slate-800">Payment option</legend>
@@ -695,7 +696,7 @@
                 <p class="mt-1.5 text-[11px] text-slate-500">2 ghante pehle cancel = 100% refund &middot; 30 min pehle = 50% refund</p>
               </fieldset>
               <label class="flex items-start gap-2 rounded-2xl border border-sky-200 bg-mint/50 p-3 text-xs text-slate-700 cursor-pointer">
-                <input id="patient-consent" type="checkbox" checked required class="mt-0.5 h-4 w-4 accent-teal-700">
+                <input id="patient-consent" type="checkbox" checked required class="mt-0.5 h-4 w-4 accent-[#0B4F6C]">
                 <span><strong>Data Privacy Consent:</strong> Mera naam aur mobile number sirf treatment, OPD token aur appointment reminders ke liye use hoga.</span>
               </label>
               <p class="text-xs leading-5 text-slate-500">Emergency symptoms pe slot wait mat karein.</p>

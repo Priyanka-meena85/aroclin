@@ -45,6 +45,62 @@
   }
 
   let activeDoctorId = localStorage.getItem("carewell_doctor_auth_id") || "";
+  let consultSeconds = 0;
+  let consultTimerInterval = null;
+
+  const DRUG_FORMULARY = [
+    "Tab. Paracetamol 650mg TDS x 3d",
+    "Tab. Pantocid 40mg OD (Empty stomach)",
+    "Tab. Azithromycin 500mg OD x 3d",
+    "Tab. Cetirizine 10mg HS x 5d",
+    "Tab. Telmisartan 40mg OD (Morning)",
+    "Tab. Amlodipine 5mg OD",
+    "Tab. Metformin 500mg BD with meals",
+    "Tab. Montelukast + Levocetirizine HS",
+    "Syp. Paracetamol 250mg/5ml SOS",
+    "ORS Hydration 2L/day"
+  ];
+
+  function startConsultTimer(reset = false) {
+    if (reset) consultSeconds = 0;
+    if (consultTimerInterval) clearInterval(consultTimerInterval);
+    const updateDisplay = () => {
+      const el = $("#doc-consult-timer");
+      if (!el) return;
+      const mins = String(Math.floor(consultSeconds / 60)).padStart(2, "0");
+      const secs = String(consultSeconds % 60).padStart(2, "0");
+      el.textContent = `${mins}:${secs}`;
+    };
+    updateDisplay();
+    consultTimerInterval = setInterval(() => {
+      consultSeconds += 1;
+      updateDisplay();
+    }, 1000);
+  }
+
+  function renderDrugPills(filter = "") {
+    const wrap = $("#rx-drug-pills");
+    if (!wrap) return;
+    const q = filter.trim().toLowerCase();
+    const list = DRUG_FORMULARY.filter((d) => !q || d.toLowerCase().includes(q)).slice(0, 8);
+    wrap.innerHTML = list.map((drug) => `
+      <button type="button" data-add-drug="${escapeHtml(drug)}" class="px-2 py-1 rounded-lg bg-white border border-sky-200 text-[10px] font-medium text-slate-700 hover:border-tealbrand hover:text-tealbrand transition">
+        + ${escapeHtml(drug)}
+      </button>
+    `).join("") || `<span class="text-[10px] text-slate-400">No matching drug in formulary.</span>`;
+
+    wrap.querySelectorAll("[data-add-drug]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const medsEl = $("#rx-doc-medicines");
+        if (!medsEl) return;
+        const val = medsEl.value.trim();
+        const nextLine = btn.dataset.addDrug;
+        medsEl.value = val ? `${val}\n${nextLine}` : nextLine;
+        medsEl.dispatchEvent(new Event("input"));
+        showToast(`Added ${nextLine.split(" ").slice(0, 2).join(" ")}`);
+      });
+    });
+  }
 
   function initDoctorApp() {
     populateDoctorSelect();
@@ -158,6 +214,35 @@
         showToast("Prescription template loaded.");
       });
     });
+
+    $("#rx-drug-search")?.addEventListener("input", (e) => {
+      renderDrugPills(e.target.value);
+    });
+
+    $("#btn-doc-copy-prev-rx")?.addEventListener("click", () => {
+      const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
+      const rxList = readJson("carewell_prescriptions", []);
+      const prev = rxList.find((r) => r.patientId === patId) || rxList[0];
+      if (!prev) {
+        showToast("No previous prescription found to copy.");
+        return;
+      }
+      if ($("#rx-doc-medicines")) $("#rx-doc-medicines").value = prev.text || "";
+      showToast(`Copied previous Rx from ${prev.date} (${prev.doctor})`);
+    });
+
+    ["#rx-doc-diagnosis", "#rx-doc-medicines", "#rx-doc-advice"].forEach((sel) => {
+      $(sel)?.addEventListener("input", () => {
+        const draft = {
+          diagnosis: $("#rx-doc-diagnosis")?.value || "",
+          medicines: $("#rx-doc-medicines")?.value || "",
+          advice: $("#rx-doc-advice")?.value || ""
+        };
+        writeJson("carewell_rx_draft", draft);
+        const status = $("#rx-autosave-status");
+        if (status) status.textContent = "Draft saved";
+      });
+    });
   }
 
   function showLogin() {
@@ -174,6 +259,13 @@
     $("#btn-doc-logout")?.classList.remove("hidden");
     $("#doc-active-badge")?.classList.remove("hidden");
     renderDoctorData();
+    renderDrugPills();
+    startConsultTimer(false);
+    const draft = readJson("carewell_rx_draft", null);
+    if (draft && $("#rx-doc-medicines") && !$("#rx-doc-medicines").value.trim() && draft.medicines) {
+      $("#rx-doc-medicines").value = draft.medicines;
+      if ($("#rx-autosave-status")) $("#rx-autosave-status").textContent = "Draft restored";
+    }
     refreshIcons();
   }
 
@@ -203,12 +295,12 @@
         `;
       } else {
         waitingList.innerHTML = doctorAppointments.slice(0, 4).map((a, i) => `
-          <div class="p-2.5 rounded-xl ${i === 0 ? "bg-emerald-50/80 border border-emerald-200" : "bg-slate-50 border border-slate-200"} flex items-center justify-between text-xs">
+          <div class="p-2.5 rounded-xl ${i === 0 ? "bg-mint border border-sky-200" : "bg-slate-50 border border-slate-200"} flex items-center justify-between text-xs">
             <div>
               <span class="font-bold text-slate-800">Token ${escapeHtml(a.tokenNo || (qState.current + i + 1))}: ${escapeHtml(a.patientName)}</span>
               <span class="text-[11px] text-slate-500 block">${escapeHtml(a.reason || "OPD Checkup")}</span>
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] ${i === 0 ? "bg-emerald-600 text-white font-bold" : "text-slate-500 font-mono"}">
+            <span class="px-2 py-0.5 rounded text-[10px] ${i === 0 ? "bg-tealbrand text-white font-bold" : "text-slate-500 font-mono"}">
               ${i === 0 ? "Next" : escapeHtml(a.slot || "11:30 AM")}
             </span>
           </div>
@@ -237,11 +329,11 @@
     const dayStatsBox = document.querySelector("#doc-workspace-view .bg-mint .space-y-2");
     if (dayStatsBox) {
       dayStatsBox.innerHTML = `
-        <div class="flex justify-between py-1 border-b border-emerald-200/60 text-xs">
+        <div class="flex justify-between py-1 border-b border-sky-200/60 text-xs">
           <span class="text-slate-600">My Patients Seen Today:</span>
           <span class="font-bold text-slate-900">${seenCount} Patients</span>
         </div>
-        <div class="flex justify-between py-1 border-b border-emerald-200/60 text-xs">
+        <div class="flex justify-between py-1 border-b border-sky-200/60 text-xs">
           <span class="text-slate-600">My Consultation Fee Earnings:</span>
           <span class="font-bold text-tealbrand">₹${personalEarnings.toLocaleString("en-IN")}</span>
         </div>
@@ -273,7 +365,7 @@
       return;
     }
 
-    const fullRxText = `${diagnosis ? `Diagnosis: ${diagnosis}\n\n` : ""}Medicines:\n${medicines}\n\nLab Tests: ${$("#rx-lab-tests")?.value || "None"}\nAdvice: ${advice}`;
+    const fullRxText = `${diagnosis ? `Diagnosis: ${diagnosis}\n\n` : ""}Medicines:\n${medicines}\n\nLab Tests: ${$("#rx-lab-tests")?.value || "None"}\nAdvice: ${advice}${$("#rx-doc-followup-date")?.value ? `\nFollow-up Date: ${$("#rx-doc-followup-date").value}` : ""}`;
     const vitals = {
       bp: $("#rx-vitals-bp")?.value.trim() || "120/80 mmHg",
       pulse: $("#rx-vitals-pulse")?.value.trim() || "76 bpm",
@@ -324,6 +416,7 @@
         } catch (e) {}
       }
       showToast(`Token ${qState.current} called into OPD Room!`);
+      startConsultTimer(true);
       renderDoctorData();
     },
 
@@ -350,8 +443,8 @@
       const reports = readJson("carewell_reports", []).filter((r) => r.patientId === "CW-2048");
       modal.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-lg p-6 sm:p-7">
-            <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg p-6 sm:p-7">
+            <div class="flex items-center justify-between border-b border-sky-100 pb-3">
               <div>
                 <h3 class="font-display text-lg font-bold text-slate-900">Patient Clinical History (CW-2048)</h3>
                 <p class="text-xs text-slate-500">Previous OPD visits and lab diagnostics</p>
@@ -362,7 +455,7 @@
               <div>
                 <h4 class="font-bold text-tealbrand uppercase tracking-wider text-[11px] mb-2">Recent Visits</h4>
                 <div class="space-y-1.5">
-                  ${visits.map((v) => `<div class="p-2.5 rounded-xl bg-mint/60 border border-emerald-100 flex justify-between"><span class="font-semibold text-slate-800">${escapeHtml(v.label)}</span><span class="font-mono text-slate-500">${escapeHtml(v.date)}</span></div>`).join("") || "<p class='text-slate-400'>No prior visits</p>"}
+                  ${visits.map((v) => `<div class="p-2.5 rounded-xl bg-mint/60 border border-sky-100 flex justify-between"><span class="font-semibold text-slate-800">${escapeHtml(v.label)}</span><span class="font-mono text-slate-500">${escapeHtml(v.date)}</span></div>`).join("") || "<p class='text-slate-400'>No prior visits</p>"}
                 </div>
               </div>
               <div>

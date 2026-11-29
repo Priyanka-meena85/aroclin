@@ -33,16 +33,16 @@
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2.5" title="Back to Patient Website">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-emerald-300/30 text-emerald-200 shadow-xs">
+          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-sky-200/30 text-sky-200 shadow-xs">
             <span class="icon icon-shield"></span>
           </span>
           <div>
             <span class="block font-display text-lg leading-none text-white font-bold">CareWell Executive Admin</span>
-            <span class="block text-[11px] text-emerald-200 font-medium">Clinic Operations, Revenue &amp; Security Control</span>
+            <span class="block text-[11px] text-sky-200 font-medium">Clinic Operations, Revenue &amp; Security Control</span>
           </div>
         </a>
-        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> RBAC &amp; JWT Active
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-sky-100 border border-amber-400/40">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> RBAC &amp; JWT Active
         </span>
       </div>
 
@@ -57,7 +57,7 @@
           <span class="icon icon-shield"></span> Security Audit
         </button>
         <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 transition shadow-xs">Website</a>
-        <button id="btn-admin-logout" type="button" class="hidden text-xs bg-red-500/20 text-red-100 border border-red-400/30 hover:bg-red-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
+        <button id="btn-admin-logout" type="button" class="hidden text-xs bg-amber-500/20 text-amber-100 border border-amber-400/40 hover:bg-amber-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
     </div>
   </header>
@@ -65,7 +65,7 @@
   <!-- Main View Container -->
   <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <!-- Login Screen (Shown when not authenticated) -->
-    <div id="admin-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
+    <div id="admin-login-view" class="crm-login-3d max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
       <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-4 shadow-xs">
         <span class="icon icon-check"></span>
       </span>
@@ -125,6 +125,17 @@
           <button type="button" data-admin-tab="security" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Security &amp; Audit
           </button>
+        </div>
+      </div>
+
+      <!-- Sticky Quick Action Bar -->
+      <div class="sticky top-16 z-30 bg-white/95 backdrop-blur rounded-2xl border border-sky-100 px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-tealbrand uppercase tracking-wider text-[10px]">Quick Executive Actions</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.CareWellAdmin?.openWalkinTokenModal()" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] transition shadow-xs">+ Walk-in Token</button>
+          <button type="button" onclick="document.querySelector('[data-admin-tab=queue]')?.click()" class="px-3 py-1.5 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 transition">Live Queue</button>
+          <button type="button" onclick="window.CareWellAdmin?.triggerBroadcast('All Tomorrow Patients')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100 transition">Broadcast Reminder</button>
+          <button type="button" onclick="window.CareWellAdmin?.exportAppointmentsCsv?.() || document.querySelector('[data-admin-tab=reports]')?.click()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition">Reports</button>
         </div>
       </div>
 

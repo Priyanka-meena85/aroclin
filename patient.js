@@ -213,7 +213,7 @@
       <button type="button" data-member-id="${mem.patientId}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 ${
         mem.patientId === member.patientId
           ? "bg-tealbrand text-white shadow-xs"
-          : "bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-50"
+          : "bg-white text-slate-700 border border-sky-200 hover:bg-mint"
       }">
         <span class="icon icon-user"></span> ${escapeHtml(mem.name)} (${escapeHtml(mem.relation)})
       </button>
@@ -237,7 +237,7 @@
           const isActive = b.dataset.patientTab === currentTab;
           b.className = isActive
             ? "px-4 py-2.5 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs"
-            : "px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition";
+            : "px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-mint transition";
         });
         renderTabContent();
       });
@@ -271,13 +271,13 @@
     if (currentTab === "appointments") {
       if (memberAppointments.length === 0) {
         container.innerHTML = `
-          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-emerald-200">
+          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-sky-200">
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="calendar" class="w-6 h-6"></i>
             </span>
             <p class="font-bold text-slate-900 text-sm">Koi Active Appointment Nahi Hai</p>
             <p class="text-xs text-slate-500 mt-1">Aap CareWell website se doctor choose karke instant slot book kar sakte hain.</p>
-            <a href="/#doctors" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">
+            <a href="/#doctors" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
               Doctor Dhoondhein & Book Karein →
             </a>
           </div>
@@ -285,7 +285,7 @@
       } else {
         container.innerHTML = `
           <div class="space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+            <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <h3 class="font-display text-lg font-bold text-slate-900">Upcoming & Past Appointments</h3>
               <a href="/#doctors" class="text-xs font-semibold text-tealbrand hover:underline">
                 + Naya Appointment Book Karein
@@ -294,15 +294,15 @@
 
             <div class="space-y-3">
               ${memberAppointments.map((app) => `
-                <div class="p-4 sm:p-5 rounded-2xl border border-emerald-100 bg-white shadow-2xs hover:border-emerald-300 transition">
+                <div class="p-4 sm:p-5 rounded-2xl border border-sky-100 bg-white shadow-2xs hover:border-sky-200 transition">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-mint text-tealbrand border border-emerald-200">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-mint text-tealbrand border border-sky-200">
                           Token #${escapeHtml(app.tokenNo || 12)}
                         </span>
                         <span class="text-xs px-2 py-0.5 rounded-full font-bold ${
-                          app.status === "confirmed" ? "bg-emerald-100 text-emerald-800" :
+                          app.status === "confirmed" ? "bg-mint text-tealbrand" :
                           app.status === "done" ? "bg-slate-100 text-slate-700" :
                           app.status === "cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
                         }">
@@ -318,17 +318,17 @@
                     </div>
 
                     <div class="flex items-center gap-2">
-                      <a href="/#queue" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 transition flex items-center gap-1">
+                      <a href="/#queue" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint transition flex items-center gap-1">
                         <i data-lucide="radio" class="w-3.5 h-3.5"></i> Track Live Queue
                       </a>
-                      <button type="button" onclick="window.CareWellPatient.viewReceiptModal('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-white text-tealbrand text-xs font-semibold hover:bg-mint transition">
+                      <button type="button" onclick="window.CareWellPatient.viewReceiptModal('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-tealbrand text-xs font-semibold hover:bg-mint transition">
                         Receipt
                       </button>
                       <button type="button" onclick="window.CareWellPatient.rateDoctorVisit('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition">
                         Rate Visit
                       </button>
                       ${app.status !== "cancelled" ? `
-                        <button type="button" onclick="window.CareWellPatient.rescheduleWithReason('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 transition">
+                        <button type="button" onclick="window.CareWellPatient.rescheduleWithReason('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">
                           Slot Change
                         </button>
                         <button type="button" onclick="window.CareWellPatient.cancelAppointment('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-red-50 hover:text-red-700 transition">
@@ -349,7 +349,7 @@
     else if (currentTab === "prescriptions") {
       if (prescriptions.length === 0) {
         container.innerHTML = `
-          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-emerald-200">
+          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-sky-200">
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="file-text" class="w-6 h-6"></i>
             </span>
@@ -360,19 +360,19 @@
       } else {
         container.innerHTML = `
           <div class="space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+            <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <div>
                 <h3 class="font-display text-lg font-bold text-slate-900">Doctor Prescriptions (Rx)</h3>
                 <p class="text-xs text-slate-500">Doctor ne kya dawai likhi, date ke saath. PDF download / view karein.</p>
               </div>
-              <span class="text-xs font-medium text-emerald-800 bg-mint px-2.5 py-1 rounded-full border border-emerald-200">
+              <span class="text-xs font-medium text-tealbrand bg-mint px-2.5 py-1 rounded-full border border-sky-200">
                 Sab Digital · No Paper Lost
               </span>
             </div>
 
             <div class="space-y-3">
               ${prescriptions.map((rx) => `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-2xs">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-2xs">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div class="flex items-center gap-2">
@@ -387,10 +387,10 @@
                     </div>
 
                     <div class="shrink-0 flex sm:flex-col gap-2">
-                      <button type="button" onclick="window.CareWellPatient.setMedicineReminder('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 transition">
+                      <button type="button" onclick="window.CareWellPatient.setMedicineReminder('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint transition">
                         9 AM Reminder
                       </button>
-                      <button type="button" onclick="window.CareWellPatient.viewRxModal('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 transition flex items-center gap-1.5 shadow-2xs">
+                      <button type="button" onclick="window.CareWellPatient.viewRxModal('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] transition flex items-center gap-1.5 shadow-2xs">
                         <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / View Rx PDF
                       </button>
                     </div>
@@ -407,7 +407,7 @@
     else if (currentTab === "reports") {
       if (reports.length === 0) {
         container.innerHTML = `
-          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-emerald-200">
+          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-sky-200">
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="test-tube-2" class="w-6 h-6"></i>
             </span>
@@ -418,22 +418,22 @@
       } else {
         container.innerHTML = `
           <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-emerald-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-sky-100">
               <div>
                 <h3 class="font-display text-lg font-bold text-slate-900">Diagnostic Reports &amp; Lab Vault</h3>
                 <p class="text-xs text-slate-500">Blood Test, Sugar, X-Ray — Filter by category</p>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                ${["All", "Blood Test", "X-Ray"].map((cat) => `<button type="button" onclick="window.CareWellPatient.filterReports('${cat}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${ (window._patReportFilter || "All") === cat ? "bg-tealbrand text-white border-tealbrand" : "bg-white text-slate-700 border-emerald-200" }">${cat}</button>`).join("")}
+                ${["All", "Blood Test", "X-Ray"].map((cat) => `<button type="button" onclick="window.CareWellPatient.filterReports('${cat}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${ (window._patReportFilter || "All") === cat ? "bg-tealbrand text-white border-tealbrand" : "bg-white text-slate-700 border-sky-200" }">${cat}</button>`).join("")}
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${reports.filter((rep) => !window._patReportFilter || window._patReportFilter === "All" || rep.type === window._patReportFilter).map((rep) => `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-2xs flex flex-col justify-between">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-2xs flex flex-col justify-between">
                   <div>
                     <div class="flex items-center justify-between">
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-tealbrand border border-emerald-200">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">
                         ${escapeHtml(rep.type)}
                       </span>
                       <span class="text-xs text-slate-400 font-mono">${escapeHtml(rep.date)}</span>
@@ -443,12 +443,12 @@
                   </div>
 
                   <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span class="text-[11px] text-emerald-700 font-medium">Doctor Reviewed</span>
+                    <span class="text-[11px] text-tealbrand font-medium">Doctor Reviewed</span>
                     <div class="flex gap-1.5">
-                      <button type="button" onclick="window.CareWellPatient.explainReportAI('${escapeHtml(rep.name)}', '${escapeHtml(rep.note || "")}')" class="px-2.5 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">
+                      <button type="button" onclick="window.CareWellPatient.explainReportAI('${escapeHtml(rep.name)}', '${escapeHtml(rep.note || "")}')" class="px-2.5 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
                         Explain in Hindi (AI)
                       </button>
-                      <button type="button" onclick="window.CareWellPatient.downloadReport('${escapeHtml(rep.name)}')" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1.5">
+                      <button type="button" onclick="window.CareWellPatient.downloadReport('${escapeHtml(rep.name)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i> PDF
                       </button>
                     </div>
@@ -465,16 +465,16 @@
     else if (currentTab === "history") {
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="pb-3 border-b border-emerald-100">
+          <div class="pb-3 border-b border-sky-100">
             <h3 class="font-display text-lg font-bold text-slate-900">Complete Visit Timeline</h3>
             <p class="text-xs text-slate-500">Aapka clinic checkup record chronologically arranged</p>
           </div>
 
-          <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-emerald-200">
+          <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-mint">
             ${visits.map((v) => `
               <div class="relative">
                 <span class="absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-white bg-tealbrand shadow-xs"></span>
-                <div class="p-4 rounded-2xl border border-emerald-100 bg-white">
+                <div class="p-4 rounded-2xl border border-sky-100 bg-white">
                   <div class="flex items-center justify-between">
                     <span class="font-bold text-sm text-slate-900">${escapeHtml(v.label)}</span>
                     <span class="text-xs text-slate-500 font-mono">${escapeHtml(v.date)}</span>
@@ -491,7 +491,7 @@
     // 5. DIGITAL HEALTH CARD TAB
     else if (currentTab === "healthcard") {
       container.innerHTML = `
-        <div class="max-w-md mx-auto p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-tealbrand via-emerald-800 to-slate-900 text-white shadow-xl relative overflow-hidden">
+        <div class="max-w-md mx-auto p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-tealbrand via-[#0B4F6C] to-slate-900 text-white shadow-xl relative overflow-hidden">
           <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl"></div>
           
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
@@ -499,17 +499,17 @@
               <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold">CW</span>
               <span class="font-display font-bold text-lg tracking-wide">CareWell Clinic</span>
             </div>
-            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-400 text-slate-900">
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-mint text-slate-900">
               Digital Health ID
             </span>
           </div>
 
           <div class="mt-6 flex items-center justify-between">
             <div>
-              <p class="text-xs text-emerald-200 uppercase font-semibold tracking-wider">Patient Name</p>
+              <p class="text-xs text-sky-200 uppercase font-semibold tracking-wider">Patient Name</p>
               <h3 class="text-xl font-bold font-display mt-0.5">${escapeHtml(member.name)}</h3>
-              <p class="text-xs text-emerald-100 mt-1">Patient ID: <span class="font-mono font-bold">${escapeHtml(member.patientId)}</span></p>
-              <p class="text-xs text-emerald-100">Blood Group: <span class="font-bold">${escapeHtml(member.blood || "B+")}</span> · Age: ${member.age} yrs</p>
+              <p class="text-xs text-sky-100 mt-1">Patient ID: <span class="font-mono font-bold">${escapeHtml(member.patientId)}</span></p>
+              <p class="text-xs text-sky-100">Blood Group: <span class="font-bold">${escapeHtml(member.blood || "B+")}</span> · Age: ${member.age} yrs</p>
             </div>
 
             <!-- Fake QR Code SVG for Digital Card -->
@@ -523,7 +523,7 @@
             </div>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] text-emerald-200">
+          <div class="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] text-sky-200">
             <span>Emergency Contact: +91 98765 43210</span>
             <span>Camp, Pune</span>
           </div>
@@ -609,10 +609,10 @@
       }
       modalContainer.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-md p-6">
+          <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <h3 class="font-display text-lg font-bold text-tealbrand">AI Report Explainer (Simple Hindi)</h3>
             <p class="text-xs font-semibold text-slate-800 mt-2">${escapeHtml(name)}</p>
-            <div class="mt-3 p-4 rounded-2xl bg-mint border border-emerald-200 text-xs leading-relaxed text-slate-800">${escapeHtml(hindiExplain)}</div>
+            <div class="mt-3 p-4 rounded-2xl bg-mint border border-sky-200 text-xs leading-relaxed text-slate-800">${escapeHtml(hindiExplain)}</div>
             <div class="mt-4 flex justify-end">
               <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold">Samajh Aa Gaya</button>
             </div>
@@ -681,7 +681,7 @@
       if (!modalContainer) return;
       modalContainer.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div id="printable-rx" class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-md p-6">
+          <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
                 <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Tax Invoice</h3>
@@ -697,7 +697,7 @@
               <div class="flex justify-between pt-2 border-t border-slate-100 text-sm"><span class="font-bold">Consultation Fee:</span><strong class="text-tealbrand">₹${fee}</strong></div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">Print Receipt</button>
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print Receipt</button>
               <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
             </div>
           </div>
@@ -717,13 +717,13 @@
       if (!modalContainer) return;
       modalContainer.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div id="printable-rx" class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-lg p-6 sm:p-8">
+          <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg p-6 sm:p-8">
             <div class="border-b-2 border-tealbrand pb-4 flex items-start justify-between">
               <div>
                 <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Diagnostic Lab</h3>
                 <p class="text-xs text-slate-500">214, MG Road, Camp, Pune 411001 · NABH Certified</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-mint text-tealbrand text-[10px] font-bold border border-emerald-200">Verified Lab</span>
+              <span class="px-2.5 py-1 rounded-full bg-mint text-tealbrand text-[10px] font-bold border border-sky-200">Verified Lab</span>
             </div>
             <div class="my-4 grid grid-cols-2 gap-2 text-xs border-b border-slate-100 pb-3">
               <div><span class="text-slate-400">Patient:</span> <strong>${escapeHtml(member.name)}</strong> (${escapeHtml(member.patientId)})</div>
@@ -731,14 +731,14 @@
               <div><span class="text-slate-400">Test Type:</span> <strong>${escapeHtml(rep.type)}</strong></div>
               <div><span class="text-slate-400">Age:</span> ${member.age} yrs</div>
             </div>
-            <div class="p-4 rounded-2xl bg-mint/60 border border-emerald-100 text-xs space-y-2">
+            <div class="p-4 rounded-2xl bg-mint/60 border border-sky-100 text-xs space-y-2">
               <h4 class="font-bold text-sm text-slate-900">${escapeHtml(rep.name)}</h4>
               <p class="text-slate-700 leading-relaxed">${escapeHtml(rep.note)}</p>
             </div>
             <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
               <span class="text-[10px] text-slate-400">BOLA Protected · Encrypted Medical Record</span>
               <div class="flex gap-2">
-                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">Print / Save PDF</button>
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print / Save PDF</button>
                 <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">Close</button>
               </div>
             </div>
@@ -768,18 +768,18 @@
       writeJson("carewell_audit_log", audit.slice(0, 30));
       modalContainer.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div id="printable-rx" class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-lg p-6 sm:p-8 overflow-hidden animate-in fade-in">
+          <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg p-6 sm:p-8 overflow-hidden animate-in fade-in">
             <div class="border-b-2 border-tealbrand pb-4 flex items-start justify-between">
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Clinic</h3>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-tealbrand border border-emerald-300">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-mint text-tealbrand border border-sky-200">
                     BOLA Protected
                   </span>
                 </div>
                 <p class="text-xs text-slate-500">214, MG Road, Camp, Pune 411001 · Phone: +91 98765 43210</p>
                 <p class="text-xs font-semibold text-slate-800 mt-1">${escapeHtml(rx.doctor || "Dr. Ananya Rao")} · <span class="text-tealbrand">Reg: ${escapeHtml(docInfo?.regNo || "MMC-2015-4821")}</span></p>
-                <p class="text-[10px] text-emerald-700 font-semibold">Digitally Signed · Verified Medical Practitioner</p>
+                <p class="text-[10px] text-tealbrand font-semibold">Digitally Signed · Verified Medical Practitioner</p>
               </div>
               <span class="font-display text-4xl font-bold text-tealbrand">℞</span>
             </div>
@@ -800,7 +800,7 @@
               </div>
             ` : ""}
 
-            <div class="my-3 p-4 rounded-2xl bg-mint/50 border border-emerald-100 text-xs font-mono whitespace-pre-line leading-relaxed text-slate-800">
+            <div class="my-3 p-4 rounded-2xl bg-mint/50 border border-sky-100 text-xs font-mono whitespace-pre-line leading-relaxed text-slate-800">
               ${escapeHtml(rx.text)}
             </div>
 
@@ -810,10 +810,10 @@
                 <p class="text-xs font-semibold text-tealbrand">CareWell Digital Health Records</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="window.CareWellPatient.orderMedicines('${escapeHtml(rx.id)}', '${escapeHtml(rx.doctor || "CareWell Physician")}')" class="px-3.5 py-2 rounded-xl bg-mint border border-emerald-200 text-tealbrand text-xs font-semibold hover:bg-emerald-100">
+                <button type="button" onclick="window.CareWellPatient.orderMedicines('${escapeHtml(rx.id)}', '${escapeHtml(rx.doctor || "CareWell Physician")}')" class="px-3.5 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand text-xs font-semibold hover:bg-mint">
                   Order Medicines
                 </button>
-                <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
                   Print / Save PDF
                 </button>
                 <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">

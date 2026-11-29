@@ -26,16 +26,16 @@
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2.5">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-emerald-300/30 text-emerald-200 shadow-xs">
+          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-sky-200/30 text-sky-200 shadow-xs">
             <span class="icon icon-calendar"></span>
           </span>
           <div>
             <span class="block font-display text-lg leading-none text-white font-bold">CareWell Front Desk</span>
-            <span class="block text-[11px] text-emerald-200 font-medium">Receptionist Check-in, Walk-in &amp; Billing</span>
+            <span class="block text-[11px] text-sky-200 font-medium">Receptionist Check-in, Walk-in &amp; Billing</span>
           </div>
         </a>
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Desk Active
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-sky-100 border border-amber-400/40">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Desk Active
         </span>
       </div>
 
@@ -46,15 +46,15 @@
         <button type="button" onclick="document.querySelector('#btn-rec-next-queue')?.click()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-clock"></span> Advance Queue
         </button>
-        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-emerald-50 transition shadow-xs">Website</a>
-        <button id="btn-rec-logout" type="button" class="hidden text-xs bg-red-500/20 text-red-100 border border-red-400/30 hover:bg-red-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
+        <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-mint transition shadow-xs">Website</a>
+        <button id="btn-rec-logout" type="button" class="hidden text-xs bg-amber-500/20 text-amber-100 border border-amber-400/40 hover:bg-amber-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
     <!-- Receptionist Login -->
-    <div id="rec-login-view" class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-emerald-100 p-8 shadow-sm text-center">
+    <div id="rec-login-view" class="crm-login-3d max-w-md mx-auto my-12 bg-white rounded-3xl border border-sky-100 p-8 shadow-sm text-center">
       <span class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-4 shadow-xs">
         <span class="icon icon-calendar"></span>
       </span>
@@ -64,13 +64,13 @@
       <form id="form-rec-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
           <label for="rec-username" class="font-semibold text-slate-700 block mb-1">Receptionist ID</label>
-          <input id="rec-username" type="text" autocomplete="username" placeholder="reception@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="rec-username" type="text" autocomplete="username" placeholder="reception@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
           <label for="rec-pin" class="font-semibold text-slate-700 block mb-1">Desk PIN</label>
-          <input id="rec-pin" type="password" autocomplete="current-password" placeholder="Enter desk PIN" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
+          <input id="rec-pin" type="password" autocomplete="current-password" placeholder="Enter desk PIN" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
-        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-teal-700 transition shadow-xs">
+        <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
           Verify &amp; Open Front Desk Console
         </button>
         <p class="text-[11px] text-slate-400 text-center">Demo credentials: <code>reception@carewell</code> / PIN <code>1234</code></p>
@@ -79,57 +79,119 @@
 
     <!-- Receptionist Workspace -->
     <div id="rec-workspace-view" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-emerald-100 shadow-xs">
+      <div class="crm-card-enter flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-sky-100 shadow-xs">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">Front Desk Operations</span>
           <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Patient Check-in, Walk-ins &amp; Billing</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Verify arrivals, record triage vitals, issue walk-in tokens, and print OPD receipts.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Verify arrivals, record inline triage vitals, issue walk-in tokens, and print OPD receipts.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="btn-rec-emergency" class="h-10 px-4 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-xs">
-            + Emergency / Senior / Pregnant Token
+          <button type="button" id="btn-rec-emergency" class="h-10 px-4 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 shadow-xs transition">
+            + Priority / Emergency Token
           </button>
-          <button type="button" id="btn-rec-walkin" class="h-10 px-4 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs">
+          <button type="button" id="btn-rec-walkin" class="h-10 px-4 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs transition">
             + Issue Walk-in Token
           </button>
-          <button type="button" id="btn-rec-next-queue" class="h-10 px-4 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100">
+          <button type="button" id="btn-rec-next-queue" class="h-10 px-4 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 transition">
             Advance Queue (+1)
           </button>
         </div>
       </div>
 
-      <!-- KPI Strip (Non-Financial Operational Metrics) -->
+      <!-- KPI Strip (3D Animated Operational Metrics) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
-          <span class="text-slate-500 font-semibold uppercase text-[10px]">Active Queue Token</span>
-          <p id="rec-kpi-token" class="font-display text-3xl font-bold text-tealbrand mt-1">Token 8</p>
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs flex items-center justify-between" style="animation-delay: 40ms">
+          <div>
+            <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Now Serving</span>
+            <p id="rec-kpi-token" class="font-display text-4xl font-bold text-tealbrand mt-1 crm-counter">Token 8</p>
+            <span class="text-[11px] text-amber-600 font-semibold mt-0.5 inline-block">Live Audio Ready</span>
+          </div>
+          <div class="token-pulse-anim h-12 w-12 rounded-2xl bg-mint border border-sky-200 flex items-center justify-center text-tealbrand">
+            <span class="icon icon-clock"></span>
+          </div>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
-          <span class="text-slate-500 font-semibold uppercase text-[10px]">Waiting / Confirmed</span>
-          <p id="rec-kpi-waiting" class="font-display text-3xl font-bold text-slate-900 mt-1">0</p>
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs" style="animation-delay: 100ms">
+          <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Waiting / Confirmed</span>
+          <p id="rec-kpi-waiting" class="font-display text-4xl font-bold text-slate-900 mt-1 crm-counter">0</p>
+          <span class="text-[11px] text-slate-500 mt-0.5 inline-block">Scheduled arrivals</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
-          <span class="text-slate-500 font-semibold uppercase text-[10px]">Checked-in Ready</span>
-          <p id="rec-kpi-checkedin" class="font-display text-3xl font-bold text-emerald-700 mt-1">0</p>
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs" style="animation-delay: 160ms">
+          <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Checked-in Ready</span>
+          <p id="rec-kpi-checkedin" class="font-display text-4xl font-bold text-tealbrand mt-1 crm-counter">0</p>
+          <span class="text-[11px] text-tealbrand font-medium mt-0.5 inline-block">In OPD lounge</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-xs">
-          <span class="text-slate-500 font-semibold uppercase text-[10px]">Completed / No-Show</span>
-          <p id="rec-kpi-done" class="font-display text-3xl font-bold text-slate-700 mt-1">0 / 0</p>
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs" style="animation-delay: 220ms">
+          <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Est. Wait &middot; Done</span>
+          <p id="rec-kpi-wait" class="font-display text-3xl font-bold text-slate-900 mt-1 crm-counter">~15 min</p>
+          <span id="rec-kpi-done" class="text-[11px] text-slate-500 font-medium mt-0.5 inline-block">Done / No-Show: 0 / 0</span>
         </div>
       </div>
 
-      <!-- Check-in & Queue Table -->
-      <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-emerald-100">
-          <h2 class="font-display text-xl font-bold text-slate-900">Today's Reception Queue</h2>
-          <input id="rec-search" type="text" aria-label="Search patient by name or phone" placeholder="Search name, phone, or token..." class="h-10 px-3.5 text-xs rounded-xl border border-emerald-200 outline-none focus:border-tealbrand w-full sm:w-64">
+      <!-- OPD Capacity Meter, Arrival Timeline & QR Check-In Kiosk -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="crm-card-3d crm-card-enter lg:col-span-2 bg-white rounded-3xl border border-sky-100 p-6 shadow-xs flex flex-col justify-between" style="animation-delay: 260ms">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="font-display text-lg font-bold text-slate-900">OPD Lounge Capacity &amp; Arrival Timeline</h2>
+                <p class="text-[11px] text-slate-500">Live room fill rate and recent patient check-ins</p>
+              </div>
+              <span id="rec-capacity-label" class="px-2.5 py-1 rounded-full text-xs font-bold bg-mint text-tealbrand border border-sky-200 font-mono">0% Full</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-mint border border-sky-100 overflow-hidden mt-2">
+              <div id="rec-capacity-bar" class="h-full rounded-full bg-tealbrand transition-all duration-700" style="width: 20%"></div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-sky-100">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-2.5">Recent Arrival Timeline</span>
+            <div id="rec-arrival-timeline" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <!-- Populated by receptionist.js -->
+            </div>
+          </div>
         </div>
-        <div id="rec-table-wrap" class="mt-4 overflow-x-auto"></div>
+
+        <div class="crm-card-3d crm-card-enter bg-mint rounded-3xl border border-sky-200 p-6 shadow-xs flex items-center gap-4" style="animation-delay: 300ms">
+          <div class="shrink-0 w-24 h-24 rounded-2xl bg-white border border-sky-200 p-2 grid grid-cols-4 grid-rows-4 gap-1 shadow-xs" aria-label="QR Code Check-in Kiosk">
+            <span class="bg-tealbrand rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span><span class="bg-mint rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span>
+            <span class="bg-tealbrand rounded-xs"></span><span class="bg-amber-600 rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span><span class="bg-mint rounded-xs"></span>
+            <span class="bg-mint rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span><span class="bg-amber-600 rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span>
+            <span class="bg-tealbrand rounded-xs"></span><span class="bg-mint rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span><span class="bg-tealbrand rounded-xs"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider">Express Kiosk</span>
+            <h3 class="font-display text-base font-bold text-slate-900 mt-1">QR Self Check-In</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">Patients scan at desk to auto-verify arrival &amp; token.</p>
+            <button type="button" id="btn-rec-qr-sim" class="mt-2.5 px-3 py-1.5 rounded-xl bg-tealbrand text-white text-[11px] font-semibold hover:bg-[#083D54] transition shadow-xs">
+              Simulate QR Scan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check-in & Queue Cards -->
+      <div class="crm-card-enter bg-white rounded-3xl border border-sky-100 p-6 shadow-sm" style="animation-delay: 340ms">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-sky-100">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Today's Reception Queue</h2>
+            <p class="text-[11px] text-slate-500">Edit triage vitals inline (auto-saves on blur) or manage arrival status</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-mint p-1 rounded-xl border border-sky-100 text-[11px] font-semibold">
+              <button type="button" data-rec-filter="all" class="px-2.5 py-1 rounded-lg bg-tealbrand text-white transition">All</button>
+              <button type="button" data-rec-filter="waiting" class="px-2.5 py-1 rounded-lg text-slate-700 hover:bg-white transition">Waiting</button>
+              <button type="button" data-rec-filter="checked-in" class="px-2.5 py-1 rounded-lg text-slate-700 hover:bg-white transition">Checked-in</button>
+              <button type="button" data-rec-filter="done" class="px-2.5 py-1 rounded-lg text-slate-700 hover:bg-white transition">Done</button>
+            </div>
+            <input id="rec-search" type="text" aria-label="Search patient by name or phone" placeholder="Search name, phone, or token..." class="h-9 px-3.5 text-xs rounded-xl border border-sky-200 outline-none focus:border-tealbrand w-full sm:w-56">
+          </div>
+        </div>
+        <div id="rec-table-wrap" class="mt-4 space-y-3"></div>
       </div>
     </div>
   </main>
 
-  <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
     CareWell Clinic · Receptionist Front Desk Portal · Role-Based Access Isolated
   </footer>
 

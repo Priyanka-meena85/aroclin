@@ -129,11 +129,31 @@
         $$("[data-admin-tab]").forEach((b) => {
           const isActive = b.dataset.adminTab === currentTab;
           b.className = isActive
-            ? "px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs"
-            : "px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-emerald-50 transition";
+            ? "px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition-all duration-200 -translate-y-0.5 shadow-xs"
+            : "px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-mint transition-all duration-200";
         });
         renderTabContent();
       });
+    });
+  }
+
+  function animateCounters(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-count-to]").forEach((el) => {
+      const target = Number(el.dataset.countTo || 0);
+      const prefix = el.dataset.countPrefix || "";
+      const suffix = el.dataset.countSuffix || "";
+      const format = el.dataset.countFormat === "in";
+      const start = performance.now();
+      const duration = 550;
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = prefix + (format ? current.toLocaleString("en-IN") : String(current)) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     });
   }
 
@@ -159,9 +179,33 @@
 
     // 1. DASHBOARD
     if (currentTab === "dashboard") {
+      const totalAll = Math.max(1, confirmedCount + doneCount + noShowCount + cancelledCount);
+      const pConf = Math.round((confirmedCount / totalAll) * 100);
+      const pDone = Math.round((doneCount / totalAll) * 100);
+      const pNoShow = Math.round((noShowCount / totalAll) * 100);
+      const s1 = pConf;
+      const s2 = pConf + pDone;
+      const s3 = pConf + pDone + pNoShow;
+
+      const sparkDays = [
+        { day: "Mon", val: 68 },
+        { day: "Tue", val: 82 },
+        { day: "Wed", val: 74 },
+        { day: "Thu", val: 90 },
+        { day: "Fri", val: 64 },
+        { day: "Sat", val: 96, peak: true },
+        { day: "Sun", val: 25 }
+      ];
+      const heatRows = [
+        { slot: "9-11 AM", vals: [95, 85, 80, 75, 88, 92] },
+        { slot: "11-1 PM", vals: [70, 65, 60, 72, 68, 85] },
+        { slot: "4-6 PM", vals: [80, 78, 70, 82, 76, 90] },
+        { slot: "6-8 PM", vals: [55, 50, 48, 60, 65, 78] }
+      ];
+
       container.innerHTML = `
         <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
             <div>
               <h3 class="font-display text-2xl font-bold text-slate-900">Today's Clinic Overview</h3>
               <p class="text-xs text-slate-500">Live reception statistics, appointments velocity, and revenue summary</p>
@@ -170,120 +214,187 @@
               <button type="button" onclick="window.CareWellAdmin.openWalkinTokenModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-xs">
                 + Walk-in Token
               </button>
-              <button type="button" onclick="window.CareWellAdmin.openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs">
+              <button type="button" onclick="window.CareWellAdmin.openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
                 + Add Doctor
               </button>
-              <select id="admin-broadcast-filter" aria-label="Broadcast audience filter" class="h-9 px-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-semibold text-slate-700 outline-none">
+              <select id="admin-broadcast-filter" aria-label="Broadcast audience filter" class="h-9 px-2.5 rounded-xl border border-sky-200 bg-white text-xs font-semibold text-slate-700 outline-none">
                 <option value="Tomorrow Appointments">Kal ke Appointments</option>
                 <option value="Sugar & BP Follow-up">Sugar / BP Patients</option>
                 <option value="Health Checkup Camp">₹999 Package Camp</option>
               </select>
-              <button type="button" onclick="window.CareWellAdmin.createHealthCamp()" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-tealbrand text-xs font-semibold hover:bg-mint">
+              <button type="button" onclick="window.CareWellAdmin.createHealthCamp()" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-white text-tealbrand text-xs font-semibold hover:bg-mint">
                 + Health Camp
               </button>
-              <button type="button" onclick="window.CareWellAdmin.triggerBroadcast(document.querySelector('#admin-broadcast-filter')?.value || 'All Tomorrow Patients')" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100">
+              <button type="button" onclick="window.CareWellAdmin.triggerBroadcast(document.querySelector('#admin-broadcast-filter')?.value || 'All Tomorrow Patients')" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">
                 Send Filtered Broadcast
               </button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="portal-kpi-card p-5">
+            <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 40ms">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Bookings</span>
-              <p class="text-3xl font-display font-bold text-slate-900 mt-1">${totalToday}</p>
-              <span class="text-xs text-tealbrand font-medium">Active: ${confirmedCount} · Done: ${doneCount}</span>
+              <p class="text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${totalToday}">${totalToday}</p>
+              <span class="text-xs text-tealbrand font-medium">Active: ${confirmedCount} &middot; Done: ${doneCount}</span>
             </div>
 
-            <div class="portal-kpi-card p-5">
+            <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 100ms">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Live No-Show Rate</span>
               <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-3xl font-display font-bold text-emerald-600">${noShowPct}%</span>
+                <span class="text-3xl font-display font-bold text-tealbrand" data-count-to="${noShowPct}" data-count-suffix="%">${noShowPct}%</span>
                 <span class="text-xs line-through text-slate-400">Industry 15%</span>
               </div>
-              <span class="text-xs text-emerald-600 font-medium">Peak No-Show: Mon 9-10 AM (Overbook +1)</span>
+              <span class="text-xs text-amber-600 font-medium">Peak No-Show: Mon 9-10 AM (Overbook +1)</span>
             </div>
 
-            <div class="portal-kpi-card p-5">
+            <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 160ms">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Live OPD Revenue</span>
-              <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹${liveTodayRevenue.toLocaleString("en-IN")}</p>
-              <span class="text-xs text-slate-500">UPI: ₹${appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100} · Clinic Cash: ₹${Math.max(0, liveTodayRevenue - appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100).toLocaleString("en-IN")}</span>
+              <p class="text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${liveTodayRevenue}" data-count-prefix="₹" data-count-format="in">₹${liveTodayRevenue.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-slate-500">UPI: ₹${appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100} &middot; Cash: ₹${Math.max(0, liveTodayRevenue - appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100).toLocaleString("en-IN")}</span>
             </div>
 
-            <div class="portal-kpi-card p-5">
+            <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 220ms">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Projected Monthly Run-Rate</span>
-              <p class="text-3xl font-display font-bold text-tealbrand mt-1">₹${liveMonthlyProj.toLocaleString("en-IN")}</p>
+              <p class="text-3xl font-display font-bold text-tealbrand mt-1" data-count-to="${liveMonthlyProj}" data-count-prefix="₹" data-count-format="in">₹${liveMonthlyProj.toLocaleString("en-IN")}</p>
               <span class="text-xs text-tealbrand font-medium">26 OPD working days</span>
             </div>
           </div>
 
-          <!-- Doctor Queue Live Breakdown -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-slate-50/50">
-              <h4 class="font-semibold text-sm text-slate-800 mb-3 flex items-center justify-between">
-                <span>Doctor OPD Live Loads</span>
-                <a href="/doctor" class="text-xs text-tealbrand hover:underline font-semibold">Open Doctor Pad →</a>
-              </h4>
-              <div class="space-y-2.5">
-                ${CareWellData.doctors.slice(0, 4).map((d, i) => `
-                  <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 text-xs">
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-lg bg-tealbrand text-white font-bold flex items-center justify-center font-display">
-                        ${d.name.split(" ").map(n => n[0]).join("")}
-                      </div>
-                      <div>
-                        <span class="font-semibold text-slate-900">${escapeHtml(d.name)}</span>
-                        <span class="text-[11px] text-slate-500 block">${escapeHtml(d.specialty)} · ${escapeHtml(d.location || "Pune")}</span>
-                      </div>
-                    </div>
-                    <span class="font-bold text-tealbrand">${8 - i * 2} Patients</span>
+          <!-- Executive Visual Analytics Row (Pure CSS Charts) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Pure CSS Donut Chart -->
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white flex items-center gap-5" style="animation-delay: 260ms">
+              <div class="crm-donut shrink-0" style="background: conic-gradient(#0B4F6C 0% ${s1}%, #38BDF8 ${s1}% ${s2}%, #D97706 ${s2}% ${s3}%, #E2E8F0 ${s3}% 100%)">
+                <div class="crm-donut-hole">
+                  <span class="font-display text-lg font-bold text-slate-900 leading-none">${totalToday}</span>
+                  <span class="text-[9px] text-slate-500 uppercase font-semibold mt-0.5">Total</span>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0 text-xs space-y-1.5">
+                <h4 class="font-semibold text-slate-900">Appointment Breakdown</h4>
+                <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tealbrand"></span>Confirmed</span><span class="font-bold font-mono">${confirmedCount}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Completed</span><span class="font-bold font-mono">${doneCount}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-600"></span>No-Show</span><span class="font-bold font-mono">${noShowCount}</span></div>
+              </div>
+            </div>
+
+            <!-- 2. 7-Day Revenue Sparkline -->
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white flex flex-col justify-between" style="animation-delay: 300ms">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h4 class="font-semibold text-sm text-slate-900">7-Day OPD Velocity</h4>
+                  <p class="text-[11px] text-slate-500">Peak day highlighted in Gold</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-mint text-tealbrand text-[10px] font-bold">+14% WoW</span>
+              </div>
+              <div class="flex items-end justify-between gap-2 h-20 pt-2">
+                ${sparkDays.map((d, idx) => `
+                  <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                    <div class="crm-spark-bar w-full rounded-t-md ${d.peak ? "bg-amber-600" : "bg-tealbrand"}" style="height: ${d.val}%; animation-delay: ${idx * 60}ms" title="${d.day}: ${d.val}% load"></div>
+                    <span class="text-[10px] font-mono text-slate-500">${d.day}</span>
                   </div>
                 `).join("")}
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <!-- 3. Busy Hours Heatmap -->
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white" style="animation-delay: 340ms">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="font-semibold text-sm text-slate-900">Busy Hours Heatmap</h4>
+                <span class="text-[10px] text-slate-500 font-mono">Mon &ndash; Sat</span>
+              </div>
+              <div class="space-y-1.5 text-[10px]">
+                ${heatRows.map((row) => `
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-14 shrink-0 font-mono text-slate-500">${row.slot}</span>
+                    <div class="flex-1 grid grid-cols-6 gap-1">
+                      ${row.vals.map((v) => `
+                        <span class="h-4 rounded ${v >= 90 ? "bg-amber-600" : "bg-tealbrand"}" style="opacity: ${Math.max(0.2, v / 100)}" title="${row.slot}: ${v}% occupancy"></span>
+                      `).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor Queue Live Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-slate-50/50" style="animation-delay: 380ms">
+              <h4 class="font-semibold text-sm text-slate-800 mb-3 flex items-center justify-between">
+                <span>Doctor OPD Live Loads</span>
+                <a href="/doctor" class="text-xs text-tealbrand hover:underline font-semibold">Open Doctor Pad &rarr;</a>
+              </h4>
+              <div class="space-y-2.5">
+                ${CareWellData.doctors.slice(0, 4).map((d, i) => {
+                  const pts = Math.max(2, 8 - i * 2);
+                  const pct = Math.min(100, pts * 12);
+                  return `
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-tealbrand text-white font-bold flex items-center justify-center font-display">
+                          ${d.name.split(" ").map(n => n[0]).join("")}
+                        </div>
+                        <div>
+                          <span class="font-semibold text-slate-900">${escapeHtml(d.name)}</span>
+                          <span class="text-[11px] text-slate-500 block">${escapeHtml(d.specialty)} &middot; ${escapeHtml(d.location || "Pune")}</span>
+                        </div>
+                      </div>
+                      <span class="font-bold text-tealbrand font-mono">${pts} Patients</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-mint overflow-hidden">
+                      <div class="h-full rounded-full ${pct >= 80 ? "bg-amber-600" : "bg-tealbrand"} transition-all duration-700" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `; }).join("")}
+              </div>
+            </div>
+
+            <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white" style="animation-delay: 420ms">
               <h4 class="font-semibold text-sm text-slate-800 mb-2">OPD Room Status Snapshot</h4>
               <p class="text-xs text-slate-500 mb-4">Real-time room occupancy and queue movement</p>
               <div class="space-y-3 text-xs">
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                  <span class="font-semibold text-tealbrand">Room 1 (General Physician · Dr. Rao)</span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">Serving Token 8</span>
+                <div class="p-3 rounded-xl bg-mint border border-sky-200 flex items-center justify-between">
+                  <span class="font-semibold text-tealbrand">Room 1 (General Physician &middot; Dr. Rao)</span>
+                  <span class="token-pulse-anim px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">Serving Token 8</span>
                 </div>
-                <div class="p-3 rounded-xl bg-mint border border-emerald-200 flex items-center justify-between">
-                  <span class="font-semibold text-tealbrand">Room 2 (Cardiology · Dr. Shah)</span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">Serving Token 3</span>
+                <div class="p-3 rounded-xl bg-mint border border-sky-200 flex items-center justify-between">
+                  <span class="font-semibold text-tealbrand">Room 2 (Cardiology &middot; Dr. Shah)</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">Serving Token 3</span>
                 </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-slate-500">
-                  <span>Room 3 (Dermatology · Dr. Iyer)</span>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Next at 11:00 AM</span>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-amber-900">
+                  <span class="font-semibold">Room 3 (Dermatology &middot; Dr. Iyer)</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-semibold">Next at 11:00 AM</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
       `;
+      animateCounters(container);
     }
 
     // 2. APPOINTMENTS MANAGER
     else if (currentTab === "appointments") {
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100">
             <div>
               <h3 class="font-display text-xl font-bold text-slate-900">All Clinic Bookings</h3>
               <p class="text-xs text-slate-500">Comprehensive appointments table with status controls and reminders</p>
             </div>
             <div class="flex items-center gap-2">
-              <input id="admin-search-input" type="text" aria-label="Search patient or phone" placeholder="Search patient or phone..." class="h-9 px-3 text-xs rounded-xl border border-emerald-200 outline-none focus:border-tealbrand">
-              <button type="button" onclick="window.CareWellAdmin.exportAppointmentsCsv()" class="h-9 px-3 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100 whitespace-nowrap">
+              <input id="admin-search-input" type="text" aria-label="Search patient or phone" placeholder="Search patient or phone..." class="h-9 px-3 text-xs rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <button type="button" onclick="window.CareWellAdmin.exportAppointmentsCsv()" class="h-9 px-3 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint whitespace-nowrap">
                 Export CSV
               </button>
             </div>
           </div>
 
-          <div class="overflow-x-auto rounded-2xl border border-emerald-100">
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-emerald-100">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
                 <tr>
                   <th class="p-3">ID / Token</th>
                   <th class="p-3">Patient</th>
@@ -293,7 +404,7 @@
                   <th class="p-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-emerald-50">
+              <tbody class="divide-y divide-sky-100">
                 ${appointments.map((a) => {
                   const doc = CareWellData.doctors.find((d) => d.id === a.doctorId);
                   return `
@@ -316,16 +427,16 @@
                       </td>
                       <td class="p-3">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          a.status === "confirmed" ? "bg-emerald-100 text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
+                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
                         }">
                           ${escapeHtml(a.status || "confirmed")}
                         </span>
                       </td>
                       <td class="p-3 text-right space-x-1">
-                        <button type="button" onclick="window.CareWellAdmin.sendReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-emerald-100 text-[11px] font-medium">
+                        <button type="button" onclick="window.CareWellAdmin.sendReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-mint text-[11px] font-medium">
                           Remind
                         </button>
-                        <button type="button" onclick="window.CareWellAdmin.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-medium">
+                        <button type="button" onclick="window.CareWellAdmin.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-mint text-[11px] font-medium">
                           Done
                         </button>
                         <button type="button" onclick="window.CareWellAdmin.markStatus('${a.id}', 'noshow')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 text-[11px] font-medium">
@@ -347,16 +458,16 @@
       const family = CareWellData.records?.family || [];
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100">
             <div>
               <h3 class="font-display text-xl font-bold text-slate-900">Patients Records Vault</h3>
               <p class="text-xs text-slate-500">Patient Search by Name / Phone / Patient ID with direct Rx & Lab attachments</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" onclick="window.CareWellAdmin.openAddPrescriptionModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs">
+              <button type="button" onclick="window.CareWellAdmin.openAddPrescriptionModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
                 + Write Prescription
               </button>
-              <button type="button" onclick="window.CareWellAdmin.openUploadReportModal()" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-emerald-100">
+              <button type="button" onclick="window.CareWellAdmin.openUploadReportModal()" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint">
                 + Upload Lab Report
               </button>
             </div>
@@ -364,8 +475,8 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${family.map((p) => `
-              <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-xs">
-                <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+              <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-xs">
+                <div class="flex items-center justify-between pb-3 border-b border-sky-100">
                   <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-mint text-tealbrand font-bold flex items-center justify-center font-display">
                       ${escapeHtml(p.name[0])}
@@ -394,12 +505,12 @@
     else if (currentTab === "doctors") {
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100">
             <div>
               <h3 class="font-display text-xl font-bold text-slate-900">Multi-Doctor Roster Management</h3>
               <p class="text-xs text-slate-500">Configure Doctor profiles, fees, specialization & OPD room schedules</p>
             </div>
-            <button type="button" onclick="window.CareWellAdmin.openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs">
+            <button type="button" onclick="window.CareWellAdmin.openAddDoctorModal()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
               + Add New Doctor
             </button>
           </div>
@@ -408,7 +519,7 @@
             ${CareWellData.doctors.map((d, index) => {
               const isBest = index === 0;
               return `
-                <div class="p-5 rounded-2xl border border-emerald-100 bg-white shadow-xs flex flex-col justify-between">
+                <div class="p-5 rounded-2xl border border-sky-100 bg-white shadow-xs flex flex-col justify-between">
                   <div>
                     <div class="flex items-start justify-between">
                       <div>
@@ -442,21 +553,21 @@
       const qState = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12 });
       container.innerHTML = `
         <div class="space-y-6">
-          <div class="pb-3 border-b border-emerald-100">
+          <div class="pb-3 border-b border-sky-100">
             <h3 class="font-display text-xl font-bold text-slate-900">Live OPD Queue Master Controller</h3>
             <p class="text-xs text-slate-500">Advance tokens across clinic consultation rooms and broadcast 15-min alerts</p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-600 to-tealbrand text-white shadow-sm flex flex-col justify-between">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-[#083D54] to-tealbrand text-white shadow-sm flex flex-col justify-between">
               <div>
-                <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Current Serving Token</span>
+                <span class="text-xs uppercase tracking-wider text-sky-200 font-semibold">Current Serving Token</span>
                 <p class="text-5xl font-display font-bold mt-2">Token ${qState.current}</p>
-                <p class="text-xs text-emerald-100 mt-2">OPD Room 1 · Dr. Ananya Rao</p>
+                <p class="text-xs text-sky-100 mt-2">OPD Room 1 · Dr. Ananya Rao</p>
               </div>
 
               <div class="mt-6 flex flex-wrap gap-2">
-                <button type="button" onclick="window.CareWellAdmin.advanceQueue()" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand text-xs font-bold hover:bg-emerald-50 shadow-xs">
+                <button type="button" onclick="window.CareWellAdmin.advanceQueue()" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand text-xs font-bold hover:bg-mint shadow-xs">
                   Call Next Patient (+1)
                 </button>
                 <button type="button" onclick="window.CareWellAdmin.trigger15MinAlert()" class="px-4 py-2.5 rounded-xl border border-white/30 bg-white/10 text-white text-xs font-semibold hover:bg-white/20">
@@ -465,7 +576,7 @@
               </div>
             </div>
 
-            <div class="p-6 rounded-2xl border border-emerald-100 bg-slate-50 flex flex-col justify-between">
+            <div class="p-6 rounded-2xl border border-sky-100 bg-slate-50 flex flex-col justify-between">
               <div>
                 <h4 class="font-semibold text-sm text-slate-800">Queue Configuration</h4>
                 <p class="text-xs text-slate-500 mt-1">Average consultation time: 7.5 mins per patient.</p>
@@ -489,17 +600,17 @@
       const followups = readJson("carewell_followups", CareWellData.records?.followups || []);
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100">
             <div>
               <h3 class="font-display text-xl font-bold text-slate-900">Patient Retention & Follow-up System</h3>
               <p class="text-xs text-slate-500">Automated BP, Diabetes & Vaccination reminders to bring patients back</p>
             </div>
-            <button type="button" onclick="window.CareWellAdmin.sendAllFollowups()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700 shadow-xs">
+            <button type="button" onclick="window.CareWellAdmin.sendAllFollowups()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
               Send All Reminders via WhatsApp
             </button>
           </div>
 
-          <div class="divide-y divide-emerald-100 rounded-2xl border border-emerald-100 bg-white overflow-hidden">
+          <div class="divide-y divide-sky-100 rounded-2xl border border-sky-100 bg-white overflow-hidden">
             ${followups.map((f) => `
               <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -510,7 +621,7 @@
                   </div>
                   <p class="text-xs text-slate-600 mt-1">${escapeHtml(f.reason)}</p>
                 </div>
-                <button type="button" onclick="window.CareWellAdmin.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 shrink-0">
+                <button type="button" onclick="window.CareWellAdmin.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-mint shrink-0">
                   Send WhatsApp Reminder
                 </button>
               </div>
@@ -524,46 +635,46 @@
     else if (currentTab === "reports") {
       container.innerHTML = `
         <div class="space-y-6">
-          <div class="pb-3 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="pb-3 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-display text-2xl font-bold text-slate-900">Clinic Financial & Operational Analytics</h3>
               <p class="text-xs text-slate-500">Comprehensive monthly revenue report, doctor-wise earnings, and patient volume</p>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-tealbrand border border-emerald-200">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">
               Monthly Close: Active Period
             </span>
           </div>
 
           <!-- Monthly Financial Metric Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-tealbrand to-emerald-700 text-white shadow-sm">
-              <span class="text-xs text-emerald-100 uppercase tracking-wider font-semibold">Total Monthly Income</span>
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-tealbrand to-[#083D54] text-white shadow-sm">
+              <span class="text-xs text-sky-100 uppercase tracking-wider font-semibold">Total Monthly Income</span>
               <p class="text-3xl font-display font-bold mt-1">₹1,84,000</p>
-              <span class="text-xs text-emerald-200 mt-2 block font-medium">↑ +18.4% vs last month</span>
+              <span class="text-xs text-sky-200 mt-2 block font-medium">↑ +18.4% vs last month</span>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+            <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
               <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Today's Revenue</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹7,200</p>
               <span class="text-xs text-tealbrand mt-2 block font-medium">12 consultations completed</span>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+            <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
               <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Doctor Consultations</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹1,44,000</p>
               <span class="text-xs text-slate-500 mt-2 block">78.2% of clinic turnover</span>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white border border-emerald-100 shadow-xs">
+            <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
               <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Lab Tests & Diagnostics</span>
               <p class="text-3xl font-display font-bold text-tealbrand mt-1">₹40,000</p>
-              <span class="text-xs text-emerald-600 mt-2 block">21.8% of clinic turnover</span>
+              <span class="text-xs text-tealbrand mt-2 block">21.8% of clinic turnover</span>
             </div>
           </div>
 
           <!-- Doctor-wise Volume & Revenue Table (All 8 Doctors) -->
-          <div class="p-6 rounded-2xl border border-emerald-100 bg-white shadow-xs space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
+          <div class="p-6 rounded-2xl border border-sky-100 bg-white shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <div>
                 <h4 class="font-semibold text-base text-slate-900">All Doctors Performance & Revenue Breakdown</h4>
                 <p class="text-xs text-slate-500">Doctor-wise patients count, fee contribution and performance metrics</p>
@@ -611,7 +722,7 @@
 
           <!-- Charts Grid: Volume Chart & No-Show Reduction -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <h4 class="font-semibold text-sm text-slate-800 mb-1">Doctor-wise Monthly Patient Volume Chart</h4>
               <p class="text-xs text-slate-500 mb-4">Patient volume distribution across main specialties</p>
               
@@ -658,22 +769,22 @@
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl border border-emerald-100 bg-white">
+            <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <h4 class="font-semibold text-sm text-slate-800 mb-1">No-Show Reduction by Automated WhatsApp</h4>
               <p class="text-xs text-slate-500 mb-3">Pre-automation (12%) vs post-automation (3%)</p>
               
-              <div class="p-4 rounded-xl bg-mint border border-emerald-200 mb-3 text-xs text-tealbrand leading-relaxed font-medium">
+              <div class="p-4 rounded-xl bg-mint border border-sky-200 mb-3 text-xs text-tealbrand leading-relaxed font-medium">
                 Automated 1-day reminders on WhatsApp reduced clinic no-shows from <strong>12% to 3%</strong>, saving an estimated <strong>₹28,500/month</strong> in recovered patient slots.
               </div>
 
               <div class="space-y-2 text-xs">
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Monday</span>
-                  <span class="text-emerald-700 font-semibold">1.8% No-Show (Lowest)</span>
+                  <span class="text-tealbrand font-semibold">1.8% No-Show (Lowest)</span>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Wednesday</span>
-                  <span class="text-emerald-700 font-semibold">2.9% No-Show</span>
+                  <span class="text-tealbrand font-semibold">2.9% No-Show</span>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Saturday</span>
@@ -690,27 +801,27 @@
     else if (currentTab === "slots") {
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="pb-3 border-b border-emerald-100">
+          <div class="pb-3 border-b border-sky-100">
             <h3 class="font-display text-xl font-bold text-slate-900">Doctor Slot & Leave Control</h3>
             <p class="text-xs text-slate-500">Block or unblock clinic slots when a doctor is unavailable ("Kal main nahi hu")</p>
           </div>
 
-          <div class="p-6 rounded-2xl border border-emerald-100 bg-white max-w-lg space-y-4">
+          <div class="p-6 rounded-2xl border border-sky-100 bg-white max-w-lg space-y-4">
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1">Select Doctor</label>
-              <select id="slot-ctrl-doctor" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none">
+              <select id="slot-ctrl-doctor" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)})</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1">Select Date</label>
-              <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-emerald-200 outline-none">
+              <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex gap-3">
               <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
                 "Kal Main Nahi Hu" (Full Day Band)
               </button>
-              <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-teal-700">
+              <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
                 Khol Do (Open Slots)
               </button>
             </div>
@@ -724,7 +835,7 @@
       const jwtPresent = Boolean(localStorage.getItem("carewell_jwt_token"));
       container.innerHTML = `
         <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-emerald-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
             <div>
               <h3 class="font-display text-xl font-bold text-slate-900">Security, RBAC &amp; Compliance Console</h3>
               <p class="text-xs text-slate-500">Live Role-Based Access Isolation, Brute-Force Protection &amp; 20-Point Audit</p>
@@ -742,7 +853,7 @@
             </div>
             <div class="portal-kpi-card p-5">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Brute-Force Lockout</span>
-              <p class="font-display text-xl font-bold text-emerald-700 mt-1">5 Attempts / 15 Min</p>
+              <p class="font-display text-xl font-bold text-tealbrand mt-1">5 Attempts / 15 Min</p>
               <span class="text-[11px] text-slate-500">Active on all 4 portals</span>
             </div>
             <div class="portal-kpi-card p-5">
@@ -752,29 +863,29 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-emerald-100 overflow-x-auto">
+          <div class="rounded-2xl border border-sky-100 overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-emerald-100">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
                 <tr>
                   <th class="p-3">Role</th>
                   <th class="p-3">Allowed Access</th>
                   <th class="p-3">Restricted / Blocked</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-emerald-50">
+              <tbody class="divide-y divide-sky-100">
                 <tr><td class="p-3 font-bold text-tealbrand">Patient</td><td class="p-3">Own + Family Rx, Lab Reports, Receipts</td><td class="p-3 text-red-600">Other Patients, Doctor Desk, Clinic Revenue</td></tr>
                 <tr><td class="p-3 font-bold text-tealbrand">Doctor</td><td class="p-3">Own OPD Queue, Write Rx, Own Fees, Leave</td><td class="p-3 text-red-600">Total Clinic Revenue, Other Doctors' Earnings</td></tr>
                 <tr><td class="p-3 font-bold text-tealbrand">Receptionist</td><td class="p-3">Check-in, Triage Vitals, Walk-ins, Receipts</td><td class="p-3 text-red-600">Monthly Clinic Revenue, Security Config</td></tr>
-                <tr><td class="p-3 font-bold text-slate-900">Admin</td><td class="p-3">Full Clinic Analytics, Staff, Slots, Audit</td><td class="p-3 text-emerald-700 font-medium">Protected by Rate Limit + HMAC JWT</td></tr>
+                <tr><td class="p-3 font-bold text-slate-900">Admin</td><td class="p-3">Full Clinic Analytics, Staff, Slots, Audit</td><td class="p-3 text-tealbrand font-medium">Protected by Rate Limit + HMAC JWT</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="rounded-2xl border border-emerald-100 overflow-x-auto">
+          <div class="rounded-2xl border border-sky-100 overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-emerald-100">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
                 <tr><th class="p-3">Who</th><th class="p-3">Role</th><th class="p-3">Action</th><th class="p-3">Patient ID</th><th class="p-3">Time</th></tr>
               </thead>
-              <tbody class="divide-y divide-emerald-50">
+              <tbody class="divide-y divide-sky-100">
                 ${(readJson("carewell_audit_log", []).slice(0, 6).map((l) => `<tr><td class="p-3 font-semibold">${escapeHtml(l.who)}</td><td class="p-3">${escapeHtml(l.role)}</td><td class="p-3">${escapeHtml(l.action)}</td><td class="p-3 font-mono">${escapeHtml(l.patientId)}</td><td class="p-3 text-slate-500">${escapeHtml(l.at)}</td></tr>`).join("")) || `<tr><td colspan="5" class="p-3 text-slate-400 text-center">No PHI access events logged yet in this browser.</td></tr>`}
               </tbody>
             </table>
@@ -791,7 +902,7 @@
     if (!modalBox) return;
     modalBox.innerHTML = `
       <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl border border-emerald-100 shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in">
+        <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in">
           ${html}
         </div>
       </div>
@@ -895,27 +1006,27 @@
     openAddDoctorModal() {
       showModal(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900 font-bold">Add New Doctor</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
           </div>
           <form id="form-add-doc-admin" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor Name</label>
-              <input id="doc-name-in" type="text" placeholder="Dr. Rajesh Verma" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="doc-name-in" type="text" placeholder="Dr. Rajesh Verma" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Specialty</label>
-                <input id="doc-spec-in" type="text" placeholder="Cardiology" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="doc-spec-in" type="text" placeholder="Cardiology" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">OPD Fee (₹)</label>
-                <input id="doc-fee-in" type="number" placeholder="600" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="doc-fee-in" type="number" placeholder="600" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">Save Doctor</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Save Doctor</button>
             </div>
           </form>
         </div>
@@ -947,14 +1058,14 @@
     openAddPrescriptionModal() {
       showModal(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900 font-bold">Write Digital Prescription</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
           </div>
           <form id="form-add-rx-admin" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Select Patient</label>
-              <select id="rx-pat-in" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <select id="rx-pat-in" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 <option value="CW-2048">Riya Sharma (CW-2048)</option>
                 <option value="CW-1980">Suresh Sharma (CW-1980)</option>
                 <option value="CW-1988">Lata Sharma (CW-1988)</option>
@@ -963,10 +1074,10 @@
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Prescribed Medicines & Instructions</label>
-              <textarea id="rx-text-in" rows="3" placeholder="Paracetamol 650mg, Pantocid 40mg..." required class="w-full p-2.5 rounded-xl border border-emerald-200 outline-none"></textarea>
+              <textarea id="rx-text-in" rows="3" placeholder="Paracetamol 650mg, Pantocid 40mg..." required class="w-full p-2.5 rounded-xl border border-sky-200 outline-none"></textarea>
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">Save to Patient File</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Save to Patient File</button>
             </div>
           </form>
         </div>
@@ -994,24 +1105,24 @@
     openUploadReportModal() {
       showModal(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900 font-bold">Attach Lab / Diagnostic Report</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
           </div>
           <form id="form-upload-rep-admin" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Select Patient</label>
-              <select id="rep-pat-in" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <select id="rep-pat-in" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 <option value="CW-2048">Riya Sharma (CW-2048)</option>
                 <option value="CW-1980">Suresh Sharma (CW-1980)</option>
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Test Title</label>
-              <input id="rep-title-in" type="text" placeholder="Lipid Profile / CBC" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="rep-title-in" type="text" placeholder="Lipid Profile / CBC" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">Attach Report</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Attach Report</button>
             </div>
           </form>
         </div>
@@ -1041,37 +1152,37 @@
       const doctors = CareWellData?.doctors || [];
       showModal(`
         <div class="p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg text-slate-900 font-bold">Issue Quick Walk-in Token</h3>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
           </div>
           <form id="form-walkin-token" class="mt-4 space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Patient Name</label>
-              <input id="walkin-name" type="text" placeholder="e.g. Amit Kulkarni" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="walkin-name" type="text" placeholder="e.g. Amit Kulkarni" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Mobile (10 Digits)</label>
-                <input id="walkin-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none font-mono">
+                <input id="walkin-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Age</label>
-                <input id="walkin-age" type="number" min="1" max="110" value="30" required class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+                <input id="walkin-age" type="number" min="1" max="110" value="30" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
               </div>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Doctor</label>
-              <select id="walkin-doctor" class="h-9 w-full px-3 rounded-xl border border-emerald-200 bg-white outline-none">
+              <select id="walkin-doctor" class="h-9 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
                 ${doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)})</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Reason / Complaint</label>
-              <input id="walkin-reason" type="text" placeholder="Walk-in OPD checkup" value="Walk-in OPD checkup" class="h-9 w-full px-3 rounded-xl border border-emerald-200 outline-none">
+              <input id="walkin-reason" type="text" placeholder="Walk-in OPD checkup" value="Walk-in OPD checkup" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-teal-700">Generate Walk-in Token</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Generate Walk-in Token</button>
             </div>
           </form>
         </div>

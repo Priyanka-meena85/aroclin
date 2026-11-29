@@ -152,7 +152,7 @@
     });
 
     let waitMessage = "";
-    let waitBadgeColor = "bg-emerald-100 text-tealbrand border-emerald-300";
+    let waitBadgeColor = "bg-mint text-tealbrand border-sky-200";
     if (diff === 0) {
       waitMessage = "Abhi aapka number hai! Seedha Doctor ke room mein aaiye.";
       waitBadgeColor = "bg-amber-100 text-amber-900 border-amber-300 animate-pulse";
@@ -170,8 +170,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100 pb-5">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-tealbrand border border-sky-200">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Queue Active
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">
+                  <span class="w-2 h-2 rounded-full bg-mint0 animate-ping"></span> Live Queue Active
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
                   <span class="icon icon-clock icon-xs text-tealbrand"></span> Updates in <span id="queue-countdown-sec">${window.__carewellQueueCountdown || 90}</span>s
@@ -190,15 +190,15 @@
 
           <!-- Tokens Display Grid -->
           <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-gradient-to-br from-emerald-500 to-tealbrand rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
+            <div class="bg-gradient-to-br from-[#083D54] to-tealbrand rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
               <div>
-                <p class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Abhi chal raha hai</p>
+                <p class="text-xs font-medium text-sky-100 uppercase tracking-wider">Abhi chal raha hai</p>
                 <div class="flex items-baseline gap-2 mt-2">
                   <span class="text-5xl font-display font-bold">Token ${qState.current}</span>
                 </div>
               </div>
-              <p class="text-xs text-emerald-100/90 mt-4 flex items-center gap-1">
-                <span class="icon icon-user text-emerald-600"></span> Doctor checkup in progress
+              <p class="text-xs text-sky-100/90 mt-4 flex items-center gap-1">
+                <span class="icon icon-user text-tealbrand"></span> Doctor checkup in progress
               </p>
             </div>
 
@@ -228,7 +228,7 @@
               <p class="text-xs font-semibold uppercase tracking-wider">Kitni der mein number aayega</p>
               <p class="text-sm sm:text-base font-semibold mt-0.5">${waitMessage}</p>
               <p class="text-xs text-slate-600 mt-1">
-                <span class="icon icon-radio text-emerald-600"></span>
+                <span class="icon icon-radio text-tealbrand"></span>
                 Number aane se <strong>15 minute pehle WhatsApp message</strong> auto bhej diya jayega!
               </p>
               ${diff > 0 ? `
@@ -261,7 +261,7 @@
                   <div class="shrink-0 flex items-center gap-2">
                     <div class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                       isCurrent
-                        ? "bg-emerald-600 text-white ring-2 ring-emerald-400 ring-offset-1 shadow-xs"
+                        ? "bg-tealbrand text-white ring-2 ring-sky-200 ring-offset-1 shadow-xs"
                         : isUser
                         ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold"
                         : isPast
@@ -293,22 +293,22 @@
         <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-2 text-tealbrand font-semibold text-sm">
-              <span class="icon icon-shield text-emerald-600"></span>
+              <span class="icon icon-shield text-tealbrand"></span>
               <span>Zero Wait-Time Guarantee</span>
             </div>
             <p class="text-xs text-slate-500 mt-1">CareWell Clinic smart queue system ke fayde:</p>
 
             <div class="mt-4 space-y-2.5 text-xs text-slate-600">
               <div class="flex items-start gap-2">
-                <span class="icon icon-check text-emerald-600"></span>
+                <span class="icon icon-check text-tealbrand"></span>
                 <span>Ghar se aao, seedha andar jao — 2 ghante crowded room me nahi baithna.</span>
               </div>
               <div class="flex items-start gap-2">
-                <span class="icon icon-check text-emerald-600"></span>
+                <span class="icon icon-check text-tealbrand"></span>
                 <span>Aapka number aane se <strong>15 minute pehle</strong> WhatsApp reminder.</span>
               </div>
               <div class="flex items-start gap-2">
-                <span class="icon icon-check text-emerald-600"></span>
+                <span class="icon icon-check text-tealbrand"></span>
                 <span>Doctor checkup ke baad Prescription & Reports digital portal me save.</span>
               </div>
             </div>
@@ -330,7 +330,7 @@
             <details class="text-[11px] text-slate-400 cursor-pointer">
               <summary class="hover:text-slate-600 font-medium">More Demo Queue Controls</summary>
               <div class="mt-2 space-y-2 pt-2">
-                <button id="btn-trigger-wa-alert" type="button" class="w-full py-2 rounded-lg bg-emerald-50 text-tealbrand hover:bg-sky-100 text-xs font-medium flex items-center justify-center gap-1.5">
+                <button id="btn-trigger-wa-alert" type="button" class="w-full py-2 rounded-lg bg-mint text-tealbrand hover:bg-sky-100 text-xs font-medium flex items-center justify-center gap-1.5">
                   <span class="icon icon-message"></span> Simulate 15-Min Alert
                 </button>
                 <button id="btn-reset-queue" type="button" class="w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center justify-center gap-1.5">
@@ -427,12 +427,12 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <span class="font-semibold text-sm leading-tight">CareWell Clinic</span>
-                <span class="text-emerald-300 text-xs" title="Official WhatsApp Verified"></span>
+                <span class="text-amber-300 text-xs" title="Official WhatsApp Verified"></span>
               </div>
-              <p class="text-[11px] text-emerald-100">WhatsApp Automated OPD Bot · Online</p>
+              <p class="text-[11px] text-sky-100">WhatsApp Automated OPD Bot · Online</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 text-emerald-100">
+          <div class="flex items-center gap-2 text-sky-100">
             <span class="icon icon-phone"></span>
             <span class="icon icon-menu"></span>
           </div>
@@ -472,7 +472,7 @@
 
         <!-- Quick Action Suggestion Pills -->
         <div class="bg-[#f0f2f5] px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs">
-          <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 font-medium hover:bg-sky-50">
+          <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-sky-200 text-tealbrand font-medium hover:bg-sky-50">
             1. Confirm Appointment
           </button>
           <button type="button" data-wa-quick="2" class="shrink-0 px-3 py-1 rounded-full bg-white border border-red-300 text-red-700 font-medium hover:bg-red-50">
@@ -502,7 +502,7 @@
             <h3 class="font-display text-lg text-slate-900">Clinic WhatsApp Broadcast Outbox</h3>
             <p class="text-xs text-slate-500">Automated reminders & confirmation logs sent to patients</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-tealbrand text-xs font-semibold border border-sky-200">
+          <span class="px-2.5 py-1 rounded-full bg-mint text-tealbrand text-xs font-semibold border border-sky-200">
             ${outboxMessages.length} Messages Logged
           </span>
         </div>
@@ -532,7 +532,7 @@
                   <span class="icon icon-message"></span>
                   ${sEscapeHtml(msg.patient || "Patient")} (${sEscapeHtml(msg.phone)})
                 </span>
-                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-tealbrand">${sEscapeHtml(msg.kind || "Reminder")}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-mint text-tealbrand">${sEscapeHtml(msg.kind || "Reminder")}</span>
               </div>
               <p class="mt-1.5 text-slate-600 leading-relaxed">${sEscapeHtml(msg.text)}</p>
               <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400">
@@ -726,7 +726,7 @@
           <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Revenue Saved</span>
             <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹${calls.filter((c) => c.status === "Recovered").length * 500 + 600}</p>
-            <span class="text-[11px] text-emerald-600 font-medium">Lost patients converted</span>
+            <span class="text-[11px] text-tealbrand font-medium">Lost patients converted</span>
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
@@ -753,7 +753,7 @@
               </button>
             </div>
 
-            <div class="divide-y divide-emerald-50 mt-4">
+            <div class="divide-y divide-sky-100 mt-4">
               ${calls.length === 0 ? `<p class="py-6 text-center text-xs text-slate-500">Koi missed call pending nahi hai.</p>` : ""}
               ${calls
                 .map((call) => {
@@ -761,7 +761,7 @@
                   return `
                 <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-2xl ${isRecovered ? "bg-emerald-100 text-tealbrand" : "bg-red-100 text-red-600"} flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-2xl ${isRecovered ? "bg-mint text-tealbrand" : "bg-red-100 text-red-600"} flex items-center justify-center shrink-0">
                       <span class="icon icon-phone w-5 h-5"></span>
                     </div>
                     <div>
@@ -769,7 +769,7 @@
                         <span class="font-semibold text-sm text-slate-900">${sEscapeHtml(call.name)}</span>
                         <span class="text-xs font-mono text-slate-500">+91 ${sEscapeHtml(call.phone)}</span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                          isRecovered ? "bg-emerald-100 text-tealbrand" : "bg-red-50 text-red-600 border border-red-200"
+                          isRecovered ? "bg-mint text-tealbrand" : "bg-red-50 text-red-600 border border-red-200"
                         }">
                           ${sEscapeHtml(call.status || "Missed")}
                         </span>
@@ -782,7 +782,7 @@
                     ${
                       isRecovered
                         ? `<span class="text-xs font-semibold text-tealbrand flex items-center gap-1">
-                             <span class="icon icon-check text-emerald-600"></span> Booking Auto-Created
+                             <span class="icon icon-check text-tealbrand"></span> Booking Auto-Created
                            </span>`
                         : `<button type="button" data-call-id="${call.id}" class="btn-start-ai-call px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] flex items-center gap-1.5 shadow-sm">
                              <span class="icon icon-phone"></span>
@@ -803,23 +803,23 @@
             <div>
               <div class="flex items-center justify-between text-xs text-slate-400">
                 <span class="flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span class="w-2 h-2 rounded-full bg-mint animate-ping"></span>
                   AI Voice Assistant Line
                 </span>
                 <div class="flex items-center gap-2">
-                  <button id="toggle-voice-audio-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-400/30 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900 transition">
+                  <button id="toggle-voice-audio-btn" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-amber-400/40 bg-mint text-amber-300 hover:bg-mint transition">
                      Voice Speech: ON
                   </button>
-                  <span id="call-timer-display" class="font-mono text-emerald-400">Ready</span>
+                  <span id="call-timer-display" class="font-mono text-tealbrand">Ready</span>
                 </div>
               </div>
 
               <div class="mt-6 text-center">
-                <div class="w-20 h-20 rounded-full bg-tealbrand/30 border-2 border-emerald-400 mx-auto flex items-center justify-center call-pulse">
-                  <span class="icon icon-mic text-emerald-300"></span>
+                <div class="w-20 h-20 rounded-full bg-tealbrand/30 border-2 border-sky-200 mx-auto flex items-center justify-center call-pulse">
+                  <span class="icon icon-mic text-amber-300"></span>
                 </div>
                 <h4 id="call-patient-name" class="font-display text-xl mt-4">CareWell AI Agent</h4>
-                <p id="call-status-subtitle" class="text-xs text-emerald-300 mt-1">Smart Hinglish Healthcare Voice Engine</p>
+                <p id="call-status-subtitle" class="text-xs text-amber-300 mt-1">Smart Hinglish Healthcare Voice Engine</p>
               </div>
             </div>
 
@@ -919,12 +919,12 @@
 
       // Animate wave bars when speech plays
       const waveBars = document.querySelectorAll(".wave-bar");
-      waveBars.forEach(b => b.classList.add("scale-y-125", "bg-emerald-300"));
+      waveBars.forEach(b => b.classList.add("scale-y-125", "bg-mint"));
       utter.onend = () => {
-        waveBars.forEach(b => b.classList.remove("scale-y-125", "bg-emerald-300"));
+        waveBars.forEach(b => b.classList.remove("scale-y-125", "bg-mint"));
       };
       utter.onerror = () => {
-        waveBars.forEach(b => b.classList.remove("scale-y-125", "bg-emerald-300"));
+        waveBars.forEach(b => b.classList.remove("scale-y-125", "bg-mint"));
       };
 
       window.speechSynthesis.speak(utter);
@@ -961,7 +961,7 @@
 
       transcriptBox.innerHTML = `
         <div class="text-left space-y-2">
-          <p><strong class="text-emerald-400">AI Voice:</strong> "Namaste ${sEscapeHtml(call.name)} ji! Main CareWell Clinic se AI assistant bol raha hoon. Aapka call miss hua tha. Kya aap Dr. Ananya Rao ke paas appointment book karna chahte hain?"</p>
+          <p><strong class="text-tealbrand">AI Voice:</strong> "Namaste ${sEscapeHtml(call.name)} ji! Main CareWell Clinic se AI assistant bol raha hoon. Aapka call miss hua tha. Kya aap Dr. Ananya Rao ke paas appointment book karna chahte hain?"</p>
         </div>
       `;
       speakVoice(`Namaste ${call.name} ji! Main CareWell Clinic se AI assistant bol raha hoon. Aapka call miss hua tha. Kya aap Dr. Ananya Rao ke paas appointment book karna chahte hain?`);
@@ -983,7 +983,7 @@
         const confirmMsg = "Done! Kal subah 11:30 AM ka slot lock kar diya hai. Booking ID CW-2048, Token No. 12 generate ho gaya hai aur details WhatsApp par bhej di hain. Dhanyawad!";
         transcriptBox.innerHTML += `
           <p class="text-left"><strong class="text-amber-300">Patient:</strong> "Haan, kal subah 11:30 AM ka slot book kar do."</p>
-          <p class="text-left mt-2"><strong class="text-emerald-400">AI Voice:</strong> "${confirmMsg}"</p>
+          <p class="text-left mt-2"><strong class="text-tealbrand">AI Voice:</strong> "${confirmMsg}"</p>
         `;
         speakVoice(confirmMsg);
 
@@ -1037,7 +1037,7 @@
         const infoMsg = "Clinic Monday se Saturday subah 9 se 1 aur shaam 4 se 7 open rehti hai. General consultation fee ₹500 hai. Saari details aapke WhatsApp pe share kar di hain.";
         transcriptBox.innerHTML += `
           <p class="text-left"><strong class="text-amber-300">Patient:</strong> "Nahi, sirf clinic timing aur fee poochhni thi."</p>
-          <p class="text-left mt-2"><strong class="text-emerald-400">AI Voice:</strong> "${infoMsg}"</p>
+          <p class="text-left mt-2"><strong class="text-tealbrand">AI Voice:</strong> "${infoMsg}"</p>
         `;
         speakVoice(infoMsg);
 
@@ -1158,7 +1158,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <span class="text-xs text-emerald-800 bg-emerald-100 border border-sky-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1">
+              <span class="text-xs text-tealbrand bg-mint border border-sky-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1">
                 <span class="icon icon-check text-tealbrand"></span>
                 No Paper Files: Sab Digital
               </span>
@@ -1277,7 +1277,7 @@
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-mono font-semibold text-tealbrand">${sEscapeHtml(a.bookingId || a.token)}</span>
                       <span class="px-2 py-0.5 rounded-full font-semibold ${
-                        a.status === "confirmed" ? "bg-emerald-100 text-tealbrand" : a.status === "cancelled" ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600"
+                        a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "cancelled" ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600"
                       }">
                         ${sEscapeHtml(a.status || "confirmed")}
                       </span>
@@ -1378,7 +1378,7 @@
                     <p class="text-xs text-slate-600 mt-1">Doctor Note: ${sEscapeHtml(rep.note || "Correlation normal.")}</p>
                   </div>
                   <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] text-emerald-700 font-medium"> Verified by Lab</span>
+                    <span class="text-[11px] text-tealbrand font-medium"> Verified by Lab</span>
                     <button type="button" onclick="window.CareWellSystem.openReportModal('${rep.id}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 flex items-center gap-1.5">
                       <span class="icon icon-file-text"></span> View / Download
                     </button>
@@ -1421,10 +1421,10 @@
 
     if (tab === "card") {
       return `
-        <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-emerald-800 to-slate-900 text-white shadow-xl">
+        <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-[#0B4F6C] to-slate-900 text-white shadow-xl">
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
             <div>
-              <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">CareWell Digital Health ID</p>
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">CareWell Digital Health ID</p>
               <h4 class="font-display text-2xl font-bold mt-0.5">${sEscapeHtml(member.name)}</h4>
             </div>
             <span class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold font-display text-lg">
@@ -1434,7 +1434,7 @@
           <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
             <div>
               <span class="text-slate-300 block text-[11px]">Patient ID</span>
-              <span class="font-mono font-bold text-base text-emerald-300">${sEscapeHtml(member.patientId)}</span>
+              <span class="font-mono font-bold text-base text-amber-300">${sEscapeHtml(member.patientId)}</span>
             </div>
             <div>
               <span class="text-slate-300 block text-[11px]">Relation & Age</span>
@@ -1450,7 +1450,7 @@
             </div>
           </div>
           <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between">
-            <span class="text-[11px] text-emerald-200">OPD QR Quick Check-in Armed</span>
+            <span class="text-[11px] text-sky-200">OPD QR Quick Check-in Armed</span>
             <div class="w-12 h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-xs">
               <span class="icon icon-check"></span>
             </div>
@@ -1561,10 +1561,10 @@
             <div class="p-5 rounded-2xl border border-sky-100 bg-white">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">No-Show Rate</span>
               <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-3xl font-display font-bold text-emerald-600">3%</span>
+                <span class="text-3xl font-display font-bold text-tealbrand">3%</span>
                 <span class="text-xs line-through text-slate-400">Pehle 12%</span>
               </div>
-              <span class="text-xs text-emerald-600 font-medium">↓ 75% drop via WhatsApp alerts!</span>
+              <span class="text-xs text-tealbrand font-medium">↓ 75% drop via WhatsApp alerts!</span>
             </div>
 
             <div class="p-5 rounded-2xl border border-sky-100 bg-white">
@@ -1601,7 +1601,7 @@
 
                 <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-50">
                   <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center">VS</div>
+                    <div class="w-8 h-8 rounded-lg bg-tealbrand text-white font-bold flex items-center justify-center">VS</div>
                     <div>
                       <p class="font-semibold text-slate-900">Dr. Vikram Shah (Cardiology)</p>
                       <p class="text-[11px] text-slate-500">Token 3 Serving · 2 in queue</p>
@@ -1655,7 +1655,7 @@
                   <th class="p-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-emerald-50">
+              <tbody class="divide-y divide-sky-100">
                 ${appointments
                   .map((a) => {
                     const doc = CareWellData.doctors.find((d) => d.id === a.doctorId);
@@ -1679,7 +1679,7 @@
                       </td>
                       <td class="p-3">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          a.status === "confirmed" ? "bg-emerald-100 text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
+                          a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-blue-100 text-blue-700" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-600"
                         }">
                           ${sEscapeHtml(a.status || "confirmed")}
                         </span>
@@ -1688,7 +1688,7 @@
                         <button type="button" onclick="window.CareWellSystem.sendAppointmentReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-sky-100 text-[11px] font-medium">
                            Remind
                         </button>
-                        <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-sky-100 text-[11px] font-medium">
+                        <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'done')" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-sky-100 text-[11px] font-medium">
                            Done
                         </button>
                         <button type="button" onclick="window.CareWellSystem.markStatus('${a.id}', 'noshow')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 text-[11px] font-medium">
@@ -1824,7 +1824,7 @@
             </button>
           </div>
 
-          <div class="divide-y divide-emerald-100 rounded-2xl border border-sky-100 bg-white overflow-hidden">
+          <div class="divide-y divide-sky-100 rounded-2xl border border-sky-100 bg-white overflow-hidden">
             ${followups
               .map(
                 (f) => `
@@ -1910,11 +1910,11 @@
               <div class="mt-5 space-y-3">
                 <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Monday</span>
-                  <span class="text-emerald-700 font-semibold">2% No-Show (Lowest)</span>
+                  <span class="text-tealbrand font-semibold">2% No-Show (Lowest)</span>
                 </div>
                 <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Wednesday</span>
-                  <span class="text-emerald-700 font-semibold">3% No-Show</span>
+                  <span class="text-tealbrand font-semibold">3% No-Show</span>
                 </div>
                 <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50">
                   <span class="font-medium text-slate-700">Saturday</span>
@@ -1965,10 +1965,10 @@
 
     if (tab === "card") {
       return `
-        <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-emerald-800 to-slate-900 text-white shadow-xl">
+        <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-[#0B4F6C] to-slate-900 text-white shadow-xl">
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
             <div>
-              <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">CareWell Digital Health ID</p>
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">CareWell Digital Health ID</p>
               <h4 class="font-display text-2xl font-bold mt-0.5">${sEscapeHtml(member.name)}</h4>
             </div>
             <span class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold font-display text-lg">
@@ -1978,7 +1978,7 @@
           <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
             <div>
               <span class="text-slate-300 block text-[11px]">Patient ID</span>
-              <span class="font-mono font-bold text-base text-emerald-300">${sEscapeHtml(member.patientId)}</span>
+              <span class="font-mono font-bold text-base text-amber-300">${sEscapeHtml(member.patientId)}</span>
             </div>
             <div>
               <span class="text-slate-300 block text-[11px]">Relation & Age</span>
@@ -1994,7 +1994,7 @@
             </div>
           </div>
           <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between">
-            <span class="text-[11px] text-emerald-200">OPD QR Quick Check-in Armed</span>
+            <span class="text-[11px] text-sky-200">OPD QR Quick Check-in Armed</span>
             <div class="w-12 h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-xs">
               <span class="icon icon-check"></span>
             </div>
@@ -2154,24 +2154,24 @@
           <!-- Modal Header -->
           <div class="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-3">
-              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-tealbrand/30 text-emerald-300 flex items-center justify-center font-bold border border-emerald-400/30 shadow-lg shadow-tealbrand/10">
+              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#083D54] to-tealbrand/30 text-amber-300 flex items-center justify-center font-bold border border-amber-400/40 shadow-lg shadow-tealbrand/10">
                 <span class="icon icon-bot icon-lg"></span>
               </span>
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="font-display text-base sm:text-lg font-bold text-white">CareWell 24/7 Clinic AI Receptionist</h3>
-                  <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold uppercase tracking-wider hidden sm:inline-block">
+                  <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-mint0/20 border border-sky-200 text-amber-300 font-bold uppercase tracking-wider hidden sm:inline-block">
                     24/7 Night Care Active
                   </span>
                 </div>
-                <p class="text-[11px] text-emerald-400 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+                <p class="text-[11px] text-tealbrand flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-mint animate-pulse inline-block"></span>
                   <span id="ai-voice-status-badge">Live Voice Active · Speech & Audio Ready</span>
                 </p>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button id="modal-voice-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900 transition flex items-center gap-1.5 cursor-pointer">
+              <button id="modal-voice-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-mint text-amber-300 border border-sky-200 hover:bg-mint transition flex items-center gap-1.5 cursor-pointer">
                 <span class="icon icon-volume icon-xs"></span>
                 <span id="modal-audio-text">Audio: ${window.isVoiceAudioEnabled ? "ON" : "OFF"}</span>
               </button>
@@ -2184,7 +2184,7 @@
           <!-- Active Mic & Waveform Visualizer Banner -->
           <div id="ai-active-wave-bar" class="py-2.5 px-4 my-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
-              <button id="btn-hero-mic-toggle" type="button" class="w-10 h-10 rounded-full bg-tealbrand hover:bg-emerald-600 text-white flex items-center justify-center font-bold shadow-md transition transform active:scale-95 cursor-pointer" title="Click to speak with voice">
+              <button id="btn-hero-mic-toggle" type="button" class="w-10 h-10 rounded-full bg-tealbrand hover:bg-tealbrand text-white flex items-center justify-center font-bold shadow-md transition transform active:scale-95 cursor-pointer" title="Click to speak with voice">
                 <span class="icon icon-mic icon-md"></span>
               </button>
               <div>
@@ -2193,11 +2193,11 @@
               </div>
             </div>
             <div class="flex items-center gap-1 h-5" id="wave-bars-container">
-              <div class="wave-bar w-1 h-3 rounded-full bg-emerald-400 transition-all duration-150"></div>
-              <div class="wave-bar w-1 h-5 rounded-full bg-emerald-400 transition-all duration-150"></div>
-              <div class="wave-bar w-1 h-2 rounded-full bg-emerald-400 transition-all duration-150"></div>
-              <div class="wave-bar w-1 h-4 rounded-full bg-emerald-400 transition-all duration-150"></div>
-              <div class="wave-bar w-1 h-3 rounded-full bg-emerald-400 transition-all duration-150"></div>
+              <div class="wave-bar w-1 h-3 rounded-full bg-mint transition-all duration-150"></div>
+              <div class="wave-bar w-1 h-5 rounded-full bg-mint transition-all duration-150"></div>
+              <div class="wave-bar w-1 h-2 rounded-full bg-mint transition-all duration-150"></div>
+              <div class="wave-bar w-1 h-4 rounded-full bg-mint transition-all duration-150"></div>
+              <div class="wave-bar w-1 h-3 rounded-full bg-mint transition-all duration-150"></div>
             </div>
           </div>
 
@@ -2209,9 +2209,9 @@
                 <span class="icon icon-bot icon-xs text-white"></span>
               </span>
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
-                <p class="font-semibold text-emerald-300">Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon.</p>
+                <p class="font-semibold text-amber-300">Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon.</p>
                 <p>Clinic OPD, Doctor consultation, Fees, Token status, ya raat ki emergency ke baare me kuch bhi poochhein. Aap mic dabakar bol sakte hain ya type karein.</p>
-                <button type="button" class="btn-replay-speech text-[10px] text-emerald-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon. Clinic OPD, Doctor consultation, Fees, Token status ya emergency ke baare me poochhein.">
+                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon. Clinic OPD, Doctor consultation, Fees, Token status ya emergency ke baare me poochhein.">
                   <span class="icon icon-volume icon-xs"></span> Suniye (Play Audio)
                 </button>
               </div>
@@ -2220,7 +2220,7 @@
 
           <!-- Quick Clinic Questions Carousel / Chips -->
           <div class="pt-2 border-t border-white/10 shrink-0">
-            <p class="text-[10px] text-emerald-300 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
+            <p class="text-[10px] text-amber-300 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
               <span>Quick Questions (Tap to Ask & Listen):</span>
             </p>
             <div class="flex flex-wrap gap-1.5 pb-1 text-xs">
@@ -2251,19 +2251,19 @@
           <!-- Bottom Input Dock with Voice Commands & Recording -->
           <div class="mt-2.5 pt-2.5 border-t border-white/10 shrink-0">
             <div class="flex items-center gap-2">
-              <button id="btn-voice-note-record" type="button" class="h-10 px-3 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-emerald-300 hover:text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer" title="Send Voice Note">
-                <span class="icon icon-mic icon-xs text-emerald-400"></span>
+              <button id="btn-voice-note-record" type="button" class="h-10 px-3 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-amber-300 hover:text-sky-200 text-xs font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer" title="Send Voice Note">
+                <span class="icon icon-mic icon-xs text-tealbrand"></span>
                 <span class="hidden sm:inline">Voice Note</span>
               </button>
 
               <div class="relative flex-1">
-                <input id="ai-custom-q-input" type="text" aria-label="Ask AI Assistant" placeholder="Apna sawal likhein ya mic dabayein..." class="h-10 w-full pl-3.5 pr-10 text-xs rounded-xl bg-white/10 border border-white/20 text-white outline-none focus:border-emerald-400 placeholder:text-slate-400 font-medium">
-                <button id="btn-input-mic" type="button" class="absolute right-2 top-2 text-slate-400 hover:text-emerald-400 transition cursor-pointer" title="Speak via voice">
+                <input id="ai-custom-q-input" type="text" aria-label="Ask AI Assistant" placeholder="Apna sawal likhein ya mic dabayein..." class="h-10 w-full pl-3.5 pr-10 text-xs rounded-xl bg-white/10 border border-white/20 text-white outline-none focus:border-sky-200 placeholder:text-slate-400 font-medium">
+                <button id="btn-input-mic" type="button" class="absolute right-2 top-2 text-slate-400 hover:text-tealbrand transition cursor-pointer" title="Speak via voice">
                   <span class="icon icon-mic icon-xs"></span>
                 </button>
               </div>
 
-              <button id="btn-submit-custom-q" type="button" class="h-10 px-4 rounded-xl bg-tealbrand hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0 shadow-md cursor-pointer">
+              <button id="btn-submit-custom-q" type="button" class="h-10 px-4 rounded-xl bg-tealbrand hover:bg-tealbrand text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0 shadow-md cursor-pointer">
                 <span>Send</span>
                 <span class="icon icon-send icon-xs"></span>
               </button>
@@ -2601,7 +2601,7 @@
         // 9. Reports / Prescriptions / Portal
         if (q.includes("report") || q.includes("prescription") || q.includes("rx") || q.includes("dawai") || q.includes("pdf") || q.includes("portal") || q.includes("family")) {
           return {
-            text: "Aap apni saari <strong>Digital Prescriptions (Rx)</strong> aur <strong>Lab Reports (Blood, Sugar, X-Ray)</strong> <a href='/patient' class='underline text-emerald-300 font-semibold'>Patient Portal</a> se apne mobile number + OTP se download kar sakte hain. Ek login mein 4 family members ke records milte hain.",
+            text: "Aap apni saari <strong>Digital Prescriptions (Rx)</strong> aur <strong>Lab Reports (Blood, Sugar, X-Ray)</strong> <a href='/patient' class='underline text-amber-300 font-semibold'>Patient Portal</a> se apne mobile number + OTP se download kar sakte hain. Ek login mein 4 family members ke records milte hain.",
             speech: "Aap apni digital prescriptions aur lab reports Patient Portal se download kar sakte hain."
           };
         }
@@ -2656,7 +2656,7 @@
                   : `<p class="font-medium">${sEscapeHtml(content)}</p>`}
                 <span class="text-[9px] text-teal-200 block text-right mt-1">Patient · Just now</span>
               </div>
-              <span class="w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+              <span class="w-7 h-7 rounded-full bg-tealbrand text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
                 <span class="icon icon-user icon-xs text-white"></span>
               </span>
             </div>
@@ -2669,7 +2669,7 @@
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
                 <p class="leading-relaxed">${content}</p>
                 ${audioText
-                  ? `<button type="button" class="btn-replay-speech text-[10px] text-emerald-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="${sEscapeHtml(audioText)}">
+                  ? `<button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="${sEscapeHtml(audioText)}">
                       <span class="icon icon-volume icon-xs"></span> Suniye (Play Audio)
                     </button>`
                   : ""}
@@ -2734,7 +2734,7 @@
             isListening = true;
             if (statusBadge) statusBadge.textContent = "Sun raha hoon... Boliye";
             if (micInstruction) micInstruction.textContent = "Listening... Aap boliye (Voice Active)";
-            heroMicBtn?.classList.add("ring-4", "ring-emerald-400", "animate-pulse");
+            heroMicBtn?.classList.add("ring-4", "ring-sky-200", "animate-pulse");
             $s("#wave-bars-container")?.classList.add("scale-110");
           };
 
@@ -2754,7 +2754,7 @@
             isListening = false;
             if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
             if (micInstruction) micInstruction.textContent = "Tap mic to speak or record voice note";
-            heroMicBtn?.classList.remove("ring-4", "ring-emerald-400", "animate-pulse");
+            heroMicBtn?.classList.remove("ring-4", "ring-sky-200", "animate-pulse");
           };
         } catch (e) {
           recognition = null;
@@ -2768,10 +2768,10 @@
 
         if (statusBadge) statusBadge.textContent = "Voice Note Recording (0:04)...";
         if (micInstruction) micInstruction.textContent = "Processing voice note audio...";
-        heroMicBtn?.classList.add("ring-4", "ring-emerald-400", "animate-pulse");
+        heroMicBtn?.classList.add("ring-4", "ring-sky-200", "animate-pulse");
 
         setTimeout(() => {
-          heroMicBtn?.classList.remove("ring-4", "ring-emerald-400", "animate-pulse");
+          heroMicBtn?.classList.remove("ring-4", "ring-sky-200", "animate-pulse");
           if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
           if (micInstruction) micInstruction.textContent = "Tap mic to speak or record voice note";
           appendChatMessage("user", `Voice Note (0:04) · "${queryToUse}"`);
@@ -2910,12 +2910,12 @@
               <div>
                 <div class="flex items-center gap-1.5">
                   <h4 class="font-bold text-sm text-white">CareWell Clinic Bot</h4>
-                  <span class="icon icon-check text-emerald-300"></span>
+                  <span class="icon icon-check text-amber-300"></span>
                 </div>
-                <p class="text-[11px] text-emerald-200">Official WhatsApp Business Account · Online</p>
+                <p class="text-[11px] text-sky-200">Official WhatsApp Business Account · Online</p>
               </div>
             </div>
-            <button id="modal-close-btn" type="button" class="text-emerald-100 hover:text-white p-1">
+            <button id="modal-close-btn" type="button" class="text-sky-100 hover:text-white p-1">
               <span class="icon icon-close"></span>
             </button>
           </div>
@@ -2928,7 +2928,7 @@
                 <p class="font-semibold text-[#075E54] mb-1">CareWell Clinic Automated System</p>
                 <p>Namaste <strong>${sEscapeHtml(name)}</strong> ji!</p>
                 <p class="mt-1">Aapka <strong>${sEscapeHtml(service)}</strong> slot <strong>${sEscapeHtml(slot)}</strong> hold ho gaya hai.</p>
-                <p class="mt-2 text-slate-600 bg-emerald-50/80 p-2 rounded-lg border border-sky-100 font-medium">
+                <p class="mt-2 text-slate-600 bg-mint p-2 rounded-lg border border-sky-100 font-medium">
                   Confirm karne ke liye: <strong>"1"</strong> likhein<br>
                   Cancel karne ke liye: <strong>"2"</strong> likhein
                 </p>
@@ -2940,7 +2940,7 @@
           <!-- Actions -->
           <div class="mt-4 pt-3 border-t border-slate-300/60 flex flex-col gap-2">
             <div id="wa-auto-reply-action" class="flex gap-2">
-              <button id="btn-wa-reply-confirm" type="button" class="flex-1 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-xs hover:bg-[#1ebd5a] shadow-xs flex items-center justify-center gap-1.5 transition">
+              <button id="btn-wa-reply-confirm" type="button" class="flex-1 py-2.5 rounded-xl bg-tealbrand text-white font-bold text-xs hover:bg-[#083D54] shadow-xs flex items-center justify-center gap-1.5 transition">
                 <span>Reply "1" (Confirm Slot)</span>
                 <span class="icon icon-send"></span>
               </button>
@@ -3000,7 +3000,7 @@
             const waNum = (CareWellData?.clinic?.whatsapp || "9876543210").replace(/\D/g, "");
             actionBox.innerHTML = `
               <div class="flex flex-wrap gap-2 w-full">
-                <a href="https://wa.me/91${waNum}?text=${waText}" target="_blank" rel="noopener" class="flex-1 py-2 px-3 rounded-xl bg-[#25D366] text-white font-semibold text-xs text-center flex items-center justify-center gap-1 shadow-xs hover:bg-[#1ebd5a]">
+                <a href="https://wa.me/91${waNum}?text=${waText}" target="_blank" rel="noopener" class="flex-1 py-2 px-3 rounded-xl bg-tealbrand text-white font-semibold text-xs text-center flex items-center justify-center gap-1 shadow-xs hover:bg-[#083D54]">
                   <span>Open Real WhatsApp</span>
                 </a>
                 <a href="/patient" class="flex-1 py-2 px-3 rounded-xl bg-tealbrand text-white font-semibold text-xs text-center flex items-center justify-center gap-1 shadow-xs">
@@ -3428,10 +3428,10 @@
           <p class="mt-2 font-display text-3xl font-bold text-slate-950">${desk.totalBookings}</p>
           <p class="mt-1 text-xs text-tealbrand font-medium">Live OPD Schedule</p>
         </div>
-        <div class="rounded-2xl border border-sky-200 bg-emerald-50/70 p-5">
+        <div class="rounded-2xl border border-sky-200 bg-mint/80 p-5">
           <div class="flex items-center justify-between text-xs font-semibold text-tealbrand">
             <span>Confirmed</span>
-            <span class="icon icon-check icon-sm text-emerald-600"></span>
+            <span class="icon icon-check icon-sm text-tealbrand"></span>
           </div>
           <p class="mt-2 font-display text-3xl font-bold text-tealbrand">${desk.confirmed}</p>
           <p class="mt-1 text-xs text-slate-600">WhatsApp verified</p>
@@ -3459,7 +3459,7 @@
           <div>
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aaj ka Collection</p>
             <p class="mt-1 font-display text-3xl font-bold text-slate-950">₹${desk.collection.toLocaleString("en-IN")}</p>
-            <p class="mt-1 text-xs text-emerald-700 font-semibold">${qState.current} patients seen today</p>
+            <p class="mt-1 text-xs text-tealbrand font-semibold">${qState.current} patients seen today</p>
           </div>
           <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-tealbrand">
             <span class="icon icon-currency-rupee icon-md"></span>
@@ -3481,7 +3481,7 @@
           <div>
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Missed Calls AI</p>
             <p class="mt-1 font-display text-2xl font-bold text-slate-950">${desk.missedCalls} missed · <span class="text-tealbrand">${desk.recoveredCalls} recovered</span></p>
-            <p class="mt-1 text-xs text-emerald-700 font-semibold">83% patients saved from leaving</p>
+            <p class="mt-1 text-xs text-tealbrand font-semibold">83% patients saved from leaving</p>
           </div>
           <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-tealbrand">
             <span class="icon icon-phone icon-md"></span>
@@ -3495,7 +3495,7 @@
           <p class="mt-1 text-base sm:text-lg font-display font-semibold text-slate-950">Abhi Token #${qState.current} andar hai · Agla Token #${nextTokenNum} ready hai</p>
           <p class="text-xs text-slate-600 mt-0.5">Button dabate hi patient ke phone par WhatsApp alert chala jayega.</p>
         </div>
-        <button id="owner-next-token-btn" type="button" class="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition">
+        <button id="owner-next-token-btn" type="button" class="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-2xl bg-tealbrand px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#083D54] active:scale-[0.99] transition">
           <span>Next Token -> #${nextTokenNum}</span>
           <span class="icon icon-message icon-sm text-white"></span>
         </button>
@@ -3517,7 +3517,7 @@
             </select>
             <button id="walkin-token-btn" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Issue Token</button>
           </div>
-          <p id="walkin-result" class="hidden mt-2 text-xs font-semibold text-emerald-700"></p>
+          <p id="walkin-result" class="hidden mt-2 text-xs font-semibold text-tealbrand"></p>
         </div>
         <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Aaj ka Collection Split</p>
