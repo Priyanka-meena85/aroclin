@@ -238,6 +238,57 @@
     $("#rx-doc-medicines")?.addEventListener("input", checkAllergyAndInteractions);
     $("#btn-doc-print-rx")?.addEventListener("click", () => window.CareWellDoctor.printCurrentRx());
 
+    $$("[data-icd10]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if ($("#rx-doc-diagnosis")) $("#rx-doc-diagnosis").value = btn.dataset.icd10 || "";
+        showToast(`ICD-10 set: ${btn.dataset.icd10}`);
+      });
+    });
+
+    $("#btn-doc-dispatch-order")?.addEventListener("click", () => {
+      const patName = $("#curr-pat-name")?.textContent || "Patient";
+      const patId = $("#curr-pat-id")?.textContent || "CW-2048";
+      const lab = $("#rx-lab-tests")?.value || "None";
+      const meds = ($("#rx-doc-medicines")?.value || "").trim();
+      const orders = readJson("carewell_lab_orders", []);
+      orders.unshift({
+        id: `ord-${Date.now()}`,
+        patientId: patId,
+        patientName: patName,
+        labTest: lab,
+        medicines: meds || "As prescribed",
+        status: "Dispatched to Desk & Pharmacy",
+        createdAt: new Date().toISOString()
+      });
+      writeJson("carewell_lab_orders", orders);
+      showToast(`Lab (${lab}) & Pharmacy order dispatched to Front Desk for ${patName}!`);
+    });
+
+    $("#btn-doc-voice-dictate")?.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast("Voice dictation not supported in this browser. Type diagnosis directly.");
+        return;
+      }
+      const btn = $("#btn-doc-voice-dictate");
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      if (btn) btn.textContent = "Listening...";
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        if (transcript && $("#rx-doc-diagnosis")) {
+          $("#rx-doc-diagnosis").value = transcript;
+          showToast(`Dictated: "${transcript}"`);
+        }
+      };
+      rec.onerror = () => showToast("Voice dictation stopped.");
+      rec.onend = () => {
+        if (btn) btn.innerHTML = `<span class="icon icon-mic icon-xs"></span> Voice Dictate`;
+      };
+      rec.start();
+    });
+
     $("#btn-doc-copy-prev-rx")?.addEventListener("click", () => {
       const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
       const rxList = readJson("carewell_prescriptions", []);

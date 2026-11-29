@@ -213,6 +213,39 @@
         </div>
       </div>
 
+      <!-- Daily Pill Reminders & Vitals Trend Strip -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-200 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Today's Medication Schedule</span>
+              <h3 class="font-display text-base font-bold text-slate-900">Daily Pill Reminder Checklist</h3>
+            </div>
+            <span id="pat-pill-progress" class="px-2.5 py-1 rounded-full bg-mint text-tealbrand font-mono font-bold text-[11px] border border-sky-200">0/3 Taken</span>
+          </div>
+          <div id="patient-pill-checklist" class="space-y-2">
+            <!-- Populated by patient.js -->
+          </div>
+        </div>
+
+        <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-200 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Clinical Vitals History</span>
+              <h3 class="font-display text-base font-bold text-slate-900">BP &amp; Fasting Sugar Trend</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[10px]">Last 4 Visits</span>
+          </div>
+          <div id="patient-vitals-trend" class="grid grid-cols-4 gap-2 items-end h-24 pt-2 border-b border-sky-100 pb-2">
+            <!-- Populated by patient.js -->
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+            <span>Systolic BP: <strong class="text-tealbrand">128 &rarr; 120 mmHg</strong></span>
+            <span>Fasting Sugar: <strong class="text-amber-700">112 &rarr; 98 mg/dL</strong></span>
+          </div>
+        </div>
+      </div>
+
       <!-- Navigation Tabs -->
       <div class="bg-white rounded-2xl border border-sky-100 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto">
         <button type="button" data-patient-tab="appointments" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs">

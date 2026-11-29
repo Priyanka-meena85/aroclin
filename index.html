@@ -32,7 +32,7 @@
       }
     };
   </script>
-  <script>if(localStorage.getItem("carewell_dark_mode")==="1")document.documentElement.classList.add("dark-mode");</script>
+  <script>(function(){var m=localStorage.getItem("carewell_dark_mode");if(m==="true"||m==="1")document.documentElement.classList.add("dark-mode");})();</script>
 </head>
 <body class="bg-white font-sans text-slate-800 antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
@@ -277,7 +277,33 @@
           <h2 class="mt-2 font-display text-3xl text-slate-950 sm:text-4xl">Kis doctor se milna hai?</h2>
           <p class="mt-3 text-sm leading-6 text-slate-600">Doctor search karein ya specialty, branch, availability aur fee ke hisaab se filter karein.</p>
         </div>
-        <label class="mt-6 block text-sm font-semibold text-slate-800" for="doctor-search">Search by name / specialization</label>
+        <!-- Insurance, Cashless TPA & ABHA Trust Strip -->
+        <div class="mt-5 rounded-2xl border border-sky-200 bg-white p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-tealbrand text-white font-bold">ABDM / ABHA Ready</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold">7-Day Free Follow-Up</span>
+            <span class="px-2.5 py-1 rounded-full bg-mint border border-sky-200 text-tealbrand font-semibold">Cashless TPA &amp; Reimbursement Bills</span>
+          </div>
+          <span class="text-slate-500 font-medium">Star Health · HDFC ERGO · ICICI Lombard · CGHS Receipts</span>
+        </div>
+
+        <!-- Symptom-to-Doctor Smart Triage -->
+        <div class="mt-4 rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">Smart Symptom Triage (1-Tap Doctor Finder)</span>
+            <span class="text-[11px] text-slate-500">Tap symptom to filter matching specialist</span>
+          </div>
+          <div id="smart-triage-chips" class="flex flex-wrap gap-2">
+            <button type="button" data-triage-query="General" data-triage-label="General Physician" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Fever / Cold / Weakness</button>
+            <button type="button" data-triage-query="Cardiology" data-triage-label="Cardiologist" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Chest Pain / High BP</button>
+            <button type="button" data-triage-query="Skin" data-triage-label="Dermatologist" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Skin Rash / Hairfall</button>
+            <button type="button" data-triage-query="Pediatrics" data-triage-label="Pediatrician" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Child Fever / Vaccination</button>
+            <button type="button" data-triage-query="Orthopedics" data-triage-label="Orthopedic" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Joint / Back Pain</button>
+            <button type="button" data-triage-query="Gynecology" data-triage-label="Gynecologist" class="finder-chip px-3.5 py-1.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100">Women's Health</button>
+            <button type="button" data-triage-query="" data-triage-label="All Doctors" class="finder-chip px-3.5 py-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">Reset Filter</button>
+          </div>
+        </div>
+        <label class="mt-5 block text-sm font-semibold text-slate-800" for="doctor-search">Search by name / specialization</label>
         <input id="doctor-search" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="Jaise Meera, Skin, ENT">
         <div id="doctor-filters" class="mt-4 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Filter by specialization"></div>
         <div id="location-filters" class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by location">

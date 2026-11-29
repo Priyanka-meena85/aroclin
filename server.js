@@ -1280,6 +1280,29 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  // Cross-Device Live Queue Sync Endpoint
+  if (pathname === "/api/queue-sync") {
+    if (req.method === "GET") {
+      return sendJson(res, 200, {
+        queueState: db.queueSync || { doctorId: "ananya-rao", currentToken: 8, updatedAt: new Date().toISOString() }
+      });
+    }
+    if (req.method === "POST") {
+      try {
+        const payload = await parseJsonBody(req);
+        db.queueSync = {
+          doctorId: payload.doctorId || "ananya-rao",
+          currentToken: Number(payload.currentToken) || 8,
+          updatedAt: new Date().toISOString()
+        };
+        saveDb();
+        return sendJson(res, 200, { success: true, queueState: db.queueSync });
+      } catch (e) {
+        return sendJson(res, 400, { error: e.message });
+      }
+    }
+  }
+
   // CSRF Token
   if (pathname === "/api/csrf-token" && req.method === "GET") {
     const token = crypto.randomBytes(24).toString("hex");

@@ -272,6 +272,7 @@
               <input type="text" data-inline-vitals="${escapeHtml(a.id)}" value="${escapeHtml(a.triageVitals || "")}" placeholder="120/80 · 98.6°F" class="w-32 bg-transparent text-[11px] font-mono text-slate-800 outline-none focus:text-tealbrand">
             </div>
             <button type="button" onclick="window.CareWellReception.checkIn('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-[11px] font-semibold hover:bg-[#083D54] transition shadow-xs">Check-in</button>
+            <button type="button" onclick="window.CareWellReception.shareQueueLink('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 transition">Share Queue</button>
             <button type="button" onclick="window.CareWellReception.openReceipt('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-[11px] font-semibold hover:bg-sky-100 transition">Token Slip</button>
             <button type="button" onclick="window.CareWellReception.markNoShow('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium hover:bg-amber-100 transition">No-Show</button>
           </div>
@@ -347,6 +348,7 @@
                 </select>
               </div>
             </div>
+            <div id="rec-wi-followup-badge" class="hidden rounded-xl border border-sky-200 bg-mint p-2.5 text-[11px] text-tealbrand font-semibold"></div>
             <div id="rec-wi-dup-warn" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-900 font-medium"></div>
             <button type="submit" id="rec-wi-submit" class="w-full h-11 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Generate Token &amp; Check-in</button>
           </form>
@@ -354,19 +356,40 @@
       </div>`;
 
     let dupConfirmed = false;
+    let isFreeFollowUp = false;
     const checkDupPhone = () => {
       const phone = ($("#rec-wi-phone")?.value || "").replace(/\D/g, "").slice(0, 10);
       const warnEl = $("#rec-wi-dup-warn");
+      const fuEl = $("#rec-wi-followup-badge");
       if (!warnEl) return null;
       if (phone.length !== 10) {
         warnEl.classList.add("hidden");
+        fuEl?.classList.add("hidden");
         dupConfirmed = false;
+        isFreeFollowUp = false;
         return null;
       }
       const today = new Date().toISOString().split("T")[0];
-      const existing = readJson("carewell_appointments", []).find(
+      const todayMs = new Date(today).getTime();
+      const allAppts = readJson("carewell_appointments", []);
+      const existing = allAppts.find(
         (a) => String(a.phone || "").replace(/\D/g, "").slice(-10) === phone && a.date === today && a.status !== "cancelled"
       );
+      const recentVisit = allAppts.find((a) => {
+        if (String(a.phone || "").replace(/\D/g, "").slice(-10) !== phone || a.status === "cancelled" || !a.date || a.date === today) return false;
+        const diffDays = (todayMs - new Date(a.date).getTime()) / 86400000;
+        return diffDays >= 1 && diffDays <= 7;
+      });
+      if (fuEl) {
+        if (recentVisit) {
+          isFreeFollowUp = true;
+          fuEl.textContent = `✓ 7-Day Free Follow-Up Eligible (Last visit: ${recentVisit.date}) — Consultation Fee: ₹0`;
+          fuEl.classList.remove("hidden");
+        } else {
+          isFreeFollowUp = false;
+          fuEl.classList.add("hidden");
+        }
+      }
       if (existing) {
         warnEl.innerHTML = `⚠️ <strong>Duplicate Alert:</strong> ${escapeHtml(existing.patientName)} (+91 ${phone}) already has Token #${escapeHtml(existing.tokenNo || "—")} today (${escapeHtml(existing.status || "confirmed")}). Click submit again to confirm duplicate.`;
         warnEl.classList.remove("hidden");
@@ -390,7 +413,7 @@
       const age = ($("#rec-wi-age")?.value || "").trim();
       const weight = ($("#rec-wi-weight")?.value || "").trim();
       const doctorId = $("#rec-wi-doc")?.value || "ananya-rao";
-      const paymentMode = $("#rec-wi-paymode")?.value || "UPI";
+      const paymentMode = isFreeFollowUp ? "Free Follow-Up (₹0)" : ($("#rec-wi-paymode")?.value || "UPI");
       if (name.length < 2 || phone.length !== 10) {
         showToast("Enter valid patient name and 10-digit mobile.");
         return;
@@ -418,7 +441,8 @@
         doctorId,
         date: today,
         slot: "Walk-in",
-        visitType: "Walk-in",
+        visitType: isFreeFollowUp ? "Follow-up (₹0)" : "Walk-in",
+        isFreeFollowUp,
         triageVitals: weight ? `${vitals} · ${weight}kg` : vitals,
         checkedInAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
         paymentMode,
@@ -455,12 +479,35 @@
         showToast(`${row.patientName} marked No-Show.`);
       }
     },
+    shareQueueLink(id) {
+      const appts = readJson("carewell_appointments", []);
+      const row = appts.find((a) => a.id === id);
+      if (!row) return;
+      const queueUrl = `${window.location.origin}/#queue`;
+      const msg = `Namaste ${row.patientName}, aapka CareWell Token #${row.tokenNo || "—"} active hai. Live OPD queue track karein: ${queueUrl}`;
+      const outbox = readJson("carewell_outbox", []);
+      outbox.unshift({
+        id: `out-q-${Date.now()}`,
+        phone: row.phone,
+        patient: row.patientName,
+        kind: "Live Queue Link",
+        text: msg,
+        status: "Delivered",
+        createdAt: new Date().toISOString()
+      });
+      writeJson("carewell_outbox", outbox);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      showToast(`Live Queue WhatsApp link queued & copied for ${row.patientName}!`);
+    },
     openReceipt(id) {
       const appts = readJson("carewell_appointments", []);
       const row = appts.find((a) => a.id === id);
       if (!row) return;
       const doc = (CareWellData?.doctors || []).find((d) => d.id === row.doctorId);
-      const baseFee = doc ? doc.fee : 500;
+      const isFree = Boolean(row.isFreeFollowUp) || String(row.paymentMode || "").includes("Free Follow-Up");
+      const baseFee = isFree ? 0 : (doc ? doc.fee : 500);
       const gstAmount = Math.round(baseFee * 0.05);
       const totalWithGst = baseFee + gstAmount;
       const currentMode = row.paymentMode || "UPI";

@@ -61,13 +61,21 @@
         </span>
       </div>
 
-      <div class="my-8 text-center">
-        <p class="text-sm uppercase tracking-[0.25em] text-sky-200 font-semibold">Token Number</p>
-        <div id="tv-now-token" class="token-pulse-anim inline-block font-display text-8xl sm:text-9xl font-bold text-white mt-2 tracking-tight">
+      <div class="my-6 text-center">
+        <p class="text-sm uppercase tracking-[0.25em] text-sky-200 font-semibold">Primary OPD · Room 1</p>
+        <div id="tv-now-token" class="token-pulse-anim inline-block font-display text-7xl sm:text-8xl font-bold text-white mt-1 tracking-tight">
           #8
         </div>
-        <h2 id="tv-now-patient" class="font-display text-3xl sm:text-4xl font-bold text-amber-300 mt-4">Ritu Sharma</h2>
-        <p id="tv-now-doctor" class="text-lg text-sky-100 mt-1 font-medium">Dr. Ananya Rao · General Physician</p>
+        <h2 id="tv-now-patient" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-3">Ritu Sharma</h2>
+        <p id="tv-now-doctor" class="text-base text-sky-100 mt-1 font-medium">Dr. Ananya Rao · General Physician</p>
+      </div>
+
+      <div class="mb-4 p-4 rounded-2xl bg-[#091322]/70 border border-sky-400/25 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">OPD Room 2 · Cardiology</span>
+          <p id="tv-room2-doctor" class="text-sm font-semibold text-white">Dr. Vikram Shah · <span id="tv-room2-patient" class="text-sky-200">Next Scheduled</span></p>
+        </div>
+        <span id="tv-room2-token" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-2xl font-extrabold">#4</span>
       </div>
 
       <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs sm:text-sm text-sky-200">
@@ -149,6 +157,12 @@
         document.getElementById("tv-now-patient").textContent = currentAppt ? currentAppt.patientName : "OPD Consultation Active";
         document.getElementById("tv-now-doctor").textContent = doc ? `${doc.name} · ${doc.specialty}` : "Dr. Ananya Rao · General Physician";
         document.getElementById("tv-room-badge").textContent = doc && doc.id === "vikram-shah" ? "OPD Room 2" : "OPD Room 1";
+
+        const room2Appt = activeList.find((a) => a.doctorId === "vikram-shah");
+        const r2Tok = document.getElementById("tv-room2-token");
+        const r2Pat = document.getElementById("tv-room2-patient");
+        if (r2Tok) r2Tok.textContent = `#${room2Appt ? (room2Appt.tokenNo || 4) : 4}`;
+        if (r2Pat) r2Pat.textContent = room2Appt ? room2Appt.patientName : "Cardiology OPD Open";
 
         const nextBox = document.getElementById("tv-next-list");
         if (nextBox) {

@@ -989,6 +989,120 @@
         </div>`;
     }
 
+    // 7C. CLINIC INVENTORY & CONSUMABLES
+    else if (currentTab === "inventory") {
+      const defaultInv = [
+        { id: "inv-1", item: "Disposable Syringes (5ml)", category: "OPD Consumables", qty: 180, min: 50, unit: "pcs" },
+        { id: "inv-2", item: "ECG Thermal Paper Rolls", category: "Cardiology", qty: 8, min: 10, unit: "rolls" },
+        { id: "inv-3", item: "Dengue / Malaria Rapid Kits", category: "Lab Diagnostics", qty: 14, min: 20, unit: "kits" },
+        { id: "inv-4", item: "Tab Paracetamol 650mg Strip", category: "Emergency Pharmacy", qty: 65, min: 25, unit: "strips" },
+        { id: "inv-5", item: "N95 Masks & Nitrile Gloves", category: "Safety & Hygiene", qty: 120, min: 40, unit: "pairs" }
+      ];
+      const inv = readJson("carewell_inventory", defaultInv);
+      if (!localStorage.getItem("carewell_inventory")) writeJson("carewell_inventory", inv);
+      const lowCount = inv.filter((i) => i.qty <= i.min).length;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Clinic Inventory &amp; Consumables Tracker</h3>
+              <p class="text-xs text-slate-500">Monitor OPD consumables, lab rapid kits, and emergency stock thresholds</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${lowCount ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-mint text-tealbrand border border-sky-200"}">
+              ${lowCount} Low-Stock Alert(s)
+            </span>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
+                <tr>
+                  <th class="p-3">Item Name</th>
+                  <th class="p-3">Category</th>
+                  <th class="p-3">Min Threshold</th>
+                  <th class="p-3">Current Stock</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right">Adjust</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sky-100">
+                ${inv.map((item) => {
+                  const isLow = item.qty <= item.min;
+                  return `
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">${escapeHtml(item.item)}</td>
+                      <td class="p-3 text-slate-600">${escapeHtml(item.category)}</td>
+                      <td class="p-3 font-mono text-slate-500">${item.min} ${escapeHtml(item.unit)}</td>
+                      <td class="p-3 font-mono font-bold text-slate-900">${item.qty} ${escapeHtml(item.unit)}</td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isLow ? "bg-amber-100 text-amber-800 border border-amber-200" : "bg-mint text-tealbrand"}">
+                          ${isLow ? "Low Stock — Reorder" : "Healthy"}
+                        </span>
+                      </td>
+                      <td class="p-3 text-right space-x-1">
+                        <button type="button" onclick="window.CareWellAdmin.adjustStock('${item.id}', -5)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 font-mono font-bold">-5</button>
+                        <button type="button" onclick="window.CareWellAdmin.adjustStock('${item.id}', 10)" class="px-2.5 py-1 rounded-lg bg-tealbrand text-white hover:bg-[#083D54] font-mono font-bold">+10</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    // 7D. DOCTOR SHIFT & ROSTER CALENDAR
+    else if (currentTab === "roster") {
+      const doctors = CareWellData?.doctors || [];
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const rosterState = readJson("carewell_shift_roster", {});
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Doctor Shift &amp; OPD Roster Calendar</h3>
+              <p class="text-xs text-slate-500">Click any shift cell to cycle: Morning + Eve &rarr; Morning Only &rarr; Off</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-mint text-tealbrand border border-sky-200">Mon–Sat Active</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
+                <tr>
+                  <th class="p-3">Doctor &amp; Room</th>
+                  ${days.map((d) => `<th class="p-3 text-center">${d}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sky-100">
+                ${doctors.slice(0, 6).map((doc, idx) => `
+                  <tr>
+                    <td class="p-3">
+                      <span class="font-bold text-slate-900 block">${escapeHtml(doc.name)}</span>
+                      <span class="text-[11px] text-tealbrand font-mono">OPD Room ${idx + 1} · ${escapeHtml(doc.specialty)}</span>
+                    </td>
+                    ${days.map((day) => {
+                      const key = `${doc.id}_${day}`;
+                      const shift = rosterState[key] || (day === "Sat" && idx % 2 === 1 ? "Morning" : "Full Day");
+                      const cls = shift === "Off" ? "bg-amber-50 text-amber-800 border-amber-200" : shift === "Morning" ? "bg-sky-50 text-tealbrand border-sky-200" : "bg-mint text-tealbrand border-sky-200";
+                      return `
+                        <td class="p-2 text-center">
+                          <button type="button" onclick="window.CareWellAdmin.cycleShift('${doc.id}', '${day}')" class="w-full px-2 py-1.5 rounded-xl border text-[11px] font-semibold ${cls} hover:opacity-80 transition">
+                            ${escapeHtml(shift)}
+                          </button>
+                        </td>
+                      `;
+                    }).join("")}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
     refreshIcons();
   }
 
@@ -1402,6 +1516,29 @@
       link.remove();
       URL.revokeObjectURL(url);
       showToast("Doctor Payout Ledger CSV downloaded!");
+    },
+
+    adjustStock(itemId, delta) {
+      const inv = readJson("carewell_inventory", []);
+      const target = inv.find((i) => i.id === itemId);
+      if (target) {
+        target.qty = Math.max(0, Number(target.qty) + delta);
+        writeJson("carewell_inventory", inv);
+        renderTabContent();
+        showToast(`${target.item} updated to ${target.qty} ${target.unit}`);
+      }
+    },
+
+    cycleShift(doctorId, day) {
+      const state = readJson("carewell_shift_roster", {});
+      const key = `${doctorId}_${day}`;
+      const order = ["Full Day", "Morning", "Off"];
+      const current = state[key] || "Full Day";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      state[key] = next;
+      writeJson("carewell_shift_roster", state);
+      renderTabContent();
+      showToast(`${day} shift set to ${next}`);
     }
   };
 

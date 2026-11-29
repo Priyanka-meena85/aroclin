@@ -327,6 +327,9 @@
                       <button type="button" onclick="window.CareWellPatient.rateDoctorVisit('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition">
                         Rate Visit
                       </button>
+                      <button type="button" onclick="window.CareWellPatient.bookFreeFollowUp('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] transition">
+                        7-Day Free Follow-Up
+                      </button>
                       ${app.status !== "cancelled" ? `
                         <button type="button" onclick="window.CareWellPatient.rescheduleWithReason('${escapeHtml(app.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">
                           Slot Change
@@ -825,8 +828,99 @@
         </div>
       `;
       refreshIcons();
+    },
+
+    renderWellnessWidgets() {
+      const box = $("#patient-pill-checklist");
+      const prog = $("#pat-pill-progress");
+      const pills = [
+        { id: "pill-am", slot: "Morning (After Breakfast)", med: "Tab Pantocid 40mg + Multivitamin" },
+        { id: "pill-noon", slot: "Afternoon (SOS)", med: "Tab Paracetamol 650mg (If Fever)" },
+        { id: "pill-pm", slot: "Night (Before Sleep)", med: "Tab Levocetirizine 5mg" }
+      ];
+      const checks = readJson("carewell_pill_checks", {});
+      if (box) {
+        box.innerHTML = pills.map((p) => {
+          const checked = Boolean(checks[p.id]);
+          return `
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${checked ? "bg-mint border-sky-200" : "bg-slate-50 border-slate-200"} cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" data-pill-id="${p.id}" ${checked ? "checked" : ""} class="h-4 w-4 accent-[#0B4F6C] rounded">
+                <div>
+                  <span class="font-semibold text-slate-900 block ${checked ? "line-through opacity-70" : ""}">${escapeHtml(p.med)}</span>
+                  <span class="text-[10px] text-slate-500">${escapeHtml(p.slot)}</span>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${checked ? "bg-tealbrand text-white" : "bg-white text-slate-500 border border-slate-200"}">${checked ? "Taken" : "Pending"}</span>
+            </label>
+          `;
+        }).join("");
+
+        const doneCount = pills.filter((p) => checks[p.id]).length;
+        if (prog) prog.textContent = `${doneCount}/${pills.length} Taken`;
+
+        box.querySelectorAll("[data-pill-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const state = readJson("carewell_pill_checks", {});
+            state[cb.dataset.pillId] = cb.checked;
+            writeJson("carewell_pill_checks", state);
+            window.CareWellPatient.renderWellnessWidgets();
+            showToast(cb.checked ? "Dose marked as taken!" : "Dose marked pending");
+          });
+        });
+      }
+
+      const trendBox = $("#patient-vitals-trend");
+      if (trendBox) {
+        const visits = [
+          { label: "Aug", bp: 128, sugar: 112 },
+          { label: "Sep", bp: 124, sugar: 106 },
+          { label: "Oct", bp: 122, sugar: 102 },
+          { label: "Nov", bp: 120, sugar: 98 }
+        ];
+        trendBox.innerHTML = visits.map((v) => `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full flex items-end justify-center gap-1 h-16">
+              <div class="w-3 rounded-t bg-tealbrand transition-all" style="height:${Math.min(100, Math.round((v.bp / 140) * 100))}%" title="BP ${v.bp}/80"></div>
+              <div class="w-3 rounded-t bg-amber-500 transition-all" style="height:${Math.min(100, Math.round((v.sugar / 140) * 100))}%" title="Sugar ${v.sugar} mg/dL"></div>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">${v.label}</span>
+          </div>
+        `).join("");
+      }
+    },
+
+    bookFreeFollowUp(appId) {
+      const appointments = readJson("carewell_appointments", []);
+      const orig = appointments.find((a) => a.id === appId);
+      if (!orig) return;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+      const bookingId = `CW-FU-${String(100 + (Date.now() % 899))}`;
+      appointments.unshift({
+        id: `cw-fu-${Date.now()}`,
+        bookingId,
+        tokenNo: Math.floor(12 + Math.random() * 10),
+        token: bookingId,
+        patientName: orig.patientName || "Patient",
+        phone: orig.phone || "9811111111",
+        doctorId: orig.doctorId || "ananya-rao",
+        doctorName: orig.doctorName || "Dr. Ananya Rao",
+        date: tomorrow,
+        slot: "10:30 AM",
+        reason: "7-Day Free Follow-Up Consultation",
+        visitType: "Follow-up (₹0)",
+        paymentMode: "Free Follow-Up (₹0)",
+        status: "confirmed",
+        createdAt: new Date().toISOString()
+      });
+      writeJson("carewell_appointments", appointments);
+      renderTabContent();
+      showToast(`7-Day Free Follow-Up booked (${bookingId}) for tomorrow 10:30 AM!`);
     }
   };
 
-  document.addEventListener("DOMContentLoaded", initPatientApp);
+  document.addEventListener("DOMContentLoaded", () => {
+    initPatientApp();
+    window.CareWellPatient?.renderWellnessWidgets?.();
+  });
 })();

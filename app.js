@@ -417,9 +417,10 @@ function renderDoctors() {
   $("#doctor-grid").innerHTML = list.map((doctor) => {
     const todayIso = toISODate(new Date());
     const availToday = typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true;
+    const nextSlotText = availToday ? "Next: Today 11:30 AM" : "Next: Tomorrow 10:00 AM";
     const availBadge = availToday
-      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-mint0"></span> Aaj Available</span>`
-      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Aaj Slot Full</span>`;
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-tealbrand"></span> ${nextSlotText}</span>`
+      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${nextSlotText}</span>`;
     return `
     <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
       <div class="flex items-start justify-between gap-3">
@@ -1588,9 +1589,23 @@ function bindEvents() {
   if (dmBtn) dmBtn.textContent = document.documentElement.classList.contains("dark-mode") ? "Light" : "Dark";
   dmBtn?.addEventListener("click", () => {
     const on = document.documentElement.classList.toggle("dark-mode");
-    localStorage.setItem("carewell_dark_mode", on ? "1" : "0");
+    localStorage.setItem("carewell_dark_mode", on ? "true" : "false");
     dmBtn.textContent = on ? "Light" : "Dark";
     showToast(on ? "Dark Mode ON" : "Light Mode ON");
+  });
+
+  // Smart Symptom-to-Doctor Triage chips
+  document.querySelectorAll("[data-triage-query]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const q = chip.dataset.triageQuery || "";
+      const label = chip.dataset.triageLabel || "Doctor";
+      const searchEl = $("#doctor-search");
+      if (searchEl) {
+        searchEl.value = q;
+        searchEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      showToast(q ? `Recommended: ${label} specialists filtered below` : "Showing all CareWell doctors");
+    });
   });
 
   // White-label clinic demo switcher

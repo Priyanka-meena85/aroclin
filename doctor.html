@@ -219,8 +219,20 @@
                   <input id="rx-doc-patient-name" type="text" value="Ritu Sharma (CW-2048)" readonly class="h-10 w-full px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
                 </div>
                 <div>
-                  <label for="rx-doc-diagnosis" class="font-semibold text-slate-700 block mb-1">Clinical Diagnosis</label>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="rx-doc-diagnosis" class="font-semibold text-slate-700">Clinical Diagnosis (ICD-10)</label>
+                    <button type="button" id="btn-doc-voice-dictate" class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-100 transition inline-flex items-center gap-1">
+                      <span class="icon icon-mic icon-xs"></span> Voice Dictate
+                    </button>
+                  </div>
                   <input id="rx-doc-diagnosis" type="text" placeholder="Acute Viral Fever / Upper Respiratory" value="Viral Fever" class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    <button type="button" data-icd10="R50.9 Viral Fever" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">R50.9 Fever</button>
+                    <button type="button" data-icd10="J06.9 Acute URI" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">J06.9 URI</button>
+                    <button type="button" data-icd10="I10 Essential Hypertension" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">I10 HTN</button>
+                    <button type="button" data-icd10="E11 Type 2 Diabetes" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">E11 DM2</button>
+                    <button type="button" data-icd10="K29.7 Acute Gastritis" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">K29.7 Gastritis</button>
+                  </div>
                 </div>
               </div>
 
@@ -327,6 +339,9 @@
               </div>
 
               <div class="flex flex-wrap justify-end gap-2 pt-2">
+                <button type="button" id="btn-doc-dispatch-order" class="px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
+                  Dispatch Lab / Pharmacy Order
+                </button>
                 <button type="button" id="btn-doc-print-rx" class="px-4 py-3 rounded-xl border border-sky-200 bg-mint text-tealbrand font-semibold text-xs hover:bg-sky-100 transition flex items-center gap-1.5">
                   <span class="icon icon-file-text"></span> Print Rx with Signature
                 </button>
