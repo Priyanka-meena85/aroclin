@@ -92,7 +92,7 @@
            1-Click Demo Login as Riya Sharma (CW-2048)
         </button>
         <div class="pt-3 text-center border-t border-slate-100">
-          <p class="text-[11px] text-slate-500">Naye patient hain? 
+          <p class="text-[11px] text-slate-500">New to the clinic?
             <a href="/login?role=patient&tab=signup" class="text-tealbrand font-bold hover:underline">Create a New Account →</a>
           </p>
         </div>
@@ -101,15 +101,15 @@
 
     <!-- Authenticated Patient Portal Workspace -->
     <div id="patient-workspace-view" class="hidden space-y-6">
-      <!-- Aaj Ka Status Live Banner -->
+      <!-- Live appointment status -->
       <div id="patient-aaj-status-banner" class="rounded-2xl bg-gradient-to-r from-tealbrand to-[#083D54] text-white p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
             <span class="icon icon-clock text-white"></span>
           </span>
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Aaj Ka Live Status</span>
-            <p id="patient-aaj-status-text" class="text-sm sm:text-base font-bold">Token #12 · Dr. Ananya Rao · ~30 min baaki hai · Aap ghar par hi rukiye</p>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Live appointment status</span>
+            <p id="patient-aaj-status-text" class="text-sm sm:text-base font-bold">Token #12 · Dr. Ananya Rao · Approximately 30 minutes remaining</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -152,7 +152,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs font-semibold text-tealbrand flex items-center gap-1.5">
               <span class="icon icon-check"></span>
-              Family Profile Switcher (Ek Login me Family Members):
+              Family profiles (manage family members from one account):
             </p>
             <button type="button" id="btn-add-family-member" class="px-3 py-1 rounded-xl bg-white border border-sky-200 text-tealbrand text-xs font-bold hover:bg-sky-50 transition">
               + Add Family Member

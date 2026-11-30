@@ -1205,3 +1205,77 @@ html.dark-mode hr.formal-divider {
     content: none !important;
   }
 }
+
+/* Keep shared portal headers usable on narrow phones. */
+@media (max-width: 640px) {
+  .portal-header-premium > div:first-child {
+    height: auto;
+    min-height: 4rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .portal-header-premium > div:first-child > div:last-child {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .portal-header-premium a,
+  .portal-header-premium button {
+    min-height: 2.5rem;
+  }
+
+  .portal-header-premium .font-display {
+    font-size: 1rem;
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  main [class*="grid-cols-"] > * {
+    min-width: 0;
+  }
+
+  /* Let wide operational tables scroll within the page instead of widening it. */
+  main table {
+    min-width: 36rem;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  #floating-cta-dock {
+    gap: 0.25rem;
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  #floating-cta-dock #emergency-float,
+  #floating-cta-dock #wa-float {
+    font-size: 10px;
+  }
+
+  .crm-login-3d {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #dark-mode-toggle {
+    display: none;
+  }
+
+  header .mx-auto.flex.items-center.justify-between {
+    gap: 0.35rem;
+  }
+
+  header .mx-auto.flex.items-center.justify-between > .flex.items-center.gap-2 {
+    gap: 0.35rem;
+  }
+}

@@ -301,7 +301,7 @@ function renderClinicStatus() {
   }
   const future = CareWellData.clinic.slots.filter((slot) => !isPastSlot(today, slot));
   if (!future.length) {
-    status.textContent = "Aaj ki OPD khatam";
+    status.textContent = "Today's clinic hours have ended";
     const next = nextOpenDate(addDays(today, 1));
     copy.textContent = `Agli OPD ${formatDate(next)} ko subah ${formatSlot(CareWellData.clinic.slots[0])} se.`;
     return;
@@ -427,7 +427,7 @@ function renderDoctors() {
         <div class="flex items-start gap-3">
           <div class="relative">
             ${doctorPortraitSvg(doctor)}
-            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-mint0" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Aaj Available" : "Next Day Available"}"></span>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-mint0" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Available today" : "Next available tomorrow"}"></span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -1247,7 +1247,7 @@ function submitEnquiry(event) {
 function cancelAppointment(id) {
   const row = activeAppointments().find((item) => item.id === id);
   if (!row) return;
-  const ok = window.confirm(`${row.patientName} ki booking (${row.token}) cancel karni hai?`);
+  const ok = window.confirm(`Cancel ${row.patientName}'s appointment (${row.token})?`);
   if (!ok) return;
   setAppointments(getAppointments().map((item) => (item.id === id ? { ...item, status: "cancelled" } : item)));
   updateBookingCountAndLists();
@@ -1404,7 +1404,7 @@ function bindStepperEvents() {
       return;
     }
     if (sendOtpBtn) sendOtpBtn.textContent = "Sent!";
-    showToast("Demo OTP: 4289 — aapke phone par send kiya gaya!");
+    showToast("Demo OTP: 4289. The code has been sent to your phone.");
     if (otpStatus) {
       otpStatus.textContent = "OTP sent! Enter 4289 to verify.";
       otpStatus.classList.remove("hidden");
@@ -1644,7 +1644,7 @@ function bindEvents() {
   // Big Font (Bada Akshar) & Dark Mode Toggles
   $("#big-font-toggle")?.addEventListener("click", () => {
     const on = document.documentElement.classList.toggle("big-font-mode");
-    showToast(on ? "Bada Akshar Mode ON (Easy Reading)" : "Normal Font Size");
+    showToast(on ? "Larger text enabled" : "Standard text size enabled");
   });
   const dmBtn = $("#dark-mode-toggle");
   if (dmBtn) dmBtn.textContent = document.documentElement.classList.contains("dark-mode") ? "Light" : "Dark";
@@ -1683,7 +1683,7 @@ function bindEvents() {
     const kickerEl = $("#hero-kicker");
     if (kickerEl) kickerEl.textContent = `${clean} · OPD Monday to Saturday`;
     localStorage.setItem("carewell_whitelabel_name", clean);
-    showToast(`Demo ab ${clean} ke liye set hai!`);
+    showToast(`Preview updated for ${clean}.`);
   };
   const savedClinicName = localStorage.getItem("carewell_whitelabel_name");
   if (savedClinicName) {
@@ -1706,14 +1706,15 @@ function bindEvents() {
   // Language Toggle (Hinglish / English)
   const langToggle = $("#lang-toggle");
   if (langToggle) {
-    let currentLang = localStorage.getItem("carewell_lang") || "hi";
+    // Use clear English for first-time visitors; retain an explicit language choice.
+    let currentLang = localStorage.getItem("carewell_lang") || "en";
     const applyLang = (lang) => {
       langToggle.textContent = lang === "en" ? "HI" : "EN";
       const isEn = lang === "en";
       $("#hero-title").textContent = isEn ? "Healthcare on time," : CareWellData.hero.title;
       $("#hero-emphasis").textContent = isEn ? "without the waiting room." : CareWellData.hero.titleEmphasis;
       $("#hero-body").textContent = isEn
-        ? "From General Consultation to Cardiology. Choose your doctor, lock a live slot, and walk in right on time."
+        ? "From general consultations to cardiology, choose a doctor and reserve an appointment at a time that works for you."
         : CareWellData.hero.body;
       $("#hero-primary").textContent = isEn ? "Book Appointment" : CareWellData.hero.primaryCta;
       $("#hero-secondary").textContent = isEn ? "View Doctors" : CareWellData.hero.secondaryCta;
