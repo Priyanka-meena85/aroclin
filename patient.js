@@ -59,7 +59,7 @@
     { id: "riya", name: "Riya Sharma", patientId: "CW-2048", age: 28, relation: "Self", phone: "9811111111", blood: "B+" },
     { id: "papa", name: "Suresh Sharma", patientId: "CW-1980", age: 58, relation: "Papa", phone: "9811111111", blood: "O+" },
     { id: "mummy", name: "Lata Sharma", patientId: "CW-1988", age: 54, relation: "Mummy", phone: "9811111111", blood: "B+" },
-    { id: "baccha", name: "Aarav Sharma", patientId: "CW-2210", age: 6, relation: "Baccha", phone: "9811111111", blood: "A+" }
+    { id: "baccha", name: "Aarav Sharma", patientId: "CW-2210", age: 6, relation: "Child", phone: "9811111111", blood: "A+" }
   ];
 
   let isPatientLoggedIn = localStorage.getItem("carewell_patient_auth") === "true";
@@ -79,7 +79,7 @@
     $("#btn-send-patient-otp")?.addEventListener("click", () => {
       const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
       if (phone.length !== 10) {
-        showToast("Pehle 10-digit mobile number enter karein.");
+        showToast("Enter your 10-digit mobile number first.");
         return;
       }
       showToast(`OTP sent to +91 ${phone} (Demo OTP: 1234)`);
@@ -94,7 +94,7 @@
       const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
       const otp = ($("#patient-login-otp")?.value || "").trim();
       if (phone.length !== 10) {
-        showToast("Kripya 10-digit mobile number enter karein");
+        showToast("Please enter your 10-digit mobile number.");
         return;
       }
       if (otp !== "1234" && otp !== "4289") {
@@ -104,7 +104,9 @@
       }
       if (window.CareWellSecurity) window.CareWellSecurity.resetRateLimit("patient-login");
       if (window.CareWellApi) {
-        window.CareWellApi.verifyOtp(phone, otp === "1234" ? "4289" : otp).catch(() => {});
+        window.CareWellApi.verifyOtp(phone, otp === "1234" ? "4289" : otp)
+          .then(() => syncPatientPortal(phone))
+          .catch(() => {});
       }
       isPatientLoggedIn = true;
       localStorage.removeItem("carewell_admin_auth");
@@ -177,6 +179,41 @@
     refreshIcons();
   }
 
+  function syncPatientPortal(phone) {
+    if (!window.CareWellApi || !phone) return;
+    window.CareWellApi.getPatientPortal(phone).then((data) => {
+      const currentReports = readJson("carewell_reports", []);
+      const currentPrescriptions = readJson("carewell_prescriptions", []);
+      const remoteReports = (data.reports || []).map((report) => ({
+        ...report,
+        note: report.note || report.notes || "A report is available in your patient record."
+      }));
+      const remotePrescriptions = (data.prescriptions || []).map((rx) => {
+        const medicineText = Array.isArray(rx.medicines)
+          ? rx.medicines.map((medicine) => [medicine.name, medicine.dosage, medicine.freq, medicine.duration].filter(Boolean).join(" — ")).join("\n")
+          : String(rx.medicines || "");
+        return {
+          ...rx,
+          doctor: rx.doctor || rx.doctorName,
+          text: rx.text || [`Diagnosis: ${rx.diagnosis || ""}`, `Medicines:\n${medicineText}`, `Lab tests: ${(rx.labTests || []).join?.(", ") || rx.labTests || "None"}`, `Advice: ${rx.notes || ""}`].filter(Boolean).join("\n\n")
+        };
+      });
+      const byId = new Map(currentReports.map((report) => [report.id, report]));
+      remoteReports.forEach((report) => byId.set(report.id, { ...byId.get(report.id), ...report }));
+      writeJson("carewell_reports", Array.from(byId.values()));
+      const rxById = new Map(currentPrescriptions.map((rx) => [rx.id, rx]));
+      remotePrescriptions.forEach((rx) => rxById.set(rx.id, { ...rxById.get(rx.id), ...rx }));
+      writeJson("carewell_prescriptions", Array.from(rxById.values()));
+      const serverFamily = data.familyMembers || [];
+      if (serverFamily.length) {
+        familyMembers = [...familyMembers.filter((member) => !serverFamily.some((remote) => remote.patientId === member.patientId)), ...serverFamily];
+        writeJson("carewell_family_members", familyMembers);
+      }
+      renderFamilyChips();
+      renderTabContent();
+    }).catch(() => {});
+  }
+
   function renderFamilyChips() {
     const member = familyMembers.find((m) => m.patientId === activeMemberId) || familyMembers[0];
     const initials = member.name.split(" ").map((n) => n[0]).join("");
@@ -204,8 +241,8 @@
     const estMins = Math.round(diff * (qState.avgMinsPerPatient || 7.5));
     if ($("#patient-aaj-status-text")) {
       $("#patient-aaj-status-text").textContent = diff === 0
-        ? `Token #${qState.yourToken} · ${qDoc ? qDoc.name : "Doctor"} · Aapka number abhi hai! Room mein aaiye.`
-        : `Token #${qState.yourToken} · ${qDoc ? qDoc.name : "Doctor"} · ~${estMins} min baaki hai · Aap ghar par hi rukiye`;
+        ? `Token #${qState.yourToken} · ${qDoc ? qDoc.name : "Doctor"} · It is your turn. Please proceed to the room.`
+        : `Token #${qState.yourToken} · ${qDoc ? qDoc.name : "Doctor"} · Approximately ${estMins} minutes remaining. You may wait at home.`;
     }
     if (!chipsContainer) return;
 
@@ -275,10 +312,10 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="calendar" class="w-6 h-6"></i>
             </span>
-            <p class="font-bold text-slate-900 text-sm">Koi Active Appointment Nahi Hai</p>
-            <p class="text-xs text-slate-500 mt-1">Aap CareWell website se doctor choose karke instant slot book kar sakte hain.</p>
+            <p class="font-bold text-slate-900 text-sm">No active appointments</p>
+            <p class="text-xs text-slate-500 mt-1">Choose a doctor and book an appointment on the CareWell website.</p>
             <a href="/#doctors" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
-              Doctor Dhoondhein & Book Karein →
+              Find a doctor and book →
             </a>
           </div>
         `;
@@ -288,7 +325,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <h3 class="font-display text-lg font-bold text-slate-900">Upcoming & Past Appointments</h3>
               <a href="/#doctors" class="text-xs font-semibold text-tealbrand hover:underline">
-                + Naya Appointment Book Karein
+                + Book a new appointment
               </a>
             </div>
 
@@ -356,8 +393,8 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="file-text" class="w-6 h-6"></i>
             </span>
-            <p class="font-bold text-slate-900 text-sm">Koi Digital Prescription Nahi Hai</p>
-            <p class="text-xs text-slate-500 mt-1">Doctor OPD checkup ke baad prescription yahan automatically upload hoti hai.</p>
+            <p class="font-bold text-slate-900 text-sm">No digital prescriptions yet</p>
+            <p class="text-xs text-slate-500 mt-1">Prescriptions will appear here after your consultation.</p>
           </div>
         `;
       } else {
@@ -366,7 +403,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <div>
                 <h3 class="font-display text-lg font-bold text-slate-900">Doctor Prescriptions (Rx)</h3>
-                <p class="text-xs text-slate-500">Doctor ne kya dawai likhi, date ke saath. PDF download / view karein.</p>
+                <p class="text-xs text-slate-500">View your prescriptions by date and download them as PDFs.</p>
               </div>
               <span class="text-xs font-medium text-tealbrand bg-mint px-2.5 py-1 rounded-full border border-sky-200">
                 Sab Digital · No Paper Lost
@@ -414,8 +451,8 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mb-3">
               <i data-lucide="test-tube-2" class="w-6 h-6"></i>
             </span>
-            <p class="font-bold text-slate-900 text-sm">Abhi Koi Lab Report Uploaded Nahi Hai</p>
-            <p class="text-xs text-slate-500 mt-1">Blood test, X-Ray, aur Sugar reports clinic lab se yahan seedhe deliver hoti hain.</p>
+            <p class="font-bold text-slate-900 text-sm">No lab reports have been uploaded yet</p>
+            <p class="text-xs text-slate-500 mt-1">Blood test, X-ray, and glucose reports from the clinic will appear here.</p>
           </div>
         `;
       } else {
@@ -449,9 +486,9 @@
                     <span class="text-[11px] text-tealbrand font-medium">Doctor Reviewed</span>
                     <div class="flex gap-1.5">
                       <button type="button" onclick="window.CareWellPatient.explainReportAI('${escapeHtml(rep.name)}', '${escapeHtml(rep.note || "")}')" class="px-2.5 py-1.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
-                        Explain in Hindi (AI)
+                        ${localStorage.getItem("carewell_lang_v2") === "hi" ? "AI report explanation in Hindi" : "Explain report"}
                       </button>
-                      <button type="button" onclick="window.CareWellPatient.downloadReport('${escapeHtml(rep.name)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint flex items-center gap-1.5">
+                      <button type="button" onclick="window.CareWellPatient.downloadReport('${escapeHtml(rep.name)}', '${escapeHtml(rep.id || "")}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-mint flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i> PDF
                       </button>
                     </div>
@@ -470,7 +507,7 @@
         <div class="space-y-4">
           <div class="pb-3 border-b border-sky-100">
             <h3 class="font-display text-lg font-bold text-slate-900">Complete Visit Timeline</h3>
-            <p class="text-xs text-slate-500">Aapka clinic checkup record chronologically arranged</p>
+            <p class="text-xs text-slate-500">Your clinic visit history, arranged by date.</p>
           </div>
 
           <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-mint">
@@ -563,7 +600,7 @@
         phone: member.phone || "9811111111",
         patient: member.name,
         kind: "Medicine Reminder",
-        text: `Subah 9:00 AM Medicine Reminder (${rxId}): Apni prescribed dose lena na bhulein.`,
+        text: `9:00 AM medication reminder (${rxId}): Please follow the instructions on your prescription.`,
         status: "Scheduled",
         createdAt: new Date().toISOString()
       });
@@ -584,13 +621,13 @@
     },
 
     copyReferral() {
-      const msg = "CareWell Clinic Camp Pune pe slot book karo aur ₹100 off paao! Code: CAREWELL-100";
+      const msg = "Book an appointment at CareWell Clinic, Camp, Pune and get ₹100 off. Use code: CAREWELL-100";
       if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
       showToast("Referral code CAREWELL-100 copied! Share on WhatsApp.");
     },
 
     rateDoctorVisit(id) {
-      const rating = window.prompt("Doctor ne acche se suna? Rating dein (1 to 5):", "5");
+      const rating = window.prompt("Did the doctor listen carefully? Rate your visit from 1 to 5:", "5");
       if (!rating) return;
       const ratings = readJson("carewell_doctor_ratings", []);
       ratings.unshift({ id, rating: Number(rating) || 5, date: new Date().toISOString() });
@@ -602,22 +639,31 @@
       const modalContainer = $("#prescription-modal-container");
       if (!modalContainer) return;
       const q = `${name} ${note}`.toLowerCase();
-      let hindiExplain = "Aapki report general parameters ke andar hai. Doctor ke review ke hisaab se regular paani aur balanced diet rakhein.";
+      const preferredHindi = localStorage.getItem("carewell_lang_v2") === "hi";
+      let explanation = preferredHindi
+        ? "Yeh automated summary keval saamanya jaankari ke liye hai, diagnosis nahi. Kripya apni report doctor ko dikhayein."
+        : "This automated summary is for general information and is not a diagnosis. Please review your report with your clinician.";
       if (q.includes("sugar") || q.includes("118")) {
-        hindiExplain = "Aapka fasting sugar (118 mg/dL) thoda borderline high hai — ghabrane ki baat nahi. Meetha, cold drinks aur maida band karein, aur roz 30 min walk karein.";
+        explanation = preferredHindi
+          ? "Report mein fasting glucose 118 mg/dL darj hai. Is result ko apne doctor ke saath review karein."
+          : "The report lists fasting glucose at 118 mg/dL. Review this result with your clinician.";
       } else if (q.includes("x-ray") || q.includes("chest")) {
-        hindiExplain = "Chest X-Ray normal hai — koi acute infection ya fluid nahi dikh raha. Agar khansi rahe to steam aur warm water continue rakhein.";
+        explanation = preferredHindi
+          ? "Report mein chest X-ray ke nateeje diye gaye hain. Kripya ise apne doctor ke saath review karein."
+          : "The report contains chest X-ray findings. Please review them with your clinician.";
       } else if (q.includes("cbc") || q.includes("hemoglobin")) {
-        hindiExplain = "CBC report mein Hemoglobin 11.8 g/dL hai jo mild low/borderline hai. Hari sabziyan, chana, aur iron-rich diet badhayein.";
+        explanation = preferredHindi
+          ? "Report mein haemoglobin 11.8 g/dL darj hai. Is result ko apne doctor ke saath review karein."
+          : "The report lists haemoglobin at 11.8 g/dL. Review this result with your clinician.";
       }
       modalContainer.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
-            <h3 class="font-display text-lg font-bold text-tealbrand">AI Report Explainer (Simple Hindi)</h3>
+            <h3 class="font-display text-lg font-bold text-tealbrand">AI report explanation</h3>
             <p class="text-xs font-semibold text-slate-800 mt-2">${escapeHtml(name)}</p>
-            <div class="mt-3 p-4 rounded-2xl bg-mint border border-sky-200 text-xs leading-relaxed text-slate-800">${escapeHtml(hindiExplain)}</div>
+            <div class="mt-3 p-4 rounded-2xl bg-mint border border-sky-200 text-xs leading-relaxed text-slate-800">${escapeHtml(explanation)}</div>
             <div class="mt-4 flex justify-end">
-              <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold">Samajh Aa Gaya</button>
+              <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold">Got it</button>
             </div>
           </div>
         </div>`;
@@ -653,7 +699,7 @@
         phone: member.phone || "9811111111",
         patient: member.name,
         kind: "Pharmacy Order",
-        text: `In-House Pharmacy ne aapki Rx (${rxId}) ke medicines pack karne shuru kar diye hain. Ready hone par WhatsApp alert milega.`,
+        text: `The in-house pharmacy is preparing the medicines for prescription ${rxId}. You will receive a WhatsApp update when they are ready.`,
         status: "Delivered",
         createdAt: new Date().toISOString()
       });
@@ -667,7 +713,7 @@
     },
 
     deleteMyData() {
-      const ok = window.confirm("Kya aap apna saara local health data (appointments, prescriptions, wallet) delete karna chahte hain?");
+      const ok = window.confirm("Delete your locally stored health data, including appointments, prescriptions, and wallet information?");
       if (!ok) return;
       ["carewell_appointments", "carewell_prescriptions", "carewell_reports", "carewell_visits", "carewell_wallet_bal", "carewell_patient_auth"].forEach((k) => localStorage.removeItem(k));
       showToast("Your data has been deleted per DPDP Right to Erasure.");
@@ -707,15 +753,33 @@
         </div>`;
     },
 
-    downloadReport(reportName) {
+    async downloadReport(reportName, reportId = "") {
       const member = familyMembers.find((m) => m.patientId === activeMemberId) || familyMembers[0];
       const reports = readJson("carewell_reports", []);
-      const rep = reports.find((r) => r.name === reportName && r.patientId === member.patientId) || {
+      const rep = reports.find((r) => reportId ? r.id === reportId : r.name === reportName && r.patientId === member.patientId) || {
         name: reportName,
         type: "Diagnostic Report",
         date: new Date().toISOString().split("T")[0],
         note: "Verified by CareWell Pathologist"
       };
+      if (rep.pdfUrl && window.CareWellApi) {
+        try {
+          await window.CareWellApi.downloadReportFile(rep.pdfUrl, rep.fileName || `${reportName}.pdf`);
+          showToast(`${reportName} PDF downloaded.`);
+        } catch (error) {
+          showToast(error.message || "Could not download this report.");
+        }
+        return;
+      }
+      if (rep.fileId && window.CareWellFiles) {
+        try {
+          await window.CareWellFiles.download(rep.fileId);
+          showToast(`${reportName} PDF downloaded.`);
+        } catch (error) {
+          showToast(error.message || "The uploaded report is unavailable on this device.");
+        }
+        return;
+      }
       const modalContainer = $("#prescription-modal-container");
       if (!modalContainer) return;
       modalContainer.innerHTML = `
@@ -757,7 +821,7 @@
 
       // 02. Auth & Access - BOLA / IDOR Verification Check (Checklist Point 6)
       if (window.CareWellSecurity && !window.CareWellSecurity.authorizeRecordAccess(member.patientId, rx.patientId, "patient")) {
-        showToast("Security Alert (BOLA Protected): Unauthorized! Aap doosre patient ka prescription nahi dekh sakte.");
+        showToast("Access denied. You cannot view another patient's prescription.");
         return;
       }
 
@@ -816,8 +880,8 @@
                 <button type="button" onclick="window.CareWellPatient.orderMedicines('${escapeHtml(rx.id)}', '${escapeHtml(rx.doctor || "CareWell Physician")}')" class="px-3.5 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand text-xs font-semibold hover:bg-mint">
                   Order Medicines
                 </button>
-                <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
-                  Print / Save PDF
+                <button type="button" onclick="window.CareWellPatient.downloadPrescriptionPdf('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
+                  Download Rx PDF
                 </button>
                 <button type="button" onclick="document.querySelector('#prescription-modal-container').innerHTML=''" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
                   Close
@@ -828,6 +892,20 @@
         </div>
       `;
       refreshIcons();
+    },
+
+    async downloadPrescriptionPdf(rxId) {
+      const rx = readJson("carewell_prescriptions", []).find((item) => item.id === rxId);
+      if (rx?.pdfUrl && window.CareWellApi) {
+        try {
+          await window.CareWellApi.downloadReportFile(rx.pdfUrl, `carewell-${rx.id}.pdf`);
+          showToast("Prescription PDF downloaded.");
+        } catch (error) {
+          showToast(error.message || "Could not download the prescription PDF.");
+        }
+        return;
+      }
+      window.print();
     },
 
     renderWellnessWidgets() {

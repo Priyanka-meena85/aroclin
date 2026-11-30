@@ -242,7 +242,7 @@
           <form id="form-auth-patient-login" class="space-y-4 text-xs">
             <div>
               <label for="in-pat-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits)</label>
-              <input id="in-pat-phone" type="tel" autocomplete="tel" maxlength="10" placeholder="Jaise 9811111111" value="9811111111" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <input id="in-pat-phone" type="tel" autocomplete="tel" maxlength="10" placeholder="For example: 9811111111" value="9811111111" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
               <label for="in-pat-otp" class="font-semibold text-slate-700 block mb-1">OTP Code / Password</label>
@@ -262,8 +262,8 @@
         return `
           <form id="form-auth-patient-signup" class="space-y-3 text-xs">
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">Poora Naam (Full Name)</label>
-              <input id="up-pat-name" type="text" placeholder="Jaise Priya Verma" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <label class="font-semibold text-slate-700 block mb-1">Full name</label>
+              <input id="up-pat-name" type="text" placeholder="For example: Priya Verma" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -421,7 +421,7 @@
           <form id="form-auth-admin-signup" class="space-y-3 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Staff Member Name</label>
-              <input id="up-adm-name" type="text" placeholder="Jaise Pooja Deshmukh" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <input id="up-adm-name" type="text" placeholder="For example: Pooja Deshmukh" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>

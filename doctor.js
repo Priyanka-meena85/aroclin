@@ -171,9 +171,9 @@
       showToast("Doctor logged out.");
     });
 
-    $("#form-doc-rx")?.addEventListener("submit", (e) => {
+    $("#form-doc-rx")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      handleSaveRx();
+      await handleSaveRx();
     });
 
     const rxTemplates = {
@@ -264,30 +264,36 @@
       showToast(`Lab (${lab}) & Pharmacy order dispatched to Front Desk for ${patName}!`);
     });
 
-    $("#btn-doc-voice-dictate")?.addEventListener("click", () => {
+    const startDictation = (selector, button) => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        showToast("Voice dictation not supported in this browser. Type diagnosis directly.");
+        showToast("Voice dictation is not supported in this browser. Please type the entry.");
         return;
       }
-      const btn = $("#btn-doc-voice-dictate");
       const rec = new SR();
-      rec.lang = "en-IN";
+      rec.lang = localStorage.getItem("carewell_lang_v2") === "hi" ? "hi-IN" : "en-IN";
       rec.interimResults = false;
-      if (btn) btn.textContent = "Listening...";
+      if (button) { button.disabled = true; button.dataset.originalLabel = button.textContent.trim(); button.textContent = "Listening…"; }
       rec.onresult = (ev) => {
         const transcript = ev.results?.[0]?.[0]?.transcript || "";
-        if (transcript && $("#rx-doc-diagnosis")) {
-          $("#rx-doc-diagnosis").value = transcript;
+        const target = $(selector);
+        if (transcript && target) {
+          target.value = selector === "#rx-doc-medicines" && target.value.trim()
+            ? `${target.value.trim()}\n${transcript}`
+            : transcript;
+          target.dispatchEvent(new Event("input", { bubbles: true }));
           showToast(`Dictated: "${transcript}"`);
         }
       };
       rec.onerror = () => showToast("Voice dictation stopped.");
       rec.onend = () => {
-        if (btn) btn.innerHTML = `<span class="icon icon-mic icon-xs"></span> Voice Dictate`;
+        if (button) { button.disabled = false; button.textContent = button.dataset.originalLabel || "Voice Dictate"; }
       };
-      rec.start();
-    });
+      try { rec.start(); } catch (error) { rec.onend?.(); showToast("Could not start voice dictation."); }
+    };
+
+    $("#btn-doc-voice-dictate")?.addEventListener("click", (event) => startDictation("#rx-doc-diagnosis", event.currentTarget));
+    $("#btn-doc-voice-medicines")?.addEventListener("click", (event) => startDictation("#rx-doc-medicines", event.currentTarget));
 
     $("#btn-doc-copy-prev-rx")?.addEventListener("click", () => {
       const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
@@ -360,7 +366,7 @@
       if (doctorAppointments.length === 0) {
         waitingList.innerHTML = `
           <div class="p-3 rounded-xl bg-slate-50 text-slate-500 text-center">
-            Abhi is doctor ke liye koi patient waiting me nahi hai.
+            No patients are currently waiting for this doctor.
           </div>
         `;
       } else {
@@ -422,7 +428,7 @@
     const isBlocked = blocks.some((b) => b.doctorId === activeDoctorId && b.date === tomorrow);
     const leaveBtn = $("#btn-doc-leave-status");
     if (leaveBtn) {
-      leaveBtn.textContent = isBlocked ? "Leave Active (Mark Available)" : "Kal Main Nahi Hu (Mark Leave)";
+      leaveBtn.textContent = isBlocked ? "Leave active (mark available)" : "Mark unavailable (take leave)";
     }
   }
 
@@ -475,7 +481,7 @@
     }
   }
 
-  function handleSaveRx() {
+  async function handleSaveRx() {
     const doctor = CareWellData.doctors.find((d) => d.id === activeDoctorId) || CareWellData.doctors[0];
     const medicines = $("#rx-doc-medicines").value.trim();
     const advice = $("#rx-doc-advice").value.trim();
@@ -495,13 +501,43 @@
     };
 
     const rxList = readJson("carewell_prescriptions", []);
+    const patientName = $("#curr-pat-name")?.textContent || "Patient";
+    const patientId = $("#curr-pat-id")?.textContent || "CW-2048";
+    let serverPrescription = null;
+    if (window.CareWellApi?.getToken()) {
+      try {
+        const response = await window.CareWellApi.createPrescription({
+          patientId,
+          patientName,
+          doctorId: activeDoctorId,
+          diagnosis,
+          vitals,
+          medicines,
+          labTests: $("#rx-lab-tests")?.value || "None",
+          notes: advice,
+          followupDate: $("#rx-doc-followup-date")?.value || ""
+        });
+        serverPrescription = response.prescription;
+      } catch (error) {
+        showToast(`Prescription could not be saved to the clinic server: ${error.message}`);
+        return;
+      }
+    }
+    const rxId = serverPrescription?.id || `rx-${Date.now()}`;
     rxList.unshift({
-      id: `rx-${Date.now()}`,
-      patientId: "CW-2048",
-      date: new Date().toISOString().split("T")[0],
-      doctor: doctor.name,
-      vitals,
-      text: fullRxText
+      id: rxId,
+      patientName,
+      patientId,
+      date: serverPrescription?.date || new Date().toISOString().split("T")[0],
+      doctor: serverPrescription?.doctorName || doctor.name,
+      vitals: serverPrescription?.vitals || vitals,
+      text: fullRxText,
+      diagnosis,
+      medicines,
+      labTests: $("#rx-lab-tests")?.value || "None",
+      advice,
+      pdfUrl: serverPrescription?.pdfUrl || "",
+      createdAt: new Date().toISOString()
     });
     writeJson("carewell_prescriptions", rxList);
 
@@ -509,17 +545,29 @@
     const outbox = readJson("carewell_outbox", []);
     outbox.unshift({
       id: `out-${Date.now()}`,
-      phone: "9811111111",
-      patient: "Riya Sharma",
+      phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111",
+      patient: patientName,
       kind: "Prescription",
-      text: `${doctor.name} ne aapka digital prescription OPD portal me upload kar diya hai. Download karein: index.html#portal`,
-      status: "Delivered",
+      text: `${doctor.name} has prepared a prescription for you. Sign in to the Patient Portal to view it.`,
+      status: "Ready to Send",
       createdAt: new Date().toISOString()
     });
     writeJson("carewell_outbox", outbox);
 
-    showToast("Prescription generated & sent to patient's WhatsApp & Portal!");
-    $("#rx-doc-medicines").value = "";
+    const followupDate = $("#rx-doc-followup-date")?.value;
+    if (followupDate && window.CareWellAutomation) {
+      window.CareWellAutomation.scheduleFollowup({
+        patientId,
+        patient: patientName,
+        phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111",
+        reason: diagnosis || "clinic follow-up",
+        dueDate: followupDate,
+        doctor: doctor.name
+      });
+    }
+
+    showToast("Prescription saved. Review it and choose Print / Save PDF; the patient alert is ready in the outbox.");
+    window.CareWellDoctor.printCurrentRx();
   }
 
   // Public Doctor Actions
@@ -542,18 +590,22 @@
     },
 
     markConsultDone() {
-      const outbox = readJson("carewell_outbox", []);
-      outbox.unshift({
-        id: `out-${Date.now()}`,
-        phone: "9811111111",
-        patient: $("#curr-pat-name")?.textContent || "Patient",
-        kind: "Google Review Auto-Ask",
-        text: "CareWell Clinic visit kaisa raha? 5-star review dein: https://g.page/r/carewell-pune/review",
-        status: "Queued (1 hr post-visit)",
-        createdAt: new Date().toISOString()
-      });
-      writeJson("carewell_outbox", outbox);
-      showToast("Consultation done! 1-hr Google Review auto-ask queued.");
+      const patientId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
+      const appointments = readJson("carewell_appointments", []);
+      const appointment = appointments.find((item) => item.patientId === patientId && !["done", "cancelled", "noshow"].includes(item.status));
+      if (appointment) {
+        appointment.status = "done";
+        appointment.completedAt = new Date().toISOString();
+        writeJson("carewell_appointments", appointments);
+      }
+      const patient = {
+        id: appointment?.id || `visit-${patientId}-${Date.now()}`,
+        patientId,
+        patientName: $("#curr-pat-name")?.textContent || "Patient",
+        phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111"
+      };
+      if (window.CareWellAutomation) window.CareWellAutomation.scheduleReviewRequest(patient);
+      showToast("Consultation marked complete. A neutral feedback request is scheduled for 30 minutes later.");
       window.CareWellDoctor.callNextPatient();
     },
 
@@ -609,7 +661,7 @@
             phone: a.phone,
             patient: a.patientName,
             kind: "Smart Leave Alert",
-            text: `Doctor ${targetDate} ko unavailable hain. Kripya apna slot reschedule karein.`,
+            text: `The doctor is unavailable on ${targetDate}. Please reschedule your appointment.`,
             status: "Delivered",
             createdAt: new Date().toISOString()
           });

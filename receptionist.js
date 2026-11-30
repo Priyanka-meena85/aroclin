@@ -154,12 +154,16 @@
       writeJson("carewell_queue_state", qs);
       if ("speechSynthesis" in window) {
         try {
-          const u = new SpeechSynthesisUtterance(`Token number ${qs.current}, Doctor ke room mein aaiye.`);
-          u.lang = "hi-IN";
+          const preferredHindi = localStorage.getItem("carewell_lang_v2") === "hi";
+          const announcement = preferredHindi
+            ? `Token number ${qs.current}. Doctor ke room mein aaiye.`
+            : `Token number ${qs.current}. Please proceed to the doctor's room.`;
+          const u = new SpeechSynthesisUtterance(announcement);
+          u.lang = preferredHindi ? "hi-IN" : "en-IN";
           window.speechSynthesis.speak(u);
         } catch (e) {}
       }
-      showToast(`Live Queue advanced to Token #${qs.current} (Hindi Voice Announced)`);
+      showToast(`Live queue advanced to token #${qs.current}.`);
       renderWorkspaceData();
     });
   }
@@ -484,7 +488,10 @@
       const row = appts.find((a) => a.id === id);
       if (!row) return;
       const queueUrl = `${window.location.origin}/#queue`;
-      const msg = `Namaste ${row.patientName}, aapka CareWell Token #${row.tokenNo || "—"} active hai. Live OPD queue track karein: ${queueUrl}`;
+      const preferredHindi = localStorage.getItem("carewell_lang_v2") === "hi";
+      const msg = preferredHindi
+        ? `Namaste ${row.patientName}, aapka CareWell token #${row.tokenNo || "—"} active hai. Live queue yahan dekhein: ${queueUrl}`
+        : `Hello ${row.patientName}, your CareWell token #${row.tokenNo || "—"} is active. Track the live queue here: ${queueUrl}`;
       const outbox = readJson("carewell_outbox", []);
       outbox.unshift({
         id: `out-q-${Date.now()}`,

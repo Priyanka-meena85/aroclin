@@ -273,8 +273,8 @@ function renderHero() {
   const minFee = Math.min(...fees);
   const stats = [
     [`${CareWellData.doctors.length} doctors`, "OPD panel"],
-    ["Mon–Sat", "Sunday band"],
-    [`${formatInr(minFee)} se`, "Consultation fee"]
+    ["Mon–Sat", "Sunday: closed"],
+    [`From ${formatInr(minFee)}`, "Consultation fee"]
   ];
   $("#trust-row").innerHTML = stats.map(([value, label]) => `
     <div class="rounded-2xl border border-sky-100 bg-white px-4 py-3">
@@ -296,17 +296,17 @@ function renderClinicStatus() {
   if (isClosed(today)) {
     status.textContent = "Closed on Sunday";
     const next = nextOpenDate(addDays(today, 1));
-    copy.textContent = `Agli OPD ${formatDate(next)} ko subah ${formatSlot(CareWellData.clinic.slots[0])} se.`;
+    copy.textContent = `The clinic reopens on ${formatDate(next)} at ${formatSlot(CareWellData.clinic.slots[0])}.`;
     return;
   }
   const future = CareWellData.clinic.slots.filter((slot) => !isPastSlot(today, slot));
   if (!future.length) {
     status.textContent = "Today's clinic hours have ended";
     const next = nextOpenDate(addDays(today, 1));
-    copy.textContent = `Agli OPD ${formatDate(next)} ko subah ${formatSlot(CareWellData.clinic.slots[0])} se.`;
+    copy.textContent = `The next available clinic hours begin on ${formatDate(next)} at ${formatSlot(CareWellData.clinic.slots[0])}.`;
     return;
   }
-  status.textContent = "OPD open hai";
+  status.textContent = "Clinic is open";
   const sampleDoctor = CareWellData.doctors[0];
   const taken = takenSlots(sampleDoctor.id, today);
   const openSlot = future.find((slot) => !taken.has(slot));
@@ -979,8 +979,8 @@ function showBookingForm() {
 function showBookingSuccess(row) {
   const doctor = doctorById(row.doctorId);
   state.lastBooking = row;
-  $("#success-copy").textContent = `${row.patientName}, ${formatDate(row.date)} ko ${formatSlot(row.slot)} ka slot ${doctor ? doctor.name : "doctor"} ke paas lock hai.`;
-  $("#success-channels").textContent = "Screen pe confirm ho gaya. WhatsApp outbox mein message chala gaya. Email draft neeche se khulega.";
+  $("#success-copy").textContent = `${row.patientName}, your appointment with ${doctor ? doctor.name : "the doctor"} is confirmed for ${formatDate(row.date)} at ${formatSlot(row.slot)}.`;
+  $("#success-channels").textContent = "Your confirmation is shown here. A WhatsApp message has been queued, and you can open an email draft below.";
   $("#success-details").innerHTML = [
     ["Booking ID", row.bookingId || row.token],
     ["Token No.", row.tokenNo || "—"],
@@ -1347,7 +1347,7 @@ function goBookingStep(step) {
           const ageIn = $("#patient-age");
           if (nameIn && !nameIn.value.trim()) nameIn.value = prev.patientName;
           if (ageIn && !ageIn.value) ageIn.value = prev.age || "";
-          showToast("Repeat patient — naam aur age auto-fill ho gaya!");
+          showToast("Returning patient details filled in automatically.");
         }
       }, { once: true });
     }
@@ -1706,46 +1706,46 @@ function bindEvents() {
   // Language Toggle (Hinglish / English)
   const langToggle = $("#lang-toggle");
   if (langToggle) {
-    // Use clear English for first-time visitors; retain an explicit language choice.
-    let currentLang = localStorage.getItem("carewell_lang") || "en";
+    // Start in English while retaining language choices saved with the current preference key.
+    let currentLang = localStorage.getItem("carewell_lang_v2") || "en";
     const applyLang = (lang) => {
       langToggle.textContent = lang === "en" ? "HI" : "EN";
       const isEn = lang === "en";
-      $("#hero-title").textContent = isEn ? "Healthcare on time," : CareWellData.hero.title;
-      $("#hero-emphasis").textContent = isEn ? "without the waiting room." : CareWellData.hero.titleEmphasis;
+      $("#hero-title").textContent = isEn ? "Healthcare on time," : "Sehat ka plan,";
+      $("#hero-emphasis").textContent = isEn ? "without the waiting room." : "bina waiting ke chakkar.";
       $("#hero-body").textContent = isEn
         ? "From general consultations to cardiology, choose a doctor and reserve an appointment at a time that works for you."
-        : CareWellData.hero.body;
-      $("#hero-primary").textContent = isEn ? "Book Appointment" : CareWellData.hero.primaryCta;
-      $("#hero-secondary").textContent = isEn ? "View Doctors" : CareWellData.hero.secondaryCta;
+        : "General consultation se cardiology tak, apne doctor ko chunein aur apne suvidha ke samay par appointment book karein.";
+      $("#hero-primary").textContent = isEn ? "Book Appointment" : "Appointment book karein";
+      $("#hero-secondary").textContent = isEn ? "View Doctors" : "Doctors dekhein";
       const h2Services = document.querySelector("#services h2");
-      if (h2Services) h2Services.textContent = "How can we help you?";
+      if (h2Services) h2Services.textContent = isEn ? "How can we help you?" : "Hum aapki kaise madad kar sakte hain?";
       const h2Doctors = document.querySelector("#doctors h2");
-      if (h2Doctors) h2Doctors.textContent = "Choose Your Doctor";
+      if (h2Doctors) h2Doctors.textContent = isEn ? "Choose Your Doctor" : "Apne doctor ko chunein";
       const h2Queue = document.querySelector("#queue h2");
-      if (h2Queue) h2Queue.textContent = "Live OPD Token Status";
+      if (h2Queue) h2Queue.textContent = isEn ? "Live OPD Token Status" : "Live OPD token ki sthiti";
       const h2Bookings = document.querySelector("#bookings h2");
-      if (h2Bookings) h2Bookings.textContent = "Your Appointments";
+      if (h2Bookings) h2Bookings.textContent = isEn ? "Your Appointments" : "Aapki appointments";
       const h2Steps = document.querySelector("#steps h2");
-      if (h2Steps) h2Steps.textContent = "Three simple steps, then visit.";
+      if (h2Steps) h2Steps.textContent = isEn ? "Three simple steps, then visit." : "Teen aasan kadam, phir clinic aayein.";
       const h2Stories = document.querySelector("#stories h2");
-      if (h2Stories) h2Stories.textContent = "What our patients say.";
+      if (h2Stories) h2Stories.textContent = isEn ? "What our patients say." : "Hamare patients kya kehte hain.";
       const h2Faq = document.querySelector("#faq h2");
-      if (h2Faq) h2Faq.textContent = "Everything you need to know";
+      if (h2Faq) h2Faq.textContent = isEn ? "Everything you need to know" : "Aapke sabhi zaroori sawaal";
       const h2Visit = document.querySelector("#visit h2");
-      if (h2Visit) h2Visit.textContent = "Where is the clinic?";
+      if (h2Visit) h2Visit.textContent = isEn ? "Where is the clinic?" : "Clinic kahan hai?";
       const opdLabel = document.querySelector("#home aside p.text-sm.font-semibold");
-      if (opdLabel) opdLabel.textContent = "Today's OPD";
+      if (opdLabel) opdLabel.textContent = isEn ? "Today's OPD" : "Aaj ki OPD";
       const opdBtn = document.querySelector("#home aside button[data-open-booking]");
-      if (opdBtn) opdBtn.textContent = "Book a Slot at This Clinic";
+      if (opdBtn) opdBtn.textContent = isEn ? "Book a Slot at This Clinic" : "Yahan appointment book karein";
       document.querySelectorAll("#service-grid button[data-jump-specialty]").forEach((b) => {
-        b.innerHTML = `Meet Our Doctors <span class="icon icon-arrow-right"></span>`;
+        b.innerHTML = isEn ? `Meet Our Doctors <span class="icon icon-arrow-right"></span>` : `Hamare doctors se milein <span class="icon icon-arrow-right"></span>`;
       });
     };
-    if (currentLang === "en") applyLang("en");
+    applyLang(currentLang);
     langToggle.addEventListener("click", () => {
       currentLang = currentLang === "en" ? "hi" : "en";
-      localStorage.setItem("carewell_lang", currentLang);
+      localStorage.setItem("carewell_lang_v2", currentLang);
       applyLang(currentLang);
       showToast(currentLang === "en" ? "Language switched to English" : "Language switched to Hinglish");
     });

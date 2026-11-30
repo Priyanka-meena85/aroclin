@@ -103,7 +103,7 @@
           </button>
         </div>
         <div class="pt-3 text-center border-t border-slate-100">
-          <p class="text-[11px] text-slate-500">Naye doctor hain? 
+          <p class="text-[11px] text-slate-500">New doctor?
             <a href="/login?role=doctor&tab=signup" class="text-tealbrand font-bold hover:underline">Doctor Registration / Sign Up →</a>
           </p>
         </div>
@@ -254,7 +254,10 @@
 
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label for="rx-doc-medicines" class="font-semibold text-slate-700">Prescribed Medicines & Dosage Plan</label>
+                  <label for="rx-doc-medicines" class="font-semibold text-slate-700">Prescribed Medicines &amp; Dosage Plan</label>
+                  <button type="button" id="btn-doc-voice-medicines" class="inline-flex min-h-9 items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800 hover:bg-amber-100" aria-label="Dictate medicine instructions">
+                    <span class="icon icon-mic icon-xs"></span> Dictate medicines
+                  </button>
                   <div class="flex flex-wrap gap-1">
                     <button type="button" data-rx-tpl="fever" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Fever</button>
                     <button type="button" data-rx-tpl="acidity" class="px-2 py-0.5 rounded-lg bg-mint border border-sky-200 text-[10px] font-semibold text-tealbrand hover:bg-sky-100">+ Acidity</button>
@@ -409,6 +412,7 @@
   <script src="data.js"></script>
   <script src="api.js"></script>
   <script src="security.js"></script>
+  <script src="automations.js"></script>
   <script src="auth.js"></script>
   <script src="doctor.js"></script>
 

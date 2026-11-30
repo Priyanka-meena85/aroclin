@@ -140,6 +140,53 @@ main section h2 {
   }
 }
 
+@media (max-width: 640px) {
+  .admin-kpi-grid {
+    gap: 0.75rem;
+  }
+
+  .admin-kpi-grid .portal-kpi-card {
+    min-width: 0;
+    min-height: 9rem;
+    padding: 1rem;
+  }
+
+  .admin-kpi-grid .metric-label {
+    display: block;
+    min-height: 2rem;
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+
+  .admin-kpi-grid .metric-value {
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+
+  .admin-kpi-grid .metric-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    margin-top: 0.35rem;
+  }
+
+  .admin-kpi-grid .metric-note > span {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-kpi-grid .portal-kpi-card {
+    min-height: 0;
+  }
+}
+
 .slot-btn {
   border: 1px solid #bfdbfe;
   border-radius: 0.9rem;
@@ -1266,7 +1313,7 @@ html.dark-mode hr.formal-divider {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 640px) {
   #dark-mode-toggle {
     display: none;
   }
@@ -1277,5 +1324,150 @@ html.dark-mode hr.formal-divider {
 
   header .mx-auto.flex.items-center.justify-between > .flex.items-center.gap-2 {
     gap: 0.35rem;
+  }
+}
+
+/* A more focused first screen and easier touch layout on phones. */
+@media (max-width: 640px) {
+  /* Keep the install invitation in the document flow so it never covers content. */
+  #carewell-pwa-install-bar {
+    position: static !important;
+    width: auto;
+    margin: 0.75rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  #queue-panel,
+  #queue-panel > *,
+  #queue-panel > * > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #queue-panel .queue-timeline-track {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #93c5fd #eff6ff;
+    touch-action: pan-x;
+  }
+
+  #queue-panel .queue-timeline-step {
+    scroll-snap-align: center;
+  }
+
+  #queue-panel .queue-token-label {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+    white-space: nowrap;
+  }
+
+  #owner-next-token-btn {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  #walkin-doctor-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero-stage > .relative.z-10 {
+    gap: 1.5rem;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+
+  #home h1 {
+    max-width: 12ch;
+    font-size: clamp(2.35rem, 10vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  #home #hero-urgency-strip {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  #home .mt-6.flex.flex-col.gap-3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  #home .mt-6.flex.flex-col.gap-3 > * {
+    width: 100%;
+    min-width: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  #home #trust-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #home #hero-opd-card {
+    padding: 1rem;
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 30px rgba(11, 79, 108, 0.1);
+  }
+
+  #home #hero-opd-card #clinic-status {
+    font-size: 1.65rem;
+  }
+
+  main section:not(.hero-stage) {
+    scroll-margin-top: 4rem;
+  }
+
+  main section:not(.hero-stage) > .mx-auto,
+  main section:not(.hero-stage).mx-auto {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .crm-card-3d,
+  .crm-login-3d,
+  .ux-card-hover {
+    border-radius: 1.25rem;
+  }
+
+  button,
+  a[role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 380px) {
+  #home h1 {
+    font-size: 2.25rem;
+  }
+
+  #home .mt-6.flex.flex-col.gap-3 > * {
+    font-size: 0.74rem;
+  }
+
+  #home .mt-6.flex.flex-col.gap-3 .icon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb,
+  .crm-card-enter,
+  .crm-card-3d,
+  .ux-card-hover {
+    animation: none !important;
+    transition: none !important;
   }
 }

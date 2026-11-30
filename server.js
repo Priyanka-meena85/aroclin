@@ -38,8 +38,10 @@ const url = require("url");
 const PORT = process.env.PORT || 3000;
 const SEED_DB_FILE = path.join(__dirname, "clinic_db.json");
 const DB_FILE = process.env.VERCEL ? path.join("/tmp", "clinic_db.json") : SEED_DB_FILE;
+const REPORT_UPLOAD_DIR = process.env.VERCEL ? path.join("/tmp", "carewell-reports") : path.join(__dirname, "uploads", "reports");
 const JWT_SECRET = process.env.JWT_SECRET || crypto.createHash("sha256").update(__dirname + "_CareWell_2026").digest("hex");
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "CareWell_WhatsApp_Webhook_Secret_2026";
+const WHATSAPP_API_VERSION = process.env.WHATSAPP_API_VERSION || "v27.0";
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://clinic-demo-self-xi.vercel.app")
     .split(",")
@@ -272,9 +274,9 @@ function getInitialDb() {
         gender: "Female",
         role: "patient",
         familyMembers: [
-          { id: "fam-1", name: "Suresh Sharma", relation: "Papa", age: 58, phone: "9811111111" },
-          { id: "fam-2", name: "Lata Sharma", relation: "Mummy", age: 54, phone: "9811111111" },
-          { id: "fam-3", name: "Aarav Sharma", relation: "Baccha", age: 6, phone: "9811111111" }
+          { id: "fam-1", patientId: "CW-1980", name: "Suresh Sharma", relation: "Father", age: 58, phone: "9811111111" },
+          { id: "fam-2", patientId: "CW-1988", name: "Lata Sharma", relation: "Mother", age: 54, phone: "9811111111" },
+          { id: "fam-3", patientId: "CW-2210", name: "Aarav Sharma", relation: "Child", age: 6, phone: "9811111111" }
         ]
       }
     ],
@@ -434,12 +436,12 @@ function saveDb() {
 loadDb();
 
 // Helper to parse JSON body
-function parseJsonBody(req) {
+function parseJsonBody(req, maxBytes = 2 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let body = "";
     req.on("data", (chunk) => {
       body += chunk;
-      if (body.length > 2 * 1024 * 1024) { // 2MB limit
+      if (body.length > maxBytes) {
         reject(new Error("Payload too large"));
       }
     });
@@ -476,6 +478,133 @@ function requireAuth(req, res, allowedRoles = []) {
     return null;
   }
   return claims;
+}
+
+function escapePdfText(value) {
+  return String(value ?? "")
+    .replace(/[₹]/g, "Rs ")
+    .replace(/[^\x20-\x7E]/g, "?")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function createPrescriptionPdf(rx, clinic) {
+  const doctor = (clinic.doctors || []).find((item) => item.id === rx.doctorId);
+  const medicines = Array.isArray(rx.medicines)
+    ? rx.medicines.map((item) => [item.name, item.dosage, item.freq, item.duration].filter(Boolean).join(" — ")).join("\n")
+    : String(rx.medicines || "");
+  const labs = Array.isArray(rx.labTests) ? rx.labTests.join(", ") : String(rx.labTests || "None");
+  const rawLines = [
+    "CAREWELL MULTI-SPECIALITY CLINIC",
+    "214 MG Road, Camp, Pune 411001 | Phone: +91 20 2634 8800",
+    "",
+    `PRESCRIPTION | ${rx.date || new Date().toISOString().slice(0, 10)}`,
+    `Patient: ${rx.patientName || "Patient"} (${rx.patientId || ""})`,
+    `Doctor: ${rx.doctorName || (doctor && doctor.name) || "CareWell Physician"}`,
+    `Qualification: ${(doctor && doctor.qualifications) || "MBBS, MD"}`,
+    "",
+    `Diagnosis: ${rx.diagnosis || "General Consultation"}`,
+    `Vitals: ${Object.entries(rx.vitals || {}).map(([key, value]) => `${key.toUpperCase()}: ${value}`).join(" | ") || "Not recorded"}`,
+    "",
+    "MEDICINES AND INSTRUCTIONS:",
+    medicines || "No medicines recorded.",
+    "",
+    `Lab tests: ${labs}`,
+    `Advice: ${rx.notes || "None"}`,
+    `Follow-up: ${rx.followupDate || "As advised by your doctor"}`,
+    "",
+    `Digital prescription issued by ${rx.doctorName || (doctor && doctor.name) || "CareWell Physician"}.`,
+    `Registration number: ${(doctor && doctor.regNo) || "See clinic records"}`
+  ];
+  const lines = [];
+  rawLines.forEach((raw) => {
+    const text = String(raw);
+    if (!text) { lines.push(""); return; }
+    for (let i = 0; i < text.length; i += 88) lines.push(text.slice(i, i + 88));
+  });
+  const pageLines = [];
+  for (let index = 0; index < lines.length; index += 48) pageLines.push(lines.slice(index, index + 48));
+  const objects = [];
+  const pageIds = pageLines.map((_, index) => 4 + index * 2);
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  pageLines.forEach((page, index) => {
+    const pageId = 4 + index * 2;
+    const contentId = pageId + 1;
+    let stream = "BT\n/F1 10 Tf\n50 790 Td\n14 TL\n";
+    page.forEach((line, lineIndex) => {
+      if (lineIndex) stream += "T*\n";
+      stream += `(${escapePdfText(line)}) Tj\n`;
+    });
+    stream += "ET\n";
+    objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`;
+    objects[contentId] = `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`;
+  });
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = Buffer.byteLength(pdf, "ascii");
+    pdf += `${id} 0 obj\n${objects[id]}\nendobj\n`;
+  }
+  const xrefOffset = Buffer.byteLength(pdf, "ascii");
+  pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+  for (let id = 1; id < objects.length; id += 1) pdf += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  return Buffer.from(pdf, "ascii");
+}
+
+async function processScheduledWhatsApp() {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_API_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
+  if (!token || !phoneNumberId || !templateName || processScheduledWhatsApp.running) return;
+  processScheduledWhatsApp.running = true;
+  try {
+    const db = loadDb();
+    const now = Date.now();
+    const due = (db.scheduledMessages || []).filter((message) => message.status === "Scheduled" && new Date(message.dueAt).getTime() <= now).slice(0, 10);
+    for (const message of due) {
+      message.status = "Sending";
+      message.attempts = (message.attempts || 0) + 1;
+      saveDb();
+      try {
+        let recipient = String(message.phone || "").replace(/\D/g, "");
+        if (recipient.length === 10) recipient = `91${recipient}`;
+        const response = await fetch(`https://graph.facebook.com/${WHATSAPP_API_VERSION}/${phoneNumberId}/messages`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: recipient,
+            type: "template",
+            template: {
+              name: templateName,
+              language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US" },
+              components: [{ type: "body", parameters: [
+                { type: "text", text: String(message.patient || "Patient").slice(0, 100) },
+                { type: "text", text: String(message.text || "").slice(0, 900) }
+              ] }]
+            }
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error?.message || `WhatsApp API returned ${response.status}.`);
+        message.status = "Sent";
+        message.providerMessageId = result.messages?.[0]?.id || "";
+        message.sentAt = new Date().toISOString();
+      } catch (error) {
+        message.lastError = String(error.message || error).slice(0, 240);
+        message.status = message.attempts >= 5 ? "Failed" : "Scheduled";
+        message.dueAt = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+      }
+      saveDb();
+    }
+  } finally {
+    processScheduledWhatsApp.running = false;
+  }
 }
 
 // -----------------------------------------------------------------
@@ -531,11 +660,69 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (pathname === "/api/feedback" && req.method === "POST") {
+    const feedbackLimit = checkRateLimit(`feedback:${clientIp}`, 5, 3600000);
+    if (!feedbackLimit.allowed) return sendJson(res, 429, { error: "Feedback limit reached. Please try again later." });
+    try {
+      const { rating, comments } = await parseJsonBody(req);
+      const score = Number(rating);
+      const note = String(comments || "").trim().slice(0, 1000);
+      if (!Number.isInteger(score) || score < 1 || score > 5) {
+        return sendJson(res, 400, { error: "Choose a rating from 1 to 5." });
+      }
+      db.privateFeedback = db.privateFeedback || [];
+      db.privateFeedback.unshift({ id: `fb-${Date.now()}`, rating: score, comments: note, createdAt: new Date().toISOString(), status: "New" });
+      db.privateFeedback = db.privateFeedback.slice(0, 1000);
+      saveDb();
+      return sendJson(res, 201, { success: true });
+    } catch (e) {
+      return sendJson(res, 400, { error: e.message });
+    }
+  }
+
+  if (pathname === "/api/admin/feedback" && req.method === "GET") {
+    const claims = requireAuth(req, res, ["admin"]);
+    if (!claims) return;
+    return sendJson(res, 200, { feedback: db.privateFeedback || [] });
+  }
+
   // Rate Limiting on API endpoints
   if (pathname.startsWith("/api/")) {
     const rateCheck = checkRateLimit(clientIp, 80, 60000);
     if (!rateCheck.allowed) {
       return sendJson(res, 429, { error: rateCheck.error });
+    }
+  }
+
+  if (pathname === "/api/automation/schedule" && req.method === "POST") {
+    const claims = requireAuth(req, res, ["doctor", "admin", "receptionist"]);
+    if (!claims) return;
+    try {
+      const payload = await parseJsonBody(req);
+      const phone = String(payload.phone || "").replace(/\D/g, "");
+      const dueAt = new Date(payload.dueAt || Date.now());
+      const text = String(payload.text || "").trim().slice(0, 900);
+      if (phone.length < 10 || phone.length > 15 || !text || Number.isNaN(dueAt.getTime())) {
+        return sendJson(res, 400, { error: "Provide a valid patient phone number, message, and send time." });
+      }
+      db.scheduledMessages = db.scheduledMessages || [];
+      const record = {
+        id: `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+        phone,
+        patient: String(payload.patient || "Patient").slice(0, 100),
+        kind: String(payload.kind || "Reminder").slice(0, 60),
+        text,
+        dueAt: dueAt.toISOString(),
+        status: "Scheduled",
+        attempts: 0,
+        createdAt: new Date().toISOString()
+      };
+      db.scheduledMessages.unshift(record);
+      db.scheduledMessages = db.scheduledMessages.slice(0, 2000);
+      saveDb();
+      return sendJson(res, 201, { success: true, message: { id: record.id, status: record.status, dueAt: record.dueAt } });
+    } catch (e) {
+      return sendJson(res, 400, { error: e.message });
     }
   }
 
@@ -751,7 +938,7 @@ const server = http.createServer(async (req, res) => {
         (a) => a.doctorId === doctorId && a.date === date && a.slot === slot && a.status !== "cancelled"
       );
       if (existing) {
-        return sendJson(res, 409, { error: "Slot Full! Ye time slot abhi kisi doosre patient ne book kar liya hai. Doosra slot chunein." });
+        return sendJson(res, 409, { error: "This time slot has just been booked by another patient. Please choose a different slot." });
       }
 
       // Generate Patient ID & Increment Token
@@ -931,7 +1118,8 @@ const server = http.createServer(async (req, res) => {
 
     const patientApts = db.appointments.filter((a) => a.patientPhone === phone);
     const patientRx = db.prescriptions.filter((r) => r.patientId === patient.id || patient.familyMembers.some((f) => f.id === r.patientId));
-    const patientReports = db.reports.filter((rep) => rep.patientId === patient.id);
+    const ownedPatientIds = new Set([patient.id, ...(patient.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
+    const patientReports = db.reports.filter((rep) => ownedPatientIds.has(rep.patientId));
 
     return sendJson(res, 200, {
       patient,
@@ -1010,6 +1198,12 @@ const server = http.createServer(async (req, res) => {
       const { patientId, patientName, doctorId, diagnosis, vitals, medicines, labTests, notes } = payload;
 
       const doctor = db.doctors.find((d) => d.id === doctorId);
+      if (!doctor) return sendJson(res, 404, { error: "Doctor record not found." });
+      if (claims.role === "doctor" && claims.doctorId !== doctorId) {
+        return sendJson(res, 403, { error: "Doctors can only create prescriptions under their own account." });
+      }
+      const patientExists = db.patients.some((patient) => patient.id === patientId || (patient.familyMembers || []).some((member) => member.id === patientId || member.patientId === patientId));
+      if (!patientExists) return sendJson(res, 404, { error: "Patient record not found." });
       const rxId = `rx-${Date.now()}`;
 
       const newRx = {
@@ -1037,6 +1231,88 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
     }
+  }
+
+  // Upload a patient PDF report from the clinic desk or partner lab.
+  if (pathname === "/api/reports/upload" && req.method === "POST") {
+    const claims = requireAuth(req, res, ["doctor", "admin", "receptionist"]);
+    if (!claims) return;
+    try {
+      const payload = await parseJsonBody(req, 22 * 1024 * 1024);
+      const patientId = String(payload.patientId || "");
+      const name = String(payload.name || "").trim().slice(0, 120);
+      const fileName = path.basename(String(payload.fileName || "report.pdf")).replace(/[^\w.() -]/g, "_").slice(0, 120);
+      const fileBase64 = String(payload.fileBase64 || "");
+      const bytes = Buffer.from(fileBase64, "base64");
+      if (!patientId || !name || !fileBase64 || bytes.length < 5 || bytes.length > 15 * 1024 * 1024) {
+        return sendJson(res, 400, { error: "Provide a patient, report name, and PDF smaller than 15 MB." });
+      }
+      if (bytes.subarray(0, 5).toString("ascii") !== "%PDF-") {
+        return sendJson(res, 400, { error: "The uploaded file is not a valid PDF." });
+      }
+      const patient = db.patients.find((item) => item.id === patientId || (item.familyMembers || []).some((member) => member.id === patientId || member.patientId === patientId));
+      if (!patient) return sendJson(res, 404, { error: "Patient record not found." });
+      const reportId = `rep-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+      fs.mkdirSync(REPORT_UPLOAD_DIR, { recursive: true });
+      const filePath = path.join(REPORT_UPLOAD_DIR, `${reportId}.pdf`);
+      fs.writeFileSync(filePath, bytes, { flag: "wx" });
+      const report = {
+        id: reportId,
+        patientId,
+        patientName: patient.name,
+        date: new Date().toISOString().split("T")[0],
+        type: String(payload.type || "Other").slice(0, 40),
+        name,
+        notes: String(payload.note || "A new report is available in your Patient Portal.").trim().slice(0, 240),
+        fileName,
+        filePath,
+        pdfUrl: `/api/reports/${reportId}/file`
+      };
+      db.reports.unshift(report);
+      saveDb();
+      return sendJson(res, 201, { success: true, report: { ...report, filePath: undefined } });
+    } catch (e) {
+      return sendJson(res, 400, { error: e.message });
+    }
+  }
+
+  if (pathname.startsWith("/api/reports/") && pathname.endsWith("/file") && req.method === "GET") {
+    const claims = requireAuth(req, res, ["patient", "doctor", "admin", "receptionist"]);
+    if (!claims) return;
+    const reportId = pathname.split("/")[3];
+    const report = db.reports.find((item) => item.id === reportId);
+    if (!report || !report.filePath || !fs.existsSync(report.filePath)) return sendJson(res, 404, { error: "Report file not found." });
+    if (claims.role === "patient") {
+      const patient = db.patients.find((item) => item.phone === claims.phone);
+      const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
+      if (!ownedIds.has(report.patientId)) return sendJson(res, 403, { error: "You cannot view another patient’s report." });
+    }
+    const safeName = path.basename(report.fileName || "lab-report.pdf").replace(/[\r\n"\\]/g, "_");
+    res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${safeName}"`, "X-Content-Type-Options": "nosniff" });
+    fs.createReadStream(report.filePath).pipe(res);
+    return;
+  }
+
+  if (pathname.startsWith("/api/prescriptions/") && pathname.endsWith("/pdf") && req.method === "GET") {
+    const claims = requireAuth(req, res, ["patient", "doctor", "admin"]);
+    if (!claims) return;
+    const rxId = pathname.split("/")[3];
+    const rx = db.prescriptions.find((item) => item.id === rxId);
+    if (!rx) return sendJson(res, 404, { error: "Prescription not found." });
+    if (claims.role === "patient") {
+      const patient = db.patients.find((item) => item.phone === claims.phone);
+      const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
+      if (!ownedIds.has(rx.patientId)) return sendJson(res, 403, { error: "You cannot view another patient's prescription." });
+    }
+    const pdf = createPrescriptionPdf(rx, db);
+    res.writeHead(200, {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="carewell-${rx.id}.pdf"`,
+      "Content-Length": pdf.length,
+      "X-Content-Type-Options": "nosniff"
+    });
+    res.end(pdf);
+    return;
   }
 
   // Prescription View / BOLA Protected
@@ -1135,13 +1411,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           status: "cancelled",
-          reply: `Aapka appointment cancel kar diya gaya hai. Slot wapas khol diya gaya hai.`
+          reply: `Your appointment has been cancelled. The slot is available again.`
         });
       } else {
         return sendJson(res, 200, {
           success: true,
           status: apt.status,
-          reply: `CareWell Clinic Bot: Confirm ke liye "1", Cancel ke liye "2" bhejein.`
+          reply: `CareWell Clinic Bot: Reply "1" to confirm or "2" to cancel.`
         });
       }
     } catch (e) {

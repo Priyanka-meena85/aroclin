@@ -93,7 +93,7 @@
         {
           sender: "bot",
           time: "10:30 AM",
-          text: "Namaste Riya ji! Kal 11:30 AM Dr. Ananya Rao ke paas aapka appointment schedule hai.\nToken No: 12 (Booking ID: CW-2048).\n\nReply karein:\n1. Confirm karne ke liye\n2. Cancel karne ke liye"
+          text: "Hello Riya, your appointment with Dr. Ananya Rao is scheduled for tomorrow at 11:30 AM.\nToken No: 12 (Booking ID: CW-2048).\n\nReply:\n1 to confirm\n2 to cancel"
         }
       ]);
     }
@@ -105,7 +105,7 @@
           phone: "9811111111",
           patient: "Riya Sharma",
           kind: "1 Din Pehle Reminder",
-          text: "Kal 11:30 AM Dr. Ananya Rao ke paas appointment hai. Token No. 12. Confirm: 1, Cancel: 2.",
+          text: "Your appointment with Dr. Ananya Rao is tomorrow at 11:30 AM. Token No. 12. Reply 1 to confirm or 2 to cancel.",
           status: "Delivered",
           createdAt: new Date(Date.now() - 3600000).toISOString()
         },
@@ -114,7 +114,7 @@
           phone: "9811111111",
           patient: "Suresh Sharma",
           kind: "Follow-up",
-          text: "Namaste Suresh ji, aapke BP checkup ko 6 mahine ho gaye hain. Dr. Vikram Shah ke paas slot book karne ke liye reply karein.",
+          text: "Hello Suresh, it has been six months since your blood pressure checkup. Reply to book an appointment with Dr. Vikram Shah.",
           status: "Read",
           createdAt: new Date(Date.now() - 86400000).toISOString()
         }
@@ -154,13 +154,13 @@
     let waitMessage = "";
     let waitBadgeColor = "bg-mint text-tealbrand border-sky-200";
     if (diff === 0) {
-      waitMessage = "Abhi aapka number hai! Seedha Doctor ke room mein aaiye.";
+      waitMessage = "It is your turn. Please proceed to the doctor's room.";
       waitBadgeColor = "bg-amber-100 text-amber-900 border-amber-300 animate-pulse";
     } else if (diff === 1) {
-      waitMessage = "Aapka number next hai! Doctor room ke bahar wait karein (Approx 5-7 min).";
+      waitMessage = "You are next. Please wait outside the doctor's room (approximately 5–7 minutes).";
       waitBadgeColor = "bg-orange-100 text-orange-800 border-orange-300";
     } else {
-      waitMessage = `~${estMinutes} min wait · Leave home at ${leaveTime} (2 ghante wait nahi!)`;
+      waitMessage = `Approximately ${estMinutes} minutes · You may leave home at ${leaveTime}.`;
     }
 
     container.innerHTML = `
@@ -181,7 +181,7 @@
               <p class="text-xs text-slate-500">${sEscapeHtml(doctor.specialty)} · ${sEscapeHtml(doctor.timing || "Monday to Saturday")}</p>
             </div>
             <div>
-              <label for="queue-doctor-select" class="text-xs font-semibold text-slate-600 block mb-1">Doctor badlein</label>
+              <label for="queue-doctor-select" class="text-xs font-semibold text-slate-600 block mb-1">Select a doctor</label>
               <select id="queue-doctor-select" class="h-10 px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.id}" ${d.id === qState.doctorId ? "selected" : ""}>${sEscapeHtml(d.name)} (${sEscapeHtml(d.specialty)})</option>`).join("")}
               </select>
@@ -192,7 +192,7 @@
           <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-gradient-to-br from-[#083D54] to-tealbrand rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
               <div>
-                <p class="text-xs font-medium text-sky-100 uppercase tracking-wider">Abhi chal raha hai</p>
+                <p class="text-xs font-medium text-sky-100 uppercase tracking-wider">Now serving</p>
                 <div class="flex items-baseline gap-2 mt-2">
                   <span class="text-5xl font-display font-bold">Token ${qState.current}</span>
                 </div>
@@ -205,7 +205,7 @@
             <div class="bg-mint rounded-2xl p-5 border border-sky-200 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between">
-                  <p class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Aapka Token</p>
+                  <p class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Your token</p>
                   <span class="text-xs px-2 py-0.5 rounded-full bg-white border border-sky-200 text-slate-600 font-mono">CW-2048</span>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
@@ -213,8 +213,8 @@
                 </div>
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-slate-600">
-                <span>Aapse aage: <strong>${diff} patients</strong></span>
-                <span class="font-medium text-tealbrand">15 min pehle alert</span>
+                <span><strong>${diff}</strong> patients ahead</span>
+                <span class="font-medium text-tealbrand">Alert 15 minutes before</span>
               </div>
             </div>
           </div>
@@ -224,12 +224,12 @@
             <span class="p-2 rounded-xl bg-white/80 shrink-0 text-tealbrand">
               <span class="icon icon-clock"></span>
             </span>
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider">Kitni der mein number aayega</p>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold uppercase tracking-wider">Estimated wait time</p>
               <p class="text-sm sm:text-base font-semibold mt-0.5">${waitMessage}</p>
               <p class="text-xs text-slate-600 mt-1">
                 <span class="icon icon-radio text-tealbrand"></span>
-                Number aane se <strong>15 minute pehle WhatsApp message</strong> auto bhej diya jayega!
+                We will send a WhatsApp reminder <strong>15 minutes before your turn</strong>.
               </p>
               ${diff > 0 ? `
                 <div class="mt-2.5 flex flex-wrap gap-1.5">
@@ -245,21 +245,21 @@
 
           <!-- Live Visual Stepper Queue Progression Line -->
           <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center justify-between text-xs mb-3">
+            <div class="flex flex-col gap-1.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between text-xs mb-3">
               <span class="font-semibold text-slate-800 flex items-center gap-1.5">
                 <span class="icon icon-heart text-tealbrand"></span>
-                Live OPD Timeline Stepper:
+                Live queue progress
               </span>
-              <span class="text-tealbrand font-mono font-medium">Serving Token ${qState.current}</span>
+              <span class="text-tealbrand font-mono font-medium">Now serving: ${qState.current}</span>
             </div>
-            <div class="flex items-center gap-2 overflow-x-auto pb-1">
-              ${[qState.current - 2, qState.current - 1, qState.current, qState.current + 1, qState.yourToken].map((t, idx) => {
+            <div class="queue-timeline-track flex items-center gap-2 overflow-x-auto pb-1">
+              ${[...new Set([qState.current - 1, qState.current, qState.current + 1, qState.yourToken])].map((t, idx, timeline) => {
                 const isPast = t < qState.current;
                 const isCurrent = t === qState.current;
                 const isUser = t === qState.yourToken;
                 return `
-                  <div class="shrink-0 flex items-center gap-2">
-                    <div class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
+                  <div class="queue-timeline-step shrink-0 flex items-center gap-2">
+                    <div class="queue-token-label px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                       isCurrent
                         ? "bg-tealbrand text-white ring-2 ring-sky-200 ring-offset-1 shadow-xs"
                         : isUser
@@ -268,10 +268,10 @@
                         ? "bg-slate-200/80 text-slate-400 line-through"
                         : "bg-white text-slate-700 border border-slate-200"
                     }">
-                      ${isCurrent ? '<span class="w-2 h-2 rounded-full bg-white animate-ping"></span> IN ROOM: ' : ""}
-                      Token ${t} ${isUser ? " (Aap)" : ""}
+                      ${isCurrent ? '<span class="w-2 h-2 rounded-full bg-white animate-ping"></span> NOW: ' : ""}
+                      Token ${t} ${isUser ? " (You)" : ""}
                     </div>
-                    ${idx < 4 ? '<span class="icon icon-arrow-right text-slate-300"></span>' : ""}
+                    ${idx < timeline.length - 1 ? '<span class="icon icon-arrow-right text-slate-300"></span>' : ""}
                   </div>
                 `;
               }).join("")}
@@ -280,10 +280,10 @@
 
           <!-- Quick Token Status Check -->
           <div class="mt-5 pt-4 border-t border-sky-100">
-            <label class="text-xs font-semibold text-slate-700 block mb-1.5">Kisi doosre token / phone ka status dekhein</label>
-            <div class="flex gap-2">
-              <input id="queue-lookup-input" type="text" aria-label="Token number or mobile number" placeholder="Token No (jaise 12) ya Mobile" class="h-11 px-3.5 text-sm flex-1 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-              <button id="queue-lookup-btn" type="button" class="h-11 px-5 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54]">Check</button>
+            <label class="text-xs font-semibold text-slate-700 block mb-1.5">Check another token or phone number</label>
+            <div class="flex min-w-0 gap-2">
+              <input id="queue-lookup-input" type="text" aria-label="Token number or mobile number" placeholder="Token number or mobile" class="h-11 min-w-0 w-full px-3.5 text-sm flex-1 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <button id="queue-lookup-btn" type="button" class="h-11 shrink-0 px-4 sm:px-5 rounded-xl bg-tealbrand text-sm font-semibold text-white hover:bg-[#083D54]">Check</button>
             </div>
             <p id="queue-lookup-result" class="text-xs mt-2 font-medium text-tealbrand hidden"></p>
           </div>
@@ -296,27 +296,27 @@
               <span class="icon icon-shield text-tealbrand"></span>
               <span>Zero Wait-Time Guarantee</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">CareWell Clinic smart queue system ke fayde:</p>
+            <p class="text-xs text-slate-500 mt-1">Benefits of the CareWell smart queue:</p>
 
             <div class="mt-4 space-y-2.5 text-xs text-slate-600">
               <div class="flex items-start gap-2">
                 <span class="icon icon-check text-tealbrand"></span>
-                <span>Ghar se aao, seedha andar jao — 2 ghante crowded room me nahi baithna.</span>
+                <span>Arrive when your turn is near and avoid long waits in the clinic.</span>
               </div>
               <div class="flex items-start gap-2">
                 <span class="icon icon-check text-tealbrand"></span>
-                <span>Aapka number aane se <strong>15 minute pehle</strong> WhatsApp reminder.</span>
+                <span>Receive a WhatsApp reminder <strong>15 minutes before your turn</strong>.</span>
               </div>
               <div class="flex items-start gap-2">
                 <span class="icon icon-check text-tealbrand"></span>
-                <span>Doctor checkup ke baad Prescription & Reports digital portal me save.</span>
+                <span>Access prescriptions and reports in your digital patient portal.</span>
               </div>
             </div>
 
             <!-- Patient Portal Callout -->
             <div class="mt-5 p-4 rounded-2xl bg-mint border border-sky-200">
               <p class="text-xs font-bold text-tealbrand">Already Booked / Visited?</p>
-              <p class="text-[11px] text-slate-600 mt-0.5">Apni digital prescription (Rx) aur lab reports download karein:</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">View and download your prescriptions and lab reports:</p>
               <a href="/patient" class="mt-3 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] transition shadow-2xs">
                 <span class="icon icon-user"></span> Open Patient Portal →
               </a>
@@ -356,7 +356,7 @@
     });
 
     $s("#btn-trigger-wa-alert")?.addEventListener("click", () => {
-      sendAutomatedWhatsApp("9811111111", "Riya Sharma", ` Reminder: Token No. ${qState.yourToken} - Agle 15 minutes mein aapka number aane wala hai!`);
+      sendAutomatedWhatsApp("9811111111", "Riya Sharma", `Reminder: Token No. ${qState.yourToken} - your turn is expected in about 15 minutes.`);
       sShowToast("15-Min WhatsApp alert patient ko bhej diya gaya!");
       renderWhatsAppPanel();
       sRefreshIcons();
@@ -482,13 +482,13 @@
              Quick Auto-Book via WhatsApp
           </button>
           <button type="button" data-wa-quick="prescription" class="shrink-0 px-3 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
-             Prescription Bhejo
+             Send Prescription
           </button>
         </div>
 
         <!-- Chat Input Bar -->
         <form id="wa-chat-form" class="bg-[#f0f2f5] p-2.5 flex items-center gap-2 border-t border-slate-200">
-          <input id="wa-input" type="text" aria-label="WhatsApp simulator message" placeholder="Type '1' to confirm, '2' to cancel, ya 'Book Dr. Rao'..." class="flex-1 h-10 px-3.5 text-xs sm:text-sm rounded-full bg-white border border-slate-300 outline-none focus:border-[#075E54]">
+          <input id="wa-input" type="text" aria-label="WhatsApp simulator message" placeholder="Type '1' to confirm, '2' to cancel, or 'Book Dr. Rao'..." class="flex-1 h-10 px-3.5 text-xs sm:text-sm rounded-full bg-white border border-slate-300 outline-none focus:border-[#075E54]">
           <button type="submit" class="w-10 h-10 rounded-full bg-[#128C7E] text-white flex items-center justify-center hover:bg-[#075E54] shrink-0">
             <span class="icon icon-send"></span>
           </button>
@@ -510,10 +510,10 @@
         <!-- Outbox Quick Test Buttons -->
         <div class="py-3 flex flex-wrap gap-2 border-b border-sky-100">
           <button id="btn-wa-test-reminder" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
-            + 1 Din Pehle Reminder
+            + 1-Day Appointment Reminder
           </button>
           <button id="btn-wa-test-followup" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
-            + 6 Mahine BP Follow-up
+            + 6-Month BP Follow-up
           </button>
           <button id="btn-wa-test-rx" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-mint text-tealbrand border border-sky-200 font-semibold hover:bg-sky-100">
             + Prescription Alert
@@ -522,7 +522,7 @@
 
         <!-- Outbox List -->
         <div class="flex-1 overflow-y-auto space-y-3 pt-3">
-          ${outboxMessages.length === 0 ? `<p class="text-xs text-slate-500 text-center py-8">Koi outbox message nahi hai.</p>` : ""}
+          ${outboxMessages.length === 0 ? `<p class="text-xs text-slate-500 text-center py-8">No outbox messages yet.</p>` : ""}
           ${outboxMessages
             .map(
               (msg) => `
@@ -537,7 +537,8 @@
               <p class="mt-1.5 text-slate-600 leading-relaxed">${sEscapeHtml(msg.text)}</p>
               <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                 <span>${new Date(msg.createdAt || Date.now()).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
-                <span class="text-tealbrand font-medium"> ${sEscapeHtml(msg.status || "Delivered")}</span>
+                <span class="text-tealbrand font-medium">${sEscapeHtml(msg.status || "Delivered")}</span>
+                ${msg.status === "Ready to Send" && window.CareWellAutomation?.getWhatsAppUrl(msg) ? `<a class="font-semibold text-tealbrand underline" href="${sEscapeHtml(window.CareWellAutomation.getWhatsAppUrl(msg))}" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>` : ""}
               </div>
             </div>
           `
@@ -573,19 +574,19 @@
 
     // Outbox test triggers
     $s("#btn-wa-test-reminder")?.addEventListener("click", () => {
-      sendAutomatedWhatsApp("9811111111", "Riya Sharma", "Namaste! Kal 11:30 AM Dr. Ananya Rao ke paas aapka appointment hai. 1 likh kar confirm karein, 2 likh kar cancel.", "1 Din Pehle Reminder");
+      sendAutomatedWhatsApp("9811111111", "Riya Sharma", "Hello! Your appointment with Dr. Ananya Rao is tomorrow at 11:30 AM. Reply 1 to confirm or 2 to cancel.", "1-Day Appointment Reminder");
       renderWhatsAppPanel();
       sShowToast("1 Din Pehle Reminder broadcast bhej diya gaya!");
     });
 
     $s("#btn-wa-test-followup")?.addEventListener("click", () => {
-      sendAutomatedWhatsApp("9811111111", "Suresh Sharma", "Namaste Suresh ji! Aapke Blood Pressure checkup ko 6 mahine ho gaye hain. Doctor follow-up ke liye CareWell visit karein.", "Follow-up Reminder");
+      sendAutomatedWhatsApp("9811111111", "Suresh Sharma", "Hello Suresh! It has been six months since your blood pressure checkup. Visit CareWell for a doctor follow-up.", "Follow-up Reminder");
       renderWhatsAppPanel();
       sShowToast("6-Mahine Follow-up reminder broadcast bhej diya gaya!");
     });
 
     $s("#btn-wa-test-rx")?.addEventListener("click", () => {
-      sendAutomatedWhatsApp("9811111111", "Riya Sharma", "Dr. Ananya Rao ne aapka Prescription digital portal me add kar diya hai. Portal se PDF download karein: #portal", "Post-Visit Prescription");
+      sendAutomatedWhatsApp("9811111111", "Riya Sharma", "Dr. Ananya Rao added your prescription to the digital portal. Download the PDF from #portal.", "Post-Visit Prescription");
       renderWhatsAppPanel();
       sShowToast("Prescription ready alert WhatsApp par bhej diya!");
     });
@@ -630,7 +631,7 @@
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: " Thank You! Aapka appointment Confirm ho gaya hai.\n• Doctor: Dr. Ananya Rao\n• Token No: 12 (Booking ID: CW-2048)\n• Clinic Address: 214 MG Road, Camp, Pune.\n\nLive queue track karne ke liye website par 'Queue' tab dekhein!"
+          text: "Thank you! Your appointment is confirmed.\n• Doctor: Dr. Ananya Rao\n• Token No: 12 (Booking ID: CW-2048)\n• Clinic address: 214 MG Road, Camp, Pune.\n\nTrack the live queue in the 'Queue' tab on our website."
         });
         sShowToast("Appointment Confirmed via WhatsApp!");
       } else if (lower === "2" || lower.includes("cancel")) {
@@ -643,7 +644,7 @@
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: " Aapka appointment cancel kar diya gaya hai. Slot doosre patient ke liye release ho gaya hai.\n\nDobara book karne ke liye 'Book' likhein ya website open karein."
+          text: "Your appointment has been cancelled, and the slot is now available to another patient.\n\nTo book again, reply 'Book' or visit our website."
         });
         sShowToast("Appointment Cancelled via WhatsApp. Slot released.");
       } else if (lower.includes("book") || lower.includes("slot")) {
@@ -672,20 +673,20 @@
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: ` Booking Auto Hogi! Slot lock ho gaya:\n• Patient: Riya Sharma\n• Doctor: Dr. Ananya Rao (General Physician)\n• Date & Time: Kal 11:30 AM\n• Booking ID: ${nextBookingId}\n• Token No: ${nextTok}\n\nInstant confirmation screen + WhatsApp dono pe generate ho gaya hai!`
+          text: `Appointment booked automatically!\n• Patient: Riya Sharma\n• Doctor: Dr. Ananya Rao (General Physician)\n• Date & time: Tomorrow at 11:30 AM\n• Booking ID: ${nextBookingId}\n• Token No: ${nextTok}\n\nConfirmation details are available on screen and via WhatsApp.`
         });
         sShowToast("Auto-Booking completed via WhatsApp!");
       } else if (lower.includes("prescription") || lower.includes("dawai")) {
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: " Aapka latest prescription (Dr. Ananya Rao - 12 Nov) digital portal par available hai:\n• Paracetamol 500mg, ORS\n\nPDF Download karne ke liye website par 'Portal' tab mein jayein."
+          text: "Your latest prescription (Dr. Ananya Rao - 12 Nov) is available in the digital portal:\n• Paracetamol 500mg, ORS\n\nOpen the 'Portal' tab on our website to download the PDF."
         });
       } else {
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: "CareWell Clinic Bot: Aapka message receive hua. Appointments ke liye '1' dabayein (Confirm), '2' (Cancel), ya 'Book' likhein."
+          text: "CareWell Clinic: We received your message. For appointments, reply '1' to confirm, '2' to cancel, or 'Book' to make a new appointment."
         });
       }
 
@@ -774,7 +775,7 @@
                           ${sEscapeHtml(call.status || "Missed")}
                         </span>
                       </div>
-                      <p class="text-xs text-slate-600 mt-1">${sEscapeHtml(call.reason || "Patient enquiry call miss ho gaya")}</p>
+                      <p class="text-xs text-slate-600 mt-1">${sEscapeHtml(call.reason || "Missed patient enquiry call")}</p>
                     </div>
                   </div>
 
@@ -961,15 +962,15 @@
 
       transcriptBox.innerHTML = `
         <div class="text-left space-y-2">
-          <p><strong class="text-tealbrand">AI Voice:</strong> "Namaste ${sEscapeHtml(call.name)} ji! Main CareWell Clinic se AI assistant bol raha hoon. Aapka call miss hua tha. Kya aap Dr. Ananya Rao ke paas appointment book karna chahte hain?"</p>
+          <p><strong class="text-tealbrand">AI Voice:</strong> "Hello ${sEscapeHtml(call.name)}! This is CareWell Clinic’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?"</p>
         </div>
       `;
-      speakVoice(`Namaste ${call.name} ji! Main CareWell Clinic se AI assistant bol raha hoon. Aapka call miss hua tha. Kya aap Dr. Ananya Rao ke paas appointment book karna chahte hain?`);
+      speakVoice(`Hello ${call.name}! This is CareWell Clinic’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?`);
 
       // Render interactive patient response choices
       controlsBox.innerHTML = `
         <div class="space-y-2">
-          <p class="text-[11px] text-slate-300 text-center font-medium">Patient ka response select karein:</p>
+          <p class="text-[11px] text-slate-300 text-center font-medium">Select the patient’s response:</p>
           <button id="ai-resp-1" type="button" class="w-full py-2 px-3 rounded-xl bg-tealbrand text-white text-xs font-medium hover:bg-[#083D54] text-left">
              "Haan, kal subah 11:30 AM ka slot book kar do."
           </button>
@@ -980,7 +981,7 @@
       `;
 
       $s("#ai-resp-1")?.addEventListener("click", () => {
-        const confirmMsg = "Done! Kal subah 11:30 AM ka slot lock kar diya hai. Booking ID CW-2048, Token No. 12 generate ho gaya hai aur details WhatsApp par bhej di hain. Dhanyawad!";
+        const confirmMsg = "Done! Tomorrow at 11:30 AM is booked. Booking ID CW-2048 and Token No. 12 have been generated. Details were sent by WhatsApp. Thank you!";
         transcriptBox.innerHTML += `
           <p class="text-left"><strong class="text-amber-300">Patient:</strong> "Haan, kal subah 11:30 AM ka slot book kar do."</p>
           <p class="text-left mt-2"><strong class="text-tealbrand">AI Voice:</strong> "${confirmMsg}"</p>
@@ -1082,7 +1083,7 @@
               <span class="icon icon-shield"></span>
             </span>
             <h3 class="font-display text-2xl text-slate-900">Patient Portal Login</h3>
-            <p class="text-xs text-slate-500 mt-1">Phone number daalein aur OTP se login karein. Family ke saare records ek jagah.</p>
+            <p class="text-xs text-slate-500 mt-1">Sign in with your phone number and OTP to view your family’s records in one place.</p>
           </div>
 
           <form id="portal-login-form" class="mt-6 space-y-4">
@@ -1266,7 +1267,7 @@
           </div>
           ${
             appointments.length === 0
-              ? `<p class="text-xs text-slate-500 py-6 text-center">Is member ke liye koi active booking nahi hai.</p>`
+              ? `<p class="text-xs text-slate-500 py-6 text-center">This family member has no active appointments.</p>`
               : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${appointments
@@ -1312,12 +1313,12 @@
           <div class="flex items-center justify-between">
             <div>
               <h4 class="font-semibold text-sm text-slate-800">Doctor Prescriptions (Digital Dawai Slip)</h4>
-              <p class="text-xs text-slate-500">Date aur Doctor ke naam ke saath poori list. PDF download karein ya print nikalein.</p>
+            <p class="text-xs text-slate-500">View the complete list by date and doctor. Download a PDF or print the records.</p>
             </div>
           </div>
           ${
             prescriptions.length === 0
-              ? `<p class="text-xs text-slate-500 py-6 text-center">Is member ke liye koi digital prescription abhi upload nahi hai.</p>`
+              ? `<p class="text-xs text-slate-500 py-6 text-center">No digital prescriptions have been uploaded for this family member.</p>`
               : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${prescriptions
@@ -1362,7 +1363,7 @@
           </div>
           ${
             reports.length === 0
-              ? `<p class="text-xs text-slate-500 py-6 text-center">Is member ke liye koi lab report uploaded nahi hai.</p>`
+              ? `<p class="text-xs text-slate-500 py-6 text-center">No lab reports have been uploaded for this family member.</p>`
               : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${reports
@@ -1399,7 +1400,7 @@
         <div class="space-y-4">
           <div>
             <h4 class="font-semibold text-sm text-slate-800">Visit History Timeline for ${sEscapeHtml(member.name)}</h4>
-            <p class="text-xs text-slate-500">12 Nov Fever, 10 Nov X-Ray, 05 Nov Checkup — Poori digital timeline.</p>
+            <p class="text-xs text-slate-500">A complete digital timeline of visits, tests, and reports.</p>
           </div>
           <div class="relative border-l-2 border-sky-200 ml-4 pl-6 space-y-6 py-2">
             ${visits
@@ -1714,7 +1715,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 class="font-semibold text-sm text-slate-800">Patients Manager</h4>
-              <p class="text-xs text-slate-500">Patient Search: Naam / Phone / Patient ID se. Poori History dekhein.</p>
+              <p class="text-xs text-slate-500">Search patients by name, phone number, or patient ID. View their full history.</p>
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="window.CareWellSystem.openAddPrescriptionModal()" class="text-xs px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
@@ -1797,7 +1798,7 @@
                   <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-500">Rating:  ${d.rating || 4.8}</span>
                     <button type="button" onclick="window.CareWellSystem.toggleDoctorSlots('${d.id}')" class="text-xs font-medium text-tealbrand hover:underline">
-                      Slot Khol/Band
+                      Open or close slots
                     </button>
                   </div>
                 </div>
@@ -1817,7 +1818,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 class="font-semibold text-sm text-slate-800">Automated Patient Follow-up System</h4>
-              <p class="text-xs text-slate-500">BP / Diabetes / Vaccination Reminder — Purana patient wapas aayega, clinic earning badhegi.</p>
+                <p class="text-xs text-slate-500">Automated reminders for blood pressure, diabetes, and vaccinations.</p>
             </div>
             <button type="button" onclick="window.CareWellSystem.sendAllFollowups()" class="text-xs px-3.5 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">
                Send All Due Reminders via WhatsApp
@@ -1838,7 +1839,7 @@
                   <p class="text-xs text-slate-600 mt-1">${sEscapeHtml(f.reason)}</p>
                 </div>
                 <button type="button" onclick="window.CareWellSystem.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 shrink-0 flex items-center gap-1.5">
-                  <span class="icon icon-send"></span> WhatsApp Reminder Bhejo
+                  <span class="icon icon-send"></span> Send WhatsApp reminder
                 </button>
               </div>
             `
@@ -1936,26 +1937,26 @@
         <div class="space-y-4">
           <div>
             <h4 class="font-semibold text-sm text-slate-800">Doctor Slot Control</h4>
-            <p class="text-xs text-slate-500">Doctor apne hisab se Slot Band / Khol sakta hai — "Kal main nahi hu".</p>
+            <p class="text-xs text-slate-500">Doctors can block or reopen their appointment slots when unavailable.</p>
           </div>
 
           <div class="p-5 rounded-2xl border border-sky-100 bg-white space-y-4 max-w-lg">
             <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1">Doctor Select Karein</label>
+              <label class="text-xs font-semibold text-slate-700 block mb-1">Select a doctor</label>
               <select id="slot-ctrl-doctor" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
                 ${CareWellData.doctors.map((d) => `<option value="${d.id}">${sEscapeHtml(d.name)}</option>`).join("")}
               </select>
             </div>
             <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1">Tareekh (Date)</label>
+              <label class="text-xs font-semibold text-slate-700 block mb-1">Date</label>
               <input id="slot-ctrl-date" type="date" value="${new Date().toISOString().split("T")[0]}" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none">
             </div>
             <div class="pt-2 flex gap-3">
               <button type="button" onclick="window.CareWellSystem.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
-                 "Kal Main Nahi Hu" (Full Day Band)
+                 Mark unavailable for the full day
               </button>
               <button type="button" onclick="window.CareWellSystem.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
-                 Khol Do (Open Slots)
+                 Reopen available slots
               </button>
             </div>
           </div>
@@ -2209,10 +2210,10 @@
                 <span class="icon icon-bot icon-xs text-white"></span>
               </span>
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
-                <p class="font-semibold text-amber-300">Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon.</p>
-                <p>Clinic OPD, Doctor consultation, Fees, Token status, ya raat ki emergency ke baare me kuch bhi poochhein. Aap mic dabakar bol sakte hain ya type karein.</p>
-                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Namaste! CareWell Clinic 24/7 AI Receptionist bol raha hoon. Clinic OPD, Doctor consultation, Fees, Token status ya emergency ke baare me poochhein.">
-                  <span class="icon icon-volume icon-xs"></span> Suniye (Play Audio)
+                <p class="font-semibold text-amber-300">Hello! I’m CareWell Clinic’s 24/7 AI receptionist.</p>
+                <p>Ask about clinic hours, doctors, fees, token status, or emergencies. Tap the microphone to speak, or type your question.</p>
+                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Hello! I’m CareWell Clinic’s 24/7 AI receptionist. Ask me about clinic hours, doctors, fees, token status, or emergencies.">
+                  <span class="icon icon-volume icon-xs"></span> Play audio
                 </button>
               </div>
             </div>
@@ -2224,25 +2225,25 @@
               <span>Quick Questions (Tap to Ask & Listen):</span>
             </p>
             <div class="flex flex-wrap gap-1.5 pb-1 text-xs">
-              <button type="button" data-ai-q="Dr. Ananya Rao (General Physician) ki timing aur fees kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="What are Dr. Ananya Rao’s hours and fees?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Dr. Rao timing & fees
               </button>
-              <button type="button" data-ai-q="Bacche ko bukhar hai, Pediatrician doctor kab milenge?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
-                Bacche ke doctor (Pediatrician)
+              <button type="button" data-ai-q="My child has a fever. When is the pediatrician available?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+                Pediatrician availability
               </button>
-              <button type="button" data-ai-q="Daant me dard hai, Dentist available hai kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Is a dentist available for a toothache?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Dental doctor & fees
               </button>
-              <button type="button" data-ai-q="Raat ko clinic band hone ke baad call uthayega kya?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
-                Raat ko AI call uthayega?
+              <button type="button" data-ai-q="Can I call after the clinic closes at night?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+                After-hours support
               </button>
-              <button type="button" data-ai-q="Abhi live token number kitna chal raha hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="What is the current live token number?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Live OPD Token Status
               </button>
-              <button type="button" data-ai-q="Skin allergy aur pimples ke liye kaunse doctor hain?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="Which doctor treats skin allergies and acne?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Skin / Allergy doctor
               </button>
-              <button type="button" data-ai-q="Clinic ka address aur Google Maps location kya hai?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
+              <button type="button" data-ai-q="What is the clinic address and Google Maps location?" class="btn-quick-q shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/20 border border-white/15 text-slate-200 hover:text-white transition whitespace-nowrap cursor-pointer">
                 Address & Map
               </button>
             </div>
@@ -2367,7 +2368,7 @@
           phone: draft.phone,
           patient: draft.name,
           kind: "AI Receptionist Booking",
-          text: `Namaste ${draft.name} ji! ${doc ? doc.name : "Doctor"} ke saath ${draft.slot || "9:00 AM"} slot confirm ho gaya hai. Token No: ${tokenNo} (${bookingId}).`,
+          text: `Hello ${draft.name}, your appointment with ${doc ? doc.name : "the doctor"} for ${draft.slot || "9:00 AM"} is confirmed. Token No: ${tokenNo} (${bookingId}).`,
           status: "Delivered",
           createdAt: new Date().toISOString()
         });
@@ -2379,8 +2380,8 @@
         aiSession.draft = {};
 
         return {
-          text: `Done ${sEscapeHtml(draft.name)} ji! Aapka appointment confirm ho gaya hai:<br>• <strong>Doctor:</strong> ${sEscapeHtml(doc ? doc.name : "Dr. Ananya Rao")} (${sEscapeHtml(doc ? doc.specialty : "")})<br>• <strong>Slot:</strong> ${sEscapeHtml(draft.slot || "Next Available")}<br>• <strong>Booking ID:</strong> ${bookingId} · <strong>Token No. ${tokenNo}</strong><br>WhatsApp par confirmation aur 15 min pehle alert mil jayega. Aur kisi madad ki zaroorat hai?`,
-          speech: `Done ${draft.name} ji! Aapka appointment ${doc ? doc.name : "Doctor"} ke saath confirm ho gaya hai. Aapka Token Number hai ${tokenNo}.`
+          text: `Your appointment is confirmed, ${sEscapeHtml(draft.name)}.<br>• <strong>Doctor:</strong> ${sEscapeHtml(doc ? doc.name : "Dr. Ananya Rao")} (${sEscapeHtml(doc ? doc.specialty : "")})<br>• <strong>Time:</strong> ${sEscapeHtml(draft.slot || "Next available")}<br>• <strong>Booking ID:</strong> ${bookingId} · <strong>Token No. ${tokenNo}</strong><br>You’ll receive a WhatsApp confirmation and an alert 15 minutes before your turn. Can I help with anything else?`,
+          speech: `Your appointment with ${doc ? doc.name : "the doctor"} is confirmed. Your token number is ${tokenNo}.`
         };
       };
 
@@ -2402,8 +2403,8 @@
           }
           aiSession.stage = "awaiting_slot";
           return {
-            text: `Bilkul, <strong>${sEscapeHtml(aiSession.draft.doctor.name)}</strong> (${sEscapeHtml(aiSession.draft.doctor.specialty)}, Fee ₹${aiSession.draft.doctor.fee}) ke liye slot dekh rahi hoon. Unki timing <strong>${sEscapeHtml(aiSession.draft.doctor.timing || "Mon–Sat")}</strong> hai.<br>Aapko kab ka slot chahiye? (Jaise: <em>Aaj shaam 5 PM</em> ya <em>Kal subah 10 AM</em>)`,
-            speech: `Bilkul, ${aiSession.draft.doctor.name} ke liye slot dekh rahi hoon. Aapko kab ka slot chahiye?`
+            text: `I can help you book with <strong>${sEscapeHtml(aiSession.draft.doctor.name)}</strong> (${sEscapeHtml(aiSession.draft.doctor.specialty)}, Fee ₹${aiSession.draft.doctor.fee}). Their hours are <strong>${sEscapeHtml(aiSession.draft.doctor.timing || "Mon–Sat")}</strong>.<br>What time would you prefer? For example: <em>Today at 5 PM</em> or <em>tomorrow at 10 AM</em>.`,
+            speech: `I can help you book with ${aiSession.draft.doctor.name}. What time would you prefer?`
           };
         }
 
@@ -2412,8 +2413,8 @@
           if (!aiSession.draft.name) {
             aiSession.stage = "awaiting_name";
             return {
-              text: `Theek hai, <strong>${sEscapeHtml(aiSession.draft.slot)}</strong> note kar liya hai. Kripya patient ka <strong>poora naam</strong> bataiye?`,
-              speech: `Theek hai, slot note kar liya hai. Kripya patient ka poora naam bataiye.`
+              text: `I’ve noted <strong>${sEscapeHtml(aiSession.draft.slot)}</strong>. Please enter the patient’s <strong>full name</strong>.`,
+              speech: `I’ve noted the time. Please tell me the patient’s full name.`
             };
           }
         }
@@ -2422,16 +2423,16 @@
           const cleanedName = rawQuery.replace(/^(mera naam|my name is|naam|name is|i am|main)\s+/i, "").replace(/\s+hai$/i, "").trim();
           if (cleanedName.length < 2) {
             return {
-              text: "Kripya patient ka poora naam likhein (kam se kam 2 letters).",
-              speech: "Kripya patient ka poora naam bataiye."
+              text: "Please enter the patient’s full name (at least 2 letters).",
+              speech: "Please tell me the patient’s full name."
             };
           }
           aiSession.draft.name = cleanedName;
           if (!aiSession.draft.phone) {
             aiSession.stage = "awaiting_phone";
             return {
-              text: `Dhanyavaad <strong>${sEscapeHtml(cleanedName)}</strong> ji! Ab apna <strong>10-digit mobile number</strong> bataiye taaki Token aur WhatsApp confirmation bhej sakoon.`,
-              speech: `Dhanyavaad ${cleanedName} ji. Ab apna 10 digit mobile number bataiye.`
+              text: `Thank you, <strong>${sEscapeHtml(cleanedName)}</strong>. Please enter your <strong>10-digit mobile number</strong> to receive your token and WhatsApp confirmation.`,
+              speech: `Thank you, ${cleanedName}. Please tell me your 10-digit mobile number.`
             };
           }
         }
@@ -2440,8 +2441,8 @@
           const digits = rawQuery.replace(/\D/g, "");
           if (digits.length !== 10) {
             return {
-              text: "Mobile number 10 digits ka hona chahiye (jaise 9876543210). Dobara enter karein.",
-              speech: "Kripya 10 digit ka sahi mobile number bataiye."
+              text: "The mobile number must contain 10 digits (for example, 9876543210). Please try again.",
+              speech: "Please enter a valid 10-digit mobile number."
             };
           }
           aiSession.draft.phone = digits;
@@ -2496,8 +2497,8 @@
           const hr = new Date().getHours();
           const isNight = hr >= 20 || hr < 8;
           return {
-            text: `${isNight ? "Is waqt clinic OPD closed hai, lekin main (CareWell 24/7 AI Receptionist) abhi bhi active hoon!" : "Haan bilkul!"} Chahe raat ke 12 baje hon ya subah ke 3 baje, hamara 24/7 AI Receptionist har call aur message turant attend karta hai:<br>1. Aapki takleef aur doctor preference note karta hai.<br>2. Emergency ho to turant on-call doctor helpline (<strong>+91 98765 43210</strong>) se connect karta hai.<br>3. Normal OPD ke liye <strong>subah 9:00 AM ka first priority token</strong> lock kar deta hai.<br><br>Kya main abhi aapke liye morning priority slot book kar doon?`,
-            speech: `Chahe raat ke 12 baje hon ya 3 baje, CareWell 24/7 AI Receptionist har call aur chat attend karta hai, emergency me on-call doctor se jorta hai, aur subah 9 baje ka priority token lock kar deta hai.`
+            text: `${isNight ? "The clinic is currently closed, but CareWell’s 24/7 AI receptionist is available." : "Yes, our 24/7 AI receptionist is available."} It can answer calls and messages at any time:<br>1. It records your concern and doctor preference.<br>2. For emergencies, it connects you to the on-call doctor at <strong>+91 98765 43210</strong>.<br>3. For routine OPD, it can request the first priority token at <strong>9:00 AM</strong>.<br><br>Would you like help requesting a morning appointment?`,
+            speech: `CareWell’s 24/7 AI receptionist can answer calls and messages, connect emergencies to the on-call doctor, and help request a morning appointment.`
           };
         }
 
@@ -2506,7 +2507,7 @@
           aiSession.draft = { doctor: findDoctorFromQuery("baccha"), reason: text, slot: "Tomorrow 9:00 AM (Priority)" };
           aiSession.stage = "awaiting_name";
           return {
-            text: "<strong>AI Night Triage (High Fever):</strong><br>• Agar saans tez chal rahi hai, daure aa rahe hain, ya baccha behosh/sust lag raha hai to <strong>ye emergency hai — turant +91 98765 43210 par call karein ya clinic aayein.</strong><br>• Agar baccha active hai to thande paani ki patti (sponge) aur doctor ki batayi Paracetamol dose dein.<br>Kya main kal subah <strong>9:00 AM Dr. Sameer Khan</strong> ka priority slot book kar doon? Patient ka naam likhein.",
+            text: "<strong>High fever in a child:</strong><br>• If the child has trouble breathing, a seizure, or is unresponsive or unusually drowsy, treat it as an emergency. Call <strong>+91 98765 43210</strong> or go to the clinic now.<br>• For other concerns, contact a clinician for guidance. Do not delay urgent care to book an appointment.<br>Would you like help requesting an appointment with <strong>Dr. Sameer Khan</strong>?",
             speech: "High fever mein agar susti ya saans ki takleef ho to turant emergency aayein. Warna sponge bath dein. Kya main kal subah 9 baje Doctor Sameer Khan ka slot book kar doon? Naam bataiye."
           };
         }
@@ -2514,8 +2515,8 @@
         // 2b. Emergency
         if (q.includes("emergency") || q.includes("accident") || q.includes("serious") || q.includes("casualty") || q.includes("ambulance") || q.includes("urgent") || q.includes("behosh") || q.includes("saans")) {
           return {
-            text: "<strong>Emergency Alert:</strong> Agar chest pain, saans ki takleef, heavy bleeding, ya serious condition hai to slot ka wait mat karein! Turant hamari 24/7 Emergency Helpline <strong>+91 98765 43210</strong> par call karein (neeche red <em>Emergency Call</em> button se 1-click call lag jayega).",
-            speech: "Emergency mein turant 98765 43210 par call karein ya neeche red Emergency Call button dabayein."
+            text: "<strong>Emergency:</strong> For chest pain, difficulty breathing, heavy bleeding, or another serious condition, do not wait for an appointment. Call <strong>+91 98765 43210</strong> or use the <em>Emergency Call</em> button below.",
+            speech: "For an emergency, call 98765 43210 or use the Emergency Call button below."
           };
         }
 
@@ -2534,20 +2535,20 @@
               aiSession.draft.slot = text;
               aiSession.stage = "awaiting_name";
               return {
-                text: `Samajh gayi! <strong>${sEscapeHtml(doc.name)}</strong> (${sEscapeHtml(doc.specialty)}) ke liye slot note kar liya hai. Bas confirm karne ke liye patient ka <strong>poora naam</strong> bataiye?`,
-                speech: `Samajh gayi! ${doc.name} ke liye slot note kar liya hai. Patient ka poora naam bataiye.`
+                text: `I’ve noted your request for <strong>${sEscapeHtml(doc.name)}</strong> (${sEscapeHtml(doc.specialty)}). Please enter the patient’s <strong>full name</strong> to continue.`,
+                speech: `I’ve noted your request for ${doc.name}. Please tell me the patient’s full name.`
               };
             }
             aiSession.stage = "awaiting_slot";
             return {
-              text: `Zaroor! Main aapka appointment <strong>${sEscapeHtml(doc.name)}</strong> (${sEscapeHtml(doc.specialty)}, Fee ₹${doc.fee}) ke saath book kar deti hoon. Unki OPD timing <strong>${sEscapeHtml(doc.timing || "Mon–Sat")}</strong> hai.<br>Aapko kaunsa time slot chahiye? (Jaise: <em>Aaj 5:00 PM</em> ya <em>Kal 10:00 AM</em>)`,
-              speech: `Zaroor! ${doc.name} ke liye aapko kaunsa time slot chahiye?`
+              text: `I can help you book with <strong>${sEscapeHtml(doc.name)}</strong> (${sEscapeHtml(doc.specialty)}, Fee ₹${doc.fee}). Clinic hours: <strong>${sEscapeHtml(doc.timing || "Mon–Sat")}</strong>.<br>What time would you prefer? For example: <em>Today at 5:00 PM</em> or <em>tomorrow at 10:00 AM</em>.`,
+              speech: `I can help you book with ${doc.name}. What time would you prefer?`
             };
           }
           aiSession.stage = "awaiting_problem";
           return {
-            text: "Zaroor! Main abhi aapka slot book kar deti hoon. Pehle yeh bataiye ki <strong>kis doctor se milna hai</strong> ya patient ko <strong>kya takleef hai</strong>? (Jaise: bukhar, bacche ka checkup, skin, daant, BP, ya ortho)",
-            speech: "Zaroor! Bataiye kis doctor se milna hai ya kya takleef hai?"
+            text: "I can help you book an appointment. First, tell me <strong>which doctor you need</strong> or <strong>what the patient needs help with</strong> (for example: fever, a child’s checkup, skin, dental, blood pressure, or orthopaedics).",
+            speech: "Please tell me which doctor you need or what the patient needs help with."
           };
         }
 
@@ -2567,8 +2568,8 @@
           const diff = Math.max(0, qs.yourToken - qs.current);
           const mins = Math.round(diff * (qs.avgMinsPerPatient || 7.5));
           return {
-            text: `<strong>Live OPD Queue (${sEscapeHtml(doc ? doc.name : "OPD Room 1")}):</strong><br>• Abhi <strong>Token No. ${qs.current}</strong> andar hai.<br>• Agla naya token ~<strong>${mins} minutes</strong> mein aayega.<br>• Number aane se <strong>15 minute pehle WhatsApp alert</strong> auto bhej diya jata hai.<br>Apna Token No. ya Booking ID (jaise <code>CW-2048</code>) likhein to main exact status check kar doon.`,
-            speech: `Live Queue mein abhi Token Number ${qs.current} chal raha hai. Turn aane se 15 minute pehle WhatsApp alert aayega.`
+            text: `<strong>Live OPD queue (${sEscapeHtml(doc ? doc.name : "OPD Room 1")}):</strong><br>• The current token is <strong>${qs.current}</strong>.<br>• The next token is expected in about <strong>${mins} minutes</strong>.<br>• A WhatsApp alert is sent <strong>15 minutes before your turn</strong>.<br>Enter your token number or booking ID (for example, <code>CW-2048</code>) to check its status.`,
+            speech: `The current live queue token is ${qs.current}. You will receive a WhatsApp alert 15 minutes before your turn.`
           };
         }
 
@@ -2584,8 +2585,8 @@
         // 7. Clinic Timing & Sunday
         if (q.includes("timing") || q.includes("time") || q.includes("open") || q.includes("khulta") || q.includes("khuli") || q.includes("sunday") || q.includes("hours") || q.includes("band")) {
           return {
-            text: "<strong>CareWell Clinic OPD Timings:</strong><br>• <strong>Monday – Saturday:</strong> 9:00 AM – 1:00 PM &amp; 4:00 PM – 7:00 PM<br>• <strong>Sunday:</strong> Routine OPD closed rehti hai, par 24/7 emergency on-call doctor aur AI Receptionist active rehta hai.",
-            speech: "Clinic Monday se Saturday subah 9 se 1 aur shaam 4 se 7 baje tak open rehti hai. Sunday routine OPD band rehti hai."
+            text: "<strong>CareWell Clinic hours:</strong><br>• <strong>Monday–Saturday:</strong> 9:00 AM–1:00 PM and 4:00 PM–7:00 PM<br>• <strong>Sunday:</strong> Routine OPD is closed. The emergency on-call doctor and AI receptionist are available 24/7.",
+            speech: "The clinic is open Monday to Saturday, 9 AM to 1 PM and 4 PM to 7 PM. Routine OPD is closed on Sunday."
           };
         }
 
@@ -2593,45 +2594,45 @@
         if (q.includes("address") || q.includes("location") || q.includes("kahan") || q.includes("pune") || q.includes("camp") || q.includes("bhiwadi") || q.includes("jaipur") || q.includes("branch") || q.includes("map")) {
           const branches = (CareWellData?.clinic?.branches || []).map((b) => `• <strong>${sEscapeHtml(b.label)}:</strong> ${sEscapeHtml(b.address)}`).join("<br>");
           return {
-            text: `<strong>CareWell Clinic Branches:</strong><br>${branches || "214, MG Road, Camp, Pune 411001"}<br>Main page ke <em>Timings &amp; Map</em> section par direct Google Maps directions available hain.`,
-            speech: "CareWell Clinic Camp Pune, Bhiwadi, aur Jaipur mein available hai. Main branch 214 MG Road, Camp, Pune mein hai."
+            text: `<strong>CareWell Clinic locations:</strong><br>${branches || "214, MG Road, Camp, Pune 411001"}<br>Open the <em>Timings &amp; Map</em> section on the home page for Google Maps directions.`,
+            speech: "CareWell Clinic has locations in Camp, Pune, Bhiwadi, and Jaipur. The main branch is at 214 MG Road, Camp, Pune."
           };
         }
 
         // 9. Reports / Prescriptions / Portal
         if (q.includes("report") || q.includes("prescription") || q.includes("rx") || q.includes("dawai") || q.includes("pdf") || q.includes("portal") || q.includes("family")) {
           return {
-            text: "Aap apni saari <strong>Digital Prescriptions (Rx)</strong> aur <strong>Lab Reports (Blood, Sugar, X-Ray)</strong> <a href='/patient' class='underline text-amber-300 font-semibold'>Patient Portal</a> se apne mobile number + OTP se download kar sakte hain. Ek login mein 4 family members ke records milte hain.",
-            speech: "Aap apni digital prescriptions aur lab reports Patient Portal se download kar sakte hain."
+            text: "Download your <strong>digital prescriptions</strong> and <strong>lab reports</strong> from the <a href='/patient' class='underline text-amber-300 font-semibold'>Patient Portal</a> using your mobile number and OTP. One login can access records for up to four family members.",
+            speech: "You can download digital prescriptions and lab reports from the Patient Portal."
           };
         }
 
         // 10. Cancel / Reschedule
         if (q.includes("cancel") || q.includes("reschedule") || q.includes("change")) {
           return {
-            text: "Booking cancel ya reschedule karne ke liye:<br>• WhatsApp confirmation par <strong>\"2\"</strong> reply karein, ya<br>• Website ke <em>Your bookings</em> section mein <strong>Reschedule / Cancel</strong> dabayein, ya apna Booking ID (jaise <code>CW-2048</code>) yahan likhein.",
-            speech: "Booking cancel ya reschedule karne ke liye WhatsApp par 2 reply karein ya Your bookings section use karein."
+            text: "To cancel or reschedule an appointment:<br>• Reply <strong>\"2\"</strong> to the WhatsApp confirmation, or<br>• Choose <strong>Reschedule / Cancel</strong> in the <em>Your Appointments</em> section, or enter your booking ID here (for example, <code>CW-2048</code>).",
+            speech: "To cancel or reschedule, reply 2 to the WhatsApp confirmation or use the Your Appointments section."
           };
         }
 
         // 11. Conversational Greetings & Thanks
         if (/^(hi|hello|hey|namaste|namaskar|hii|hola|good morning|good afternoon|good evening|good night)\b/i.test(q)) {
           return {
-            text: "Namaste! Main CareWell Clinic ki 24/7 Receptionist bol rahi hoon. Batayein aaj main aapki kya madad kar sakti hoon? Aap doctor ki timing/fee pooch sakte hain, live token dekh sakte hain, ya yahin seedha appointment book kar sakte hain.",
-            speech: "Namaste! Main CareWell Clinic ki receptionist bol rahi hoon. Batayein aaj main aapki kya madad kar sakti hoon?"
+            text: "Hello! I’m CareWell Clinic’s 24/7 receptionist. How can I help today? Ask about doctor hours or fees, check the live token, or book an appointment here.",
+            speech: "Hello! I’m CareWell Clinic’s receptionist. How can I help you today?"
           };
         }
         if (q.includes("thank") || q.includes("shukriya") || q.includes("dhanyavaad") || q === "ok" || q === "okay" || q === "bye") {
           return {
-            text: "Aapka swagat hai! CareWell Clinic par aapka din shubh rahe. Jab bhi zaroorat ho, 24/7 message ya call kar sakte hain.",
-            speech: "Aapka swagat hai! Jab bhi zaroorat ho, aap humein message ya call kar sakte hain."
+            text: "You’re welcome! Contact CareWell Clinic by message or phone whenever you need us. Our AI receptionist is available 24/7.",
+            speech: "You’re welcome. Contact us whenever you need help."
           };
         }
 
         // 12. Natural Human-Like Receptionist Fallback
         return {
-          text: `Ji, maine aapki baat samajh li ("${sEscapeHtml(text)}"). Main CareWell Clinic ki 24/7 AI Receptionist hoon — batayein kya aapko:<br>1. <strong>Doctor appointment book</strong> karna hai? (Bas problem ya doctor ka naam batayein)<br>2. <strong>Fees, Timings ya Branch address</strong> jaanna hai?<br>3. <strong>Live OPD Token</strong> ya purani booking check karni hai?`,
-          speech: `Ji, batayein kya aapko doctor appointment book karna hai, fees ya timing jaanni hai, ya live token status check karna hai?`
+          text: `I understand you said, “${sEscapeHtml(text)}.” I’m CareWell Clinic’s 24/7 AI receptionist. I can help you:<br>1. <strong>Book a doctor appointment</strong> — tell me your concern or doctor’s name.<br>2. Find <strong>fees, hours, or clinic locations</strong>.<br>3. Check a <strong>live OPD token</strong> or an existing booking.`,
+          speech: "I can help you book an appointment, find fees or clinic hours, or check a live token."
         };
       };
 
@@ -2670,7 +2671,7 @@
                 <p class="leading-relaxed">${content}</p>
                 ${audioText
                   ? `<button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="${sEscapeHtml(audioText)}">
-                      <span class="icon icon-volume icon-xs"></span> Suniye (Play Audio)
+                      <span class="icon icon-volume icon-xs"></span> Play audio
                     </button>`
                   : ""}
                 <span class="text-[9px] text-slate-400 block mt-1">CareWell AI · 24/7 Verified</span>
@@ -2697,7 +2698,7 @@
 
         appendChatMessage("user", q);
 
-        if (statusBadge) statusBadge.textContent = "AI Soch raha hai...";
+        if (statusBadge) statusBadge.textContent = "AI is thinking...";
 
         setTimeout(() => {
           const res = getClinicalAnswer(q);
@@ -2709,12 +2710,12 @@
 
       // Voice Queries rotation for fallback Voice Note
       const patientVoiceQueries = [
-        "Doctor Ananya Rao (General Physician) ki timing aur fees kya hai?",
-        "Bacche ko bukhar aur sardi hai, pediatrician kab milenge?",
-        "Daant me dard hai, dental checkup ki fees kitni hai?",
-        "Raat ko clinic band hone ke baad AI call uthayega kya?",
-        "Abhi OPD desk par live token number kitna chal raha hai?",
-        "Skin allergy aur rash ke liye kaunse doctor available hain?"
+        "What are Dr. Ananya Rao’s hours and fees?",
+        "My child has a fever. When is the pediatrician available?",
+        "Is a dentist available for a toothache?",
+        "Can I call after the clinic closes at night?",
+        "What is the current live token number?",
+        "Which doctor treats skin allergies and rashes?"
       ];
       let vqIndex = 0;
 
@@ -2728,12 +2729,12 @@
           recognition = new SpeechRecognition();
           recognition.continuous = false;
           recognition.interimResults = false;
-          recognition.lang = "hi-IN";
+          recognition.lang = localStorage.getItem("carewell_lang_v2") === "hi" ? "hi-IN" : "en-IN";
 
           recognition.onstart = () => {
             isListening = true;
-            if (statusBadge) statusBadge.textContent = "Sun raha hoon... Boliye";
-            if (micInstruction) micInstruction.textContent = "Listening... Aap boliye (Voice Active)";
+            if (statusBadge) statusBadge.textContent = "Listening...";
+            if (micInstruction) micInstruction.textContent = "Listening (voice active)";
             heroMicBtn?.classList.add("ring-4", "ring-sky-200", "animate-pulse");
             $s("#wave-bars-container")?.classList.add("scale-110");
           };
@@ -2845,7 +2846,7 @@
       if (initialQuestion) {
         handleUserQuery(initialQuestion);
       } else {
-        speakVoice("Namaste! Main CareWell Clinic ka 24/7 AI Voice Assistant bol raha hoon. Doctor appointment ya clinic timing ke baare me poochhiye.");
+        speakVoice("Hello! I’m CareWell Clinic’s 24/7 AI voice assistant. Ask me about doctor appointments or clinic hours.");
       }
     },
 
@@ -2891,7 +2892,7 @@
         phone,
         patient: name,
         kind: "WhatsApp Slot Hold",
-        text: `Namaste ${name} ji! ${service} (${slot}) hold ho gaya hai. Token No: ${tokenNo} (${bookingId}). Reply 1 to confirm, 2 to cancel.`,
+        text: `Hello ${name}, your ${service} appointment for ${slot} is on hold. Token No: ${tokenNo} (${bookingId}). Reply 1 to confirm or 2 to cancel.`,
         status: "Delivered",
         createdAt: new Date().toISOString()
       });
@@ -2926,11 +2927,11 @@
             <div class="flex justify-start animate-in fade-in">
               <div class="chat-bubble-bot p-3.5 shadow-xs max-w-[85%] text-slate-800">
                 <p class="font-semibold text-[#075E54] mb-1">CareWell Clinic Automated System</p>
-                <p>Namaste <strong>${sEscapeHtml(name)}</strong> ji!</p>
-                <p class="mt-1">Aapka <strong>${sEscapeHtml(service)}</strong> slot <strong>${sEscapeHtml(slot)}</strong> hold ho gaya hai.</p>
+                <p>Hello <strong>${sEscapeHtml(name)}</strong>!</p>
+                <p class="mt-1">Your <strong>${sEscapeHtml(service)}</strong> appointment for <strong>${sEscapeHtml(slot)}</strong> is on hold.</p>
                 <p class="mt-2 text-slate-600 bg-mint p-2 rounded-lg border border-sky-100 font-medium">
-                  Confirm karne ke liye: <strong>"1"</strong> likhein<br>
-                  Cancel karne ke liye: <strong>"2"</strong> likhein
+                  Reply <strong>"1"</strong> to confirm<br>
+                  Reply <strong>"2"</strong> to cancel
                 </p>
                 <span class="text-[10px] text-slate-400 block text-right mt-1">Just now · Delivered</span>
               </div>
@@ -2985,7 +2986,7 @@
             <div class="flex justify-start animate-in fade-in">
               <div class="chat-bubble-bot p-3.5 shadow-xs max-w-[85%] text-slate-800 border-l-4 border-[#25D366]">
                 <p class="font-bold text-tealbrand text-sm"> Thank You! Slot Confirmed.</p>
-                <p class="mt-1">Aapka <strong>Token No. 12 (CW-2048)</strong> Dr. Ananya Rao ke paas book ho chuka hai.</p>
+                <p class="mt-1">Your appointment with Dr. Ananya Rao is confirmed: <strong>Token No. 12 (CW-2048)</strong>.</p>
                 <div class="mt-2 p-2 rounded-lg bg-mint text-slate-700 text-[11px] leading-relaxed">
                    Clinic Address: 214, MG Road, Camp, Pune.<br>
                    Number aane se <strong>15 minute pehle WhatsApp alert</strong> aayega taaki clinic me wait na karna pade!
@@ -2996,7 +2997,7 @@
           `;
 
           if (actionBox) {
-            const waText = encodeURIComponent(`Namaste CareWell Clinic! Mera ${service} slot (${slot}) confirm hai. Name: ${name}, Phone: ${phone}.`);
+            const waText = encodeURIComponent(`Hello CareWell Clinic! Please confirm my ${service} appointment for ${slot}. Name: ${name}, Phone: ${phone}.`);
             const waNum = (CareWellData?.clinic?.whatsapp || "9876543210").replace(/\D/g, "");
             actionBox.innerHTML = `
               <div class="flex flex-wrap gap-2 w-full">
@@ -3034,7 +3035,7 @@
           </div>
           <div class="flex justify-start animate-in fade-in mt-2">
             <div class="chat-bubble-bot p-3 shadow-xs max-w-[85%] text-slate-800">
-              <p>Slot cancel kar diya gaya hai. Jab bhi appointment chahiye ho, website par aaiye ya message karein.</p>
+              <p>Your appointment has been cancelled. Visit our website or message us whenever you need to book again.</p>
             </div>
           </div>
         `;
@@ -3160,7 +3161,7 @@
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Prescription Medicines & Advice</label>
-              <textarea id="rx-medicines" rows="3" placeholder="Jaise: Tab Pantocid 40mg 1 OD, Tab Paracetamol 650mg SOS" required class="w-full p-2.5 rounded-xl border border-sky-200 outline-none"></textarea>
+              <textarea id="rx-medicines" rows="3" placeholder="e.g. Pantocid 40 mg once daily, Paracetamol 650 mg as needed" required class="w-full p-2.5 rounded-xl border border-sky-200 outline-none"></textarea>
             </div>
             <div class="pt-2 flex justify-end gap-2">
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">
@@ -3187,7 +3188,7 @@
         });
         sWriteJson("carewell_prescriptions", rxList);
 
-        sendAutomatedWhatsApp("9811111111", "Patient", `Prescription Updated: ${doctor} ne digital prescription portal me save kar di hai. Download karein: #portal`, "Prescription Alert");
+        sendAutomatedWhatsApp("9811111111", "Patient", `Prescription updated: ${doctor} saved a digital prescription to your portal. Download it from #portal.`, "Prescription Alert");
 
         closeModalHtml();
         sShowToast("Prescription added & WhatsApp alert sent!");
@@ -3284,7 +3285,7 @@
       const appointments = typeof getAppointments === "function" ? getAppointments() : sReadJson("carewell_appointments", []);
       const a = appointments.find((item) => item.id === id);
       if (a) {
-        sendAutomatedWhatsApp(a.phone, a.patientName, `Reminder: Aapka appointment ${a.date} ko ${a.slot} baje schedule hai. Token No. ${a.tokenNo || 12}. Confirm: 1, Cancel: 2.`, "Manual Reminder");
+        sendAutomatedWhatsApp(a.phone, a.patientName, `Reminder: Your appointment is scheduled for ${a.date} at ${a.slot}. Token No. ${a.tokenNo || 12}. Reply 1 to confirm or 2 to cancel.`, "Manual Reminder");
         sShowToast(`WhatsApp reminder sent to ${a.patientName}!`);
         renderWhatsAppPanel();
       }
@@ -3294,7 +3295,7 @@
       const followups = sReadJson("carewell_followups", CareWellData.records?.followups || []);
       const f = followups.find((item) => item.id === fId);
       if (f) {
-        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell Reminder: Namaste ${f.patient} ji, aapka ${f.reason} due hai. Slot book karne ke liye reply karein.`, "Follow-up Reminder");
+        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Reminder");
         sShowToast(`Follow-up reminder sent to ${f.patient}!`);
         renderWhatsAppPanel();
       }
@@ -3303,7 +3304,7 @@
     sendAllFollowups() {
       const followups = sReadJson("carewell_followups", CareWellData.records?.followups || []);
       followups.forEach((f) => {
-        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell Reminder: Namaste ${f.patient} ji, aapka ${f.reason} due hai. Slot book karne ke liye reply karein.`, "Follow-up Broadcast");
+        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Broadcast");
       });
       sShowToast(`${followups.length} Follow-up reminders sent via WhatsApp!`);
       renderWhatsAppPanel();
@@ -3377,7 +3378,7 @@
     sendAutomatedWhatsApp(
       "9811111111",
       "Next Patient",
-      `OPD Alert: Token #${qState.current} ab OPD room mein bulaya gaya hai. Kripya doctor room ke paas pahuchein.`
+      `OPD alert: Token #${qState.current} is now being called. Please proceed to the doctor’s room.`
     );
     if (!isAuto) {
       sShowToast(`Token #${qState.current} ab OPD room mein bulaya gaya — Patient ko WhatsApp message bhej diya`);
@@ -3386,7 +3387,7 @@
       sendAutomatedWhatsApp(
         "9811111111",
         "Riya Sharma",
-        `Token Alert: Aapka Token No. ${qState.yourToken} aane me 15 minute baki hain. Kripya Clinic room ke pass pahuchein.`
+        `Token alert: Your turn for token ${qState.yourToken} is expected in about 15 minutes. Please proceed to the clinic.`
       );
     }
     window.__carewellQueueCountdown = 90;
@@ -3422,7 +3423,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl border border-sky-100 bg-mint/50 p-5">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
-            <span>Aaj ki Bookings</span>
+            <span>Today's bookings</span>
             <span class="icon icon-calendar icon-sm text-tealbrand"></span>
           </div>
           <p class="mt-2 font-display text-3xl font-bold text-slate-950">${desk.totalBookings}</p>
@@ -3457,7 +3458,7 @@
       <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs flex items-center justify-between gap-4">
           <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aaj ka Collection</p>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's collection</p>
             <p class="mt-1 font-display text-3xl font-bold text-slate-950">₹${desk.collection.toLocaleString("en-IN")}</p>
             <p class="mt-1 text-xs text-tealbrand font-semibold">${qState.current} patients seen today</p>
           </div>
@@ -3492,20 +3493,20 @@
       <div class="mt-5 rounded-3xl bg-mint border border-sky-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p class="text-xs font-bold uppercase tracking-wider text-tealbrand">Receptionist 1-Click Control</p>
-          <p class="mt-1 text-base sm:text-lg font-display font-semibold text-slate-950">Abhi Token #${qState.current} andar hai · Agla Token #${nextTokenNum} ready hai</p>
-          <p class="text-xs text-slate-600 mt-0.5">Button dabate hi patient ke phone par WhatsApp alert chala jayega.</p>
+          <p class="mt-1 text-base sm:text-lg font-display font-semibold text-slate-950">Token #${qState.current} is being served · Token #${nextTokenNum} is next</p>
+          <p class="text-xs text-slate-600 mt-0.5">Selecting this button sends the patient a WhatsApp update.</p>
         </div>
         <button id="owner-next-token-btn" type="button" class="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-2xl bg-tealbrand px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#083D54] active:scale-[0.99] transition">
-          <span>Next Token -> #${nextTokenNum}</span>
+          <span>Call next · #${nextTokenNum}</span>
           <span class="icon icon-message icon-sm text-white"></span>
         </button>
       </div>
     
       <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="rounded-2xl border border-sky-200 bg-mint/60 p-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-tealbrand mb-3">Walk-In Token Issue</p>
-          <div class="flex gap-2">
-            <select id="walkin-doctor-select" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm outline-none">
+          <p class="text-xs font-bold uppercase tracking-wider text-tealbrand mb-3">Issue a walk-in token</p>
+          <div class="flex min-w-0 flex-col gap-2 min-[480px]:flex-row">
+            <select id="walkin-doctor-select" class="h-10 min-w-0 w-full flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm outline-none min-[480px]:w-auto">
               <option value="ananya-rao">Dr. Ananya Rao (General Physician)</option>
               <option value="vikram-shah">Dr. Vikram Shah (Cardiologist)</option>
               <option value="meera-iyer">Dr. Meera Iyer (Dermatologist)</option>
@@ -3515,12 +3516,12 @@
               <option value="kabir-jain">Dr. Kabir Jain (Dentist)</option>
               <option value="leela-nair">Dr. Leela Nair (ENT)</option>
             </select>
-            <button id="walkin-token-btn" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Issue Token</button>
+            <button id="walkin-token-btn" type="button" class="h-10 w-full shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition min-[480px]:w-auto">Issue token</button>
           </div>
           <p id="walkin-result" class="hidden mt-2 text-xs font-semibold text-tealbrand"></p>
         </div>
         <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Aaj ka Collection Split</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Today's collection breakdown</p>
           <div class="grid grid-cols-2 gap-3 text-center">
             <div class="rounded-xl bg-mint/60 border border-sky-100 p-3">
               <p class="text-[10px] font-semibold text-slate-500 uppercase">Cash</p>

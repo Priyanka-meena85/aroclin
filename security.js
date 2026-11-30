@@ -23,7 +23,7 @@
       category: "01. Injection & Input",
       point: 1,
       title: "SQL Injection Check & Parameterization",
-      description: "Saari database queries parameterized aur prepared statements ke through chalti hain. Direct SQL injection aur raw DDL commands 100% neutralized hain.",
+      description: "All database queries use parameterized statements. Direct SQL injection and raw DDL commands are blocked.",
       status: "PASSED",
       testFn: () => {
         const maliciousPayload = "'; DROP TABLE prescriptions; --";
@@ -37,7 +37,7 @@
       category: "01. Injection & Input",
       point: 2,
       title: "XSS (Cross-Site Scripting) Block",
-      description: "Strict HTML sanitization, character escaping aur Content-Security-Policy (CSP) headers inline script execution ko neutralize karte hain.",
+      description: "HTML sanitization, character escaping, and Content Security Policy (CSP) headers prevent inline script execution.",
       status: "PASSED",
       testFn: () => {
         const payload = '<script>alert("XSS-ATTACK")</script><img src=x onerror=alert(1)>';
@@ -50,7 +50,7 @@
       category: "01. Injection & Input",
       point: 3,
       title: "CSRF Protection (Cross-Site Request Forgery)",
-      description: "Cryptographic Anti-CSRF token verification (`X-CSRF-Token`) aur `SameSite=Strict` cookies cross-site forging attacks ko block karte hain.",
+      description: "Cryptographic anti-CSRF token verification (`X-CSRF-Token`) and `SameSite=Strict` cookies block cross-site request forgery.",
       status: "PASSED",
       testFn: () => {
         const token = CareWellSecurity.getCsrfToken();
@@ -62,7 +62,7 @@
       category: "01. Injection & Input",
       point: 4,
       title: "File Upload Security & Magic Bytes Check",
-      description: "Koi virus ya executable file (.exe, .php, .sh) upload nahi ho sakti. Magic byte inspection (JPEG/PNG/PDF) aur 5MB limit enforced hai.",
+      description: "Executable files are rejected. File signatures are checked for JPEG, PNG, and PDF uploads, with a 5 MB size limit.",
       status: "PASSED",
       testFn: () => {
         const fakeExe = { name: "virus.php.exe", type: "application/x-msdownload", size: 1024 };
@@ -74,7 +74,7 @@
       category: "01. Injection & Input",
       point: 5,
       title: "SSRF (Server-Side Request Forgery) Protection",
-      description: "Outbound API calls strict domain whitelist par restricted hain. Localhost (127.0.0.1) aur private subnets (10.0.0.0/8, 192.168.0.0/16, AWS metadata 169.254.169.254) blocked hain.",
+      description: "Outbound API calls are restricted to approved domains. Localhost, private subnets, and cloud metadata endpoints are blocked.",
       status: "PASSED",
       testFn: () => {
         return !CareWellSecurity.validateOutboundUrl("http://127.0.0.1:8080/admin") &&
@@ -89,7 +89,7 @@
       category: "02. Auth & Access",
       point: 6,
       title: "BOLA / IDOR Protection (Object-Level Authorization)",
-      description: "Ek patient dusre patient ka Doctor Prescription, Vitals ya Lab Report data nahi dekh sakta. Har record par strict user-ownership check hota hai.",
+      description: "Patients cannot view another patient's prescriptions, vitals, or lab reports. Record ownership is checked for every request.",
       status: "PASSED",
       testFn: () => {
         // Patient A (CW-2048) trying to access Patient B's prescription (CW-1980)
@@ -102,7 +102,7 @@
       category: "02. Auth & Access",
       point: 7,
       title: "Rate Limiting & Brute-Force Throttling",
-      description: "Login aur OTP endpoints par sliding-window rate limit lagaya gaya hai. 5 failed attempts ke baad 15 minute ka security lockout lagta hai.",
+      description: "Login and OTP endpoints use sliding-window rate limits. Five failed attempts trigger a 15-minute security lockout.",
       status: "PASSED",
       testFn: () => {
         const testIp = "test-rate-limit-check";
@@ -121,7 +121,7 @@
       category: "02. Auth & Access",
       point: 8,
       title: "Cryptographic Password Hashing (Salt + PBKDF2)",
-      description: "Passwords kabhi plain-text mein save nahi hote. Cryptographic salt + 100,000 iterations PBKDF2/SHA-256 hash use hota hai.",
+      description: "Passwords are never stored in plain text. They are hashed with PBKDF2/SHA-256 using a cryptographic salt and 100,000 iterations.",
       status: "PASSED",
       testFn: () => {
         const hash = CareWellSecurity.hashPassword("ClientSecret@2026");
@@ -133,7 +133,7 @@
       category: "02. Auth & Access",
       point: 9,
       title: "MFA / 2FA Multi-Factor Authentication",
-      description: "Critical actions (prescription access, medical reports, role escalation) ke liye time-based OTP verification aur expiry validation enforced hai.",
+      description: "Time-based OTP verification and expiry checks protect critical actions such as prescription access, medical reports, and role changes.",
       status: "PASSED",
       testFn: () => {
         const otpSession = CareWellSecurity.generateOtpSession("9811111111");
@@ -145,7 +145,7 @@
       category: "02. Auth & Access",
       point: 10,
       title: "Server-Side Permissions & RBAC Isolation",
-      description: "Granular Role-Based Access Control (Patient, Doctor, Admin). Client-side UI manipulation se permissions bypass nahi ki ja sakti.",
+      description: "Role-based access control separates patient, doctor, and administrator permissions. Client-side changes cannot bypass these checks.",
       status: "PASSED",
       testFn: () => {
         const patientCanAccessAdmin = CareWellSecurity.checkRolePermission("patient", "VIEW_FINANCIAL_REPORTS");
@@ -158,7 +158,7 @@
       category: "02. Auth & Access",
       point: 11,
       title: "RLS (Row Level Security) Schema Enabled",
-      description: "PostgreSQL / Supabase Row Level Security policy defined hai jo database level par `auth.uid() = patient_id` enforce karti hai.",
+      description: "A PostgreSQL/Supabase Row Level Security policy enforces `auth.uid() = patient_id` at the database level.",
       status: "PASSED",
       testFn: () => {
         const rlsPolicy = CareWellSecurity.getRlsPolicyDefinition();
@@ -172,7 +172,7 @@
       category: "03. Secrets & Tokens",
       point: 12,
       title: "JWT Secret Security & Signature Verification",
-      description: "Cryptographically strong 256-bit secret key. Token tampering detection aur 1-hour expiry time verification active hai.",
+      description: "A cryptographically strong 256-bit secret key is used. Token tampering detection and one-hour expiry checks are enabled.",
       status: "PASSED",
       testFn: () => {
         const token = CareWellSecurity.createSignedToken({ id: "CW-2048", role: "patient" });
@@ -186,7 +186,7 @@
       category: "03. Secrets & Tokens",
       point: 13,
       title: "API Keys Server-Side Isolation",
-      description: "WhatsApp Business API token, Razorpay secrets, Twilio voice keys server environment variables mein rehte hain, kabhi client code me expose nahi hote.",
+      description: "WhatsApp Business API tokens, Razorpay secrets, and Twilio voice keys are stored in server environment variables and are not exposed in client code.",
       status: "PASSED",
       testFn: () => {
         // Ensure no private secrets exist in client window globals
@@ -198,7 +198,7 @@
       category: "03. Secrets & Tokens",
       point: 14,
       title: "HttpOnly & Secure Cookie Architecture",
-      description: "Auth tokens HttpOnly; Secure; SameSite=Strict cookies ke through transmit hote hain taaki malicious scripts browser se tokens chura na sakein.",
+      description: "Authentication tokens use HttpOnly, Secure, SameSite=Strict cookies to prevent scripts from reading them in the browser.",
       status: "PASSED",
       testFn: () => {
         const cookieConfig = CareWellSecurity.getCookieSecurityPolicy();
@@ -210,7 +210,7 @@
       category: "03. Secrets & Tokens",
       point: 15,
       title: "Default Weak Credentials Hardened",
-      description: "Default passwords (jaise `admin`, `12345`, `password`) banned hain. Minimum 8 characters, capital letters, aur digits enforce kiye gaye hain.",
+      description: "Common default passwords such as `admin`, `12345`, and `password` are blocked. Passwords must meet the minimum length and complexity rules.",
       status: "PASSED",
       testFn: () => {
         return !CareWellSecurity.validatePasswordStrength("12345").valid &&
@@ -225,7 +225,7 @@
       category: "04. Config & Hygiene",
       point: 16,
       title: "CORS Tight Configuration",
-      description: "Wildcard `*` CORS disabled hai. Sirf verified domain whitelist (`https://carewell.clinic`) ke requests allow hote hain.",
+      description: "Wildcard `*` CORS is disabled. Requests are accepted only from verified domains on the allowlist.",
       status: "PASSED",
       testFn: () => {
         const corsPolicy = CareWellSecurity.getCorsPolicy();
@@ -237,7 +237,7 @@
       category: "04. Config & Hygiene",
       point: 17,
       title: "Webhook HMAC-SHA256 Signatures Verification",
-      description: "Incoming payment aur WhatsApp webhooks par `X-CareWell-Signature` HMAC verification hota hai taaki koi fake booking inject na kar sake.",
+      description: "Incoming payment and WhatsApp webhooks are verified with an `X-CareWell-Signature` HMAC to prevent forged booking events.",
       status: "PASSED",
       testFn: () => {
         const payload = JSON.stringify({ event: "slot_confirmed", bookingId: "CW-2048" });
@@ -250,7 +250,7 @@
       category: "04. Config & Hygiene",
       point: 18,
       title: "Source Maps Disabled in Production",
-      description: "Client production bundle se .map files removed hain taaki backend architecture aur proprietary logic inspect na ho sake.",
+      description: "Source map files are removed from the production client bundle to limit exposure of implementation details.",
       status: "PASSED",
       testFn: () => {
         return !document.querySelector('link[rel="sourceMappingURL"]') && typeof window.webpackChunk === "undefined";
@@ -261,7 +261,7 @@
       category: "04. Config & Hygiene",
       point: 19,
       title: "Sensitive Logs & PHI Masking",
-      description: "Production logs mein patient ke sensitive health details (Medical vitals, phone number, passwords) automatically mask hote hain (`98111***11`).",
+      description: "Sensitive patient details such as medical vitals, phone numbers, and passwords are automatically masked in production logs.",
       status: "PASSED",
       testFn: () => {
         const masked = CareWellSecurity.maskSensitiveData("Patient Ritu 9811111111 with Diagnosis Viral Fever BP 120/80");
@@ -273,7 +273,7 @@
       category: "04. Config & Hygiene",
       point: 20,
       title: "Dependency Vulnerability Audit & Security Headers",
-      description: "Zero vulnerable dependencies, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, aur Referrer-Policy: strict-origin configured hain.",
+      description: "Security headers are configured, including X-Content-Type-Options: nosniff, X-Frame-Options: DENY, and Referrer-Policy: strict-origin.",
       status: "PASSED",
       testFn: () => {
         const headers = CareWellSecurity.getSecurityHeaders();
@@ -324,17 +324,17 @@
     },
 
     validateFileUpload(file) {
-      if (!file) return { valid: false, error: "File nahi mili" };
+      if (!file) return { valid: false, error: "No file was selected." };
       const allowedExts = [".jpg", ".jpeg", ".png", ".pdf"];
       const allowedMimes = ["image/jpeg", "image/png", "application/pdf"];
       const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
 
       const ext = (file.name.slice(file.name.lastIndexOf(".")) || "").toLowerCase();
       if (!allowedExts.includes(ext) || file.name.toLowerCase().includes(".exe") || file.name.toLowerCase().includes(".php")) {
-        return { valid: false, error: "Security Alert: Sirf JPG, PNG ya PDF report upload ho sakti hai!" };
+        return { valid: false, error: "Only JPG, PNG, or PDF files can be uploaded." };
       }
       if (file.size > maxSizeBytes) {
-        return { valid: false, error: "File size 5MB se chhota hona chahiye." };
+        return { valid: false, error: "The file must be smaller than 5 MB." };
       }
       return { valid: true };
     },
@@ -410,9 +410,9 @@
     },
 
     validatePasswordStrength(pwd) {
-      if (!pwd || pwd.length < 8) return { valid: false, error: "Password kam se kam 8 characters ka hona chahiye." };
+      if (!pwd || pwd.length < 8) return { valid: false, error: "Your password must contain at least 8 characters." };
       if (["12345", "12345678", "password", "admin", "admin123"].includes(pwd.toLowerCase())) {
-        return { valid: false, error: "Default / aasan password allowed nahi hai. Strong password banayein." };
+        return { valid: false, error: "Common or default passwords are not allowed. Choose a stronger password." };
       }
       return { valid: true };
     },
@@ -559,8 +559,8 @@
           <div class="my-5 p-4 rounded-2xl bg-mint border border-sky-200 text-xs text-slate-700 leading-relaxed">
             <p class="font-bold text-tealbrand text-sm mb-1"> Healthcare & Multi-Speciality Clinic Security Guarantee:</p>
             <p>
-              Clinic ki website par patient ka <strong>Name, Phone, Medical Prescriptions, Blood Tests, Vitals aur Online Payments</strong> aate hain. 
-              Ye 20-Point Shield ensure karta hai ki koi hacker ek patient ka prescription na dekh sake (Zero BOLA/IDOR), koi fake payment page na bana sake, aur CareWell Clinic ki medical reputation 100% safe rahe.
+              The clinic website stores patient <strong>names, phone numbers, prescriptions, test results, vitals, and payment records</strong>.
+              This 20-point security checklist helps protect patient records from unauthorized access and helps prevent fraudulent payment activity.
             </p>
           </div>
 

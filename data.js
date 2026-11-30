@@ -57,10 +57,10 @@ const CareWellData = {
     { href: "#bookings", label: "Bookings", count: true }
   ],
   hero: {
-    kicker: "Camp, Pune · OPD Monday to Saturday",
-    title: "Sehat ka plan,",
-    titleEmphasis: "bina waiting ke chakkar.",
-    body: "From General Consultation to Cardiology. Choose a doctor, lock your slot, and walk straight in. Bring any prior reports if available.",
+    kicker: "Camp, Pune · Clinic hours: Monday to Saturday",
+    title: "Healthcare on time,",
+    titleEmphasis: "without the waiting room.",
+    body: "From general consultations to cardiology, choose a doctor and reserve an appointment at a time that works for you. Bring any previous reports, if available.",
     primaryCta: "Book an Appointment",
     secondaryCta: "Meet Our Doctors",
     callCta: "Call clinic"
@@ -70,7 +70,7 @@ const CareWellData = {
       id: "general",
       title: "General Consultation",
       specialty: "General Physician",
-      text: "Fever, cold, BP, sugar, aur roz ke health issues ke liye OPD.",
+      text: "Consultations for fever, colds, blood pressure, diabetes, and other common health concerns.",
       icon: "stethoscope"
     },
     {
@@ -84,7 +84,7 @@ const CareWellData = {
       id: "dermatology",
       title: "Dermatology",
       specialty: "Dermatologist",
-      text: "Skin allergy, acne, rashes. Photos kheench ke dikhana optional hai, doctor dekhega.",
+      text: "Consultations for skin allergies, acne, and rashes. You may share photos with your doctor if helpful.",
       icon: "sun"
     },
     {
@@ -98,7 +98,7 @@ const CareWellData = {
       id: "gynecology",
       title: "Gynecology",
       specialty: "Gynecologist",
-      text: "Periods, pregnancy consult, aur women's health. Private OPD room hai.",
+      text: "Private consultations for menstrual concerns, pregnancy, and women's health.",
       icon: "user"
     },
     {
@@ -128,7 +128,7 @@ const CareWellData = {
       experienceYears: 14,
       languages: ["Hindi", "English", "Gujarati"],
       fee: 900,
-      bio: "BP follow-up, ECG review, aur heart-risk counselling. Emergency chest pain pe seedha ER jao."
+      bio: "Blood pressure follow-ups, ECG reviews, and cardiac risk consultations. For chest pain emergencies, go to the nearest emergency department."
     },
     {
       id: "meera-iyer",
@@ -148,7 +148,7 @@ const CareWellData = {
       experienceYears: 12,
       languages: ["Hindi", "English", "Gujarati"],
       fee: 800,
-      bio: "Knee pain, sports sprain, aur back pain. Purani X-ray ya MRI ho to file saath rakho."
+      bio: "Consultations for knee and back pain, sports injuries, and sprains. Please bring any previous X-rays or MRI reports."
     },
     {
       id: "neha-kulkarni",
@@ -158,7 +158,7 @@ const CareWellData = {
       experienceYears: 10,
       languages: ["Hindi", "English", "Marathi"],
       fee: 800,
-      bio: "Antenatal visit, period problems, aur routine women's health check."
+      bio: "Antenatal care, menstrual health, and routine women's health consultations."
     },
     {
       id: "sameer-khan",
@@ -168,7 +168,7 @@ const CareWellData = {
       experienceYears: 8,
       languages: ["Hindi", "English", "Urdu"],
       fee: 600,
-      bio: "Fever, vaccines, aur growth. Bacche ka weight aur vaccination card ready rakhna."
+      bio: "Care for childhood illnesses, vaccinations, and growth. Please bring your child's vaccination card."
     }
   ],
   steps: [
@@ -345,7 +345,7 @@ const doctorExtras = {
     reviewCount: 126,
     reviews: [
       { name: "Ritu S.", text: "BP follow-up was clear and thorough. Next appointment slot was also suggested." },
-      { name: "Aman K.", text: "Fever ka plan simple words mein samjhaya." }
+      { name: "Aman K.", text: "The doctor explained my fever treatment plan in simple terms." }
     ]
   },
   "vikram-shah": {
@@ -369,7 +369,7 @@ const doctorExtras = {
     rating: 4.7,
     reviewCount: 141,
     reviews: [
-      { name: "Neha V.", text: "Allergy ka reason samajh aa gaya. Cream ka naam likh diya." }
+      { name: "Neha V.", text: "I understood what was causing my allergy, and the doctor wrote down the cream name." }
     ]
   },
   "arjun-patel": {
@@ -381,7 +381,7 @@ const doctorExtras = {
     rating: 4.6,
     reviewCount: 77,
     reviews: [
-      { name: "Rohit D.", text: "Knee pain ke liye Bhiwadi branch pe same-week slot mila." }
+      { name: "Rohit D.", text: "I found an appointment for my knee pain at the Bhiwadi branch that same week." }
     ]
   },
   "neha-kulkarni": {
@@ -393,7 +393,7 @@ const doctorExtras = {
     rating: 4.8,
     reviewCount: 110,
     reviews: [
-      { name: "Kavita J.", text: "Jaipur OPD mein wait kam tha. Private room tha." }
+      { name: "Kavita J.", text: "The Jaipur clinic had short wait times and a private consultation room." }
     ]
   },
   "sameer-khan": {
@@ -405,7 +405,7 @@ const doctorExtras = {
     rating: 4.9,
     reviewCount: 156,
     reviews: [
-      { name: "Imran Q.", text: "Bacche ka fever same day dekh liya. Vaccine card note ho gaya." }
+      { name: "Imran Q.", text: "My child was seen for a fever the same day, and the vaccination card was updated." }
     ]
   }
 };
@@ -428,8 +428,8 @@ CareWellData.doctors.push(
     fee: 350,
     rating: 4.5,
     reviewCount: 84,
-    bio: "Tooth pain, filling, aur scaling. X-ray clinic mein ho sakta hai.",
-    reviews: [{ name: "Sana A.", text: "Pain ka slot jaldi mil gaya. Bill fee card jitni thi." }]
+    bio: "Dental consultations for tooth pain, fillings, and cleaning. X-rays are available at the clinic.",
+    reviews: [{ name: "Sana A.", text: "I got an appointment for my tooth pain quickly, and the bill matched the listed fee." }]
   },
   {
     id: "leela-nair",
@@ -446,7 +446,7 @@ CareWellData.doctors.push(
     fee: 650,
     rating: 4.7,
     reviewCount: 91,
-    bio: "Ear pain, sinus, aur throat infection. Hearing complaint ho to purani report lao.",
+    bio: "Consultations for ear pain, sinus conditions, and throat infections. Please bring any previous hearing reports.",
     reviews: [{ name: "Manish G.", text: "Sinus diagnosis was clear and non-invasive. No pressure for surgery." }]
   }
 );
@@ -456,7 +456,7 @@ CareWellData.services.push(
     id: "dental",
     title: "Dental",
     specialty: "Dentist",
-    text: "Tooth pain, filling, aur scaling. Bhiwadi branch pe Dr. Jain.",
+    text: "Dental care for tooth pain, fillings, and cleaning with Dr. Jain at the Bhiwadi branch.",
     icon: "smile"
   },
   {
@@ -514,7 +514,7 @@ CareWellData.records = {
       plan: "Starter",
       price: 1499,
       period: "per month",
-      subtitle: "Single-doctor & small clinics ke liye",
+      subtitle: "For independent practitioners and small clinics",
       features: [
         "Live OPD Token System",
         "WhatsApp Auto-Booking",
@@ -529,7 +529,7 @@ CareWellData.records = {
       plan: "Clinic Pro",
       price: 2999,
       period: "per month",
-      subtitle: "Sabse popular · Multi-specialty clinics",
+      subtitle: "Most popular · Multi-specialty clinics",
       features: [
         "Everything in Starter",
         "AI Calling (Missed Call Recovery)",

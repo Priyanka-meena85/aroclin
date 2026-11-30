@@ -218,7 +218,7 @@
                 + Add Doctor
               </button>
               <select id="admin-broadcast-filter" aria-label="Broadcast audience filter" class="h-9 px-2.5 rounded-xl border border-sky-200 bg-white text-xs font-semibold text-slate-700 outline-none">
-                <option value="Tomorrow Appointments">Kal ke Appointments</option>
+                <option value="Tomorrow Appointments">Tomorrow's appointments</option>
                 <option value="Sugar & BP Follow-up">Sugar / BP Patients</option>
                 <option value="Health Checkup Camp">₹999 Package Camp</option>
               </select>
@@ -234,32 +234,32 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="admin-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 40ms">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Bookings</span>
-              <p class="text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${totalToday}">${totalToday}</p>
-              <span class="text-xs text-tealbrand font-medium">Active: ${confirmedCount} &middot; Done: ${doneCount}</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's bookings</span>
+              <p class="metric-value text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${totalToday}">${totalToday}</p>
+              <span class="metric-note text-[11px] text-tealbrand font-medium"><span>Active: ${confirmedCount}</span><span>Done: ${doneCount}</span></span>
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 100ms">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Live No-Show Rate</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Live no-show rate</span>
               <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-3xl font-display font-bold text-tealbrand" data-count-to="${noShowPct}" data-count-suffix="%">${noShowPct}%</span>
-                <span class="text-xs line-through text-slate-400">Industry 15%</span>
+                <span class="metric-value text-3xl font-display font-bold text-tealbrand" data-count-to="${noShowPct}" data-count-suffix="%">${noShowPct}%</span>
+                <span class="text-[10px] whitespace-nowrap line-through text-slate-400">Industry: 15%</span>
               </div>
-              <span class="text-xs text-amber-600 font-medium">Peak No-Show: Mon 9-10 AM (Overbook +1)</span>
+              <span class="metric-note text-[10px] leading-4 text-amber-600 font-medium">Peak: Mon, 9–10 AM · overbook by 1</span>
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 160ms">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Live OPD Revenue</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's OPD revenue</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${liveTodayRevenue}" data-count-prefix="₹" data-count-format="in">₹${liveTodayRevenue.toLocaleString("en-IN")}</p>
               <span class="text-xs text-slate-500">UPI: ₹${appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100} &middot; Cash: ₹${Math.max(0, liveTodayRevenue - appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100).toLocaleString("en-IN")}</span>
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 220ms">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Projected Monthly Run-Rate</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Projected monthly revenue</span>
               <p class="text-3xl font-display font-bold text-tealbrand mt-1" data-count-to="${liveMonthlyProj}" data-count-prefix="₹" data-count-format="in">₹${liveMonthlyProj.toLocaleString("en-IN")}</p>
-              <span class="text-xs text-tealbrand font-medium">26 OPD working days</span>
+              <span class="metric-note text-[11px] text-tealbrand font-medium">Based on 26 clinic days</span>
             </div>
           </div>
 
@@ -609,7 +609,7 @@
               <p class="text-xs text-slate-500">Automated BP, Diabetes & Vaccination reminders to bring patients back</p>
             </div>
             <button type="button" onclick="window.CareWellAdmin.sendAllFollowups()" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
-              Send All Reminders via WhatsApp
+              Schedule All Dated Reminders
             </button>
           </div>
 
@@ -624,14 +624,40 @@
                   </div>
                   <p class="text-xs text-slate-600 mt-1">${escapeHtml(f.reason)}</p>
                 </div>
-                <button type="button" onclick="window.CareWellAdmin.sendSingleFollowup('${f.id}')" class="px-3.5 py-1.5 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-mint shrink-0">
-                  Send WhatsApp Reminder
-                </button>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <label class="text-[10px] font-semibold text-slate-500">Reminder date
+                    <input type="date" data-followup-date="${escapeHtml(f.id)}" value="${escapeHtml(f.dueDate || "")}" class="mt-1 block h-9 rounded-lg border border-sky-200 px-2 text-xs">
+                  </label>
+                  <button type="button" onclick="window.CareWellAdmin.sendSingleFollowup('${f.id}')" class="self-end px-3.5 py-2 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-mint shrink-0">
+                    Schedule WhatsApp Reminder
+                  </button>
+                </div>
               </div>
             `).join("")}
           </div>
         </div>
       `;
+    }
+
+    // Patient feedback is private and does not gate or alter Google review access.
+    else if (currentTab === "feedback") {
+      container.innerHTML = `<div class="py-8 text-center text-sm text-slate-500">Loading patient feedback…</div>`;
+      const localFeedback = readJson("carewell_private_feedback", []);
+      const renderFeedback = (items) => {
+        container.innerHTML = `
+          <section class="space-y-4">
+            <div><h3 class="font-display text-xl font-bold text-slate-900">Private Patient Feedback</h3><p class="mt-1 text-xs text-slate-500">Feedback shared privately with the clinic. Google review requests remain available to every patient.</p></div>
+            ${items.length ? items.map((item) => `
+              <article class="rounded-2xl border border-sky-100 bg-white p-4">
+                <div class="flex items-center justify-between"><strong>${Number(item.rating)}/5</strong><time class="text-xs text-slate-400">${escapeHtml(item.createdAt || "")}</time></div>
+                <p class="mt-2 whitespace-pre-wrap text-sm text-slate-700">${escapeHtml(item.comments || "No written comment")}</p>
+              </article>`).join("") : `<p class="rounded-2xl border border-dashed border-sky-200 p-8 text-center text-sm text-slate-500">No private feedback has been received.</p>`}
+          </section>`;
+      };
+      renderFeedback(localFeedback);
+      if (window.CareWellApi?.getToken()) {
+        window.CareWellApi.getPrivateFeedback().then((data) => renderFeedback(data.feedback || [])).catch(() => {});
+      }
     }
 
     // 7. REPORTS & ANALYTICS
@@ -814,7 +840,7 @@
         <div class="space-y-4">
           <div class="pb-3 border-b border-sky-100">
             <h3 class="font-display text-xl font-bold text-slate-900">Doctor Slot & Leave Control</h3>
-            <p class="text-xs text-slate-500">Block or unblock clinic slots when a doctor is unavailable ("Kal main nahi hu")</p>
+            <p class="text-xs text-slate-500">Block or reopen clinic slots when a doctor is unavailable.</p>
           </div>
 
           <div class="p-6 rounded-2xl border border-sky-100 bg-white max-w-lg space-y-4">
@@ -830,10 +856,10 @@
             </div>
             <div class="pt-2 flex gap-3">
               <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(true)" class="flex-1 h-11 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
-                "Kal Main Nahi Hu" (Full Day Band)
+                "Unavailable all day" (full-day closure)
               </button>
               <button type="button" onclick="window.CareWellAdmin.blockDoctorDay(false)" class="flex-1 h-11 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
-                Khol Do (Open Slots)
+                Reopen available slots
               </button>
             </div>
           </div>
@@ -1133,6 +1159,10 @@
       const a = appointments.find((x) => x.id === id);
       if (a) {
         a.status = newStatus;
+        if (newStatus === "done") {
+          a.completedAt = new Date().toISOString();
+          if (window.CareWellAutomation) window.CareWellAutomation.scheduleReviewRequest(a);
+        }
         writeJson("carewell_appointments", appointments);
         showToast(`Status updated to ${newStatus}`);
         renderTabContent();
@@ -1149,7 +1179,7 @@
           phone: a.phone,
           patient: a.patientName,
           kind: "Reminder",
-          text: `Reminder: Aapka appointment ${a.date} ko ${a.slot} baje schedule hai. Token No. ${a.tokenNo || 12}. Confirm: 1, Cancel: 2.`,
+          text: `Reminder: Your appointment is scheduled for ${a.date} at ${a.slot}. Token number: ${a.tokenNo || 12}. Reply 1 to confirm or 2 to cancel.`,
           status: "Delivered",
           createdAt: new Date().toISOString()
         });
@@ -1174,7 +1204,7 @@
         phone: "9811111111",
         patient: "Riya Sharma",
         kind: "Queue Alert",
-        text: `Reminder: Token No. ${qState.yourToken} - Agle 15 minutes mein aapka number aane wala hai!`,
+        text: `Reminder: Your turn is expected in approximately 15 minutes. Your token number is ${qState.yourToken}.`,
         status: "Delivered",
         createdAt: new Date().toISOString()
       });
@@ -1185,13 +1215,45 @@
     sendSingleFollowup(fId) {
       const followups = readJson("carewell_followups", []);
       const f = followups.find((x) => x.id === fId);
-      if (f) {
-        showToast(`WhatsApp follow-up reminder sent to ${f.patient}!`);
+      const dueDate = $(`[data-followup-date="${fId}"]`)?.value;
+      if (f && dueDate) {
+        f.dueDate = dueDate;
+        writeJson("carewell_followups", followups);
+        if (window.CareWellAutomation) {
+          window.CareWellAutomation.scheduleFollowup({
+            patientId: f.patientId || f.id,
+            patient: f.patient || f.patientName,
+            phone: f.phone,
+            reason: f.reason,
+            dueDate,
+            doctor: f.doctor
+          });
+        }
+        showToast(`Reminder scheduled for ${f.patient || f.patientName} on ${dueDate}.`);
+      } else {
+        showToast("Choose a reminder date first.");
       }
     },
 
     sendAllFollowups() {
-      showToast("All due follow-up reminders sent via WhatsApp!");
+      const followups = readJson("carewell_followups", []);
+      let scheduled = 0;
+      followups.forEach((f) => {
+        const dueDate = $(`[data-followup-date="${f.id}"]`)?.value || f.dueDate;
+        if (!dueDate || !window.CareWellAutomation) return;
+        f.dueDate = dueDate;
+        window.CareWellAutomation.scheduleFollowup({
+          patientId: f.patientId || f.id,
+          patient: f.patient || f.patientName,
+          phone: f.phone,
+          reason: f.reason,
+          dueDate,
+          doctor: f.doctor
+        });
+        scheduled += 1;
+      });
+      writeJson("carewell_followups", followups);
+      showToast(`${scheduled} follow-up reminder(s) scheduled.`);
     },
 
     blockDoctorDay(isBlock) {
@@ -1325,35 +1387,107 @@
               <select id="rep-pat-in" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
                 <option value="CW-2048">Riya Sharma (CW-2048)</option>
                 <option value="CW-1980">Suresh Sharma (CW-1980)</option>
+                <option value="CW-1988">Lata Sharma (CW-1988)</option>
+                <option value="CW-2210">Aarav Sharma (CW-2210)</option>
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Test Title</label>
               <input id="rep-title-in" type="text" placeholder="Lipid Profile / CBC" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
             </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1" for="rep-type-in">Report Type</label>
+              <select id="rep-type-in" class="h-9 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
+                <option>Blood Test</option><option>X-Ray</option><option>Imaging</option><option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1" for="rep-note-in">Patient note</label>
+              <input id="rep-note-in" type="text" maxlength="240" placeholder="Report uploaded by the clinic" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1" for="rep-file-in">PDF file (up to 15 MB)</label>
+              <input id="rep-file-in" type="file" accept="application/pdf,.pdf" required class="block w-full rounded-xl border border-sky-200 bg-white p-2 text-xs">
+            </div>
             <div class="pt-2 flex justify-end gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Attach Report</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Upload to Patient Portal</button>
             </div>
           </form>
         </div>
       `);
 
-      $("#form-upload-rep-admin")?.addEventListener("submit", (e) => {
+      $("#form-upload-rep-admin")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const patientId = $("#rep-pat-in").value;
         const name = $("#rep-title-in").value.trim();
+        const file = $("#rep-file-in")?.files?.[0];
+        if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) || file.size > 15 * 1024 * 1024) {
+          showToast("Choose a PDF file smaller than 15 MB.");
+          return;
+        }
+        const patient = (CareWellData.records?.family || []).find((member) => member.patientId === patientId);
+        let fileBase64 = "";
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = () => reject(new Error("Could not read the selected PDF."));
+            reader.readAsDataURL(file);
+          });
+          fileBase64 = dataUrl;
+        } catch (error) {
+          showToast(error.message);
+          return;
+        }
+        let serverReport = null;
+        if (window.CareWellApi?.getToken()) {
+          try {
+            const response = await window.CareWellApi.uploadReport({
+              patientId,
+              name,
+              type: $("#rep-type-in").value,
+              note: $("#rep-note-in").value.trim(),
+              fileName: file.name,
+              fileBase64
+            });
+            serverReport = response.report;
+          } catch (error) {
+            showToast(`Report upload failed: ${error.message}`);
+            return;
+          }
+        }
+        const id = serverReport?.id || `rep-${Date.now()}`;
+        if (!serverReport) {
+          try { await window.CareWellFiles.save(id, file); }
+          catch (error) { showToast(error.message || "Could not save this report on the device."); return; }
+        }
         const repList = readJson("carewell_reports", []);
-        repList.unshift({
-          id: `rep-${Date.now()}`,
+        const report = {
+          id,
           patientId,
           date: new Date().toISOString().split("T")[0],
-          type: "Blood Test",
+          type: $("#rep-type-in").value,
           name,
-          note: "Diagnostic correlation satisfactory"
-        });
+          note: $("#rep-note-in").value.trim() || "A new report is available in your Patient Portal.",
+          fileId: serverReport ? "" : id,
+          pdfUrl: serverReport?.pdfUrl || "",
+          fileName: file.name
+        };
+        repList.unshift(report);
         writeJson("carewell_reports", repList);
+        if (window.CareWellAutomation) {
+          window.CareWellAutomation.enqueueWhatsApp({
+            phone: patient?.phone || "",
+            patient: patient?.name || "Patient",
+            kind: "Lab Report Ready",
+            text: `CareWell Clinic: Your ${name} report is now available in your Patient Portal. Sign in to view or download the PDF.`,
+            dueAt: Date.now()
+          });
+        }
         closeModal();
-        showToast("Report attached to patient records!");
+        showToast(serverReport
+          ? "Report uploaded to the secure clinic portal. A patient notification is ready in the WhatsApp outbox."
+          : "Report saved on this device. Add a server login to share it across devices; a local notification is ready.");
         renderTabContent();
       });
     },
@@ -1406,7 +1540,7 @@
         const doctorId = $("#walkin-doctor")?.value || "ananya-rao";
         const reason = ($("#walkin-reason")?.value || "Walk-in OPD checkup").trim();
         if (patientName.length < 2 || phone.length !== 10) {
-          showToast("Valid patient name aur 10-digit mobile number enter karein.");
+          showToast("Enter a valid patient name and 10-digit mobile number.");
           return;
         }
         const today = new Date().toISOString().split("T")[0];
@@ -1452,7 +1586,7 @@
         phone: "All Camp Leads",
         patient: "Camp Invite",
         kind: "Health Camp",
-        text: `${title.trim()} — Register karein CareWell Clinic Camp, Pune par! Limited 100 slots.`,
+        text: `${title.trim()} — Register at CareWell Clinic, Camp, Pune. Limited to 100 places.`,
         status: "Broadcast Sent",
         createdAt: new Date().toISOString()
       });

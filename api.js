@@ -68,6 +68,38 @@
     async submitEnquiry(payload) {
       return request("/api/enquiries", { method: "POST", body: payload });
     },
+    async submitFeedback(payload) {
+      return request("/api/feedback", { method: "POST", body: payload });
+    },
+    async getPrivateFeedback() {
+      return request("/api/admin/feedback");
+    },
+    async uploadReport(payload) {
+      return request("/api/reports/upload", { method: "POST", body: payload });
+    },
+    async createPrescription(payload) {
+      return request("/api/prescriptions/create", { method: "POST", body: payload });
+    },
+    async scheduleWhatsApp(payload) {
+      return request("/api/automation/schedule", { method: "POST", body: payload });
+    },
+    async getPatientPortal(phone) {
+      return request(`/api/patient/${encodeURIComponent(phone)}/portal`);
+    },
+    async downloadReportFile(reportUrl, fileName = "lab-report.pdf") {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const response = await fetch(reportUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: "same-origin" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || `Report download failed (${response.status}).`);
+      }
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(blobUrl);
+    },
     async verifyOtp(phone, otp, name) {
       const data = await request("/api/auth/otp/verify", { method: "POST", body: { phone, otp, name } });
       if (data.token) this.setToken(data.token);
