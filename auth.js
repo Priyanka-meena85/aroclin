@@ -118,7 +118,7 @@
       localStorage.removeItem("carewell_doctor_auth_id");
       localStorage.removeItem("carewell_patient_auth");
       localStorage.removeItem("carewell_active_patient_user");
-      showToast("Aap successfully logout ho chuke hain.");
+      showToast("You have been logged out successfully.");
       window.CareWellAuth.renderHeaderAuth();
       if (window.location.pathname.includes("patient.html") ||
           window.location.pathname.includes("doctor.html") ||
@@ -174,7 +174,7 @@
         <div class="p-6 sm:p-8 space-y-5">
           <!-- 1. Role Selection Pills -->
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wider">Aapka Role Choose Karein:</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wider">Select Your Role:</label>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button type="button" data-role-btn="patient" class="py-2.5 px-2 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1 border ${
                 role === "patient"
@@ -216,7 +216,7 @@
             <button type="button" data-tab-btn="login" class="flex-1 py-2 text-xs font-bold rounded-lg transition inline-flex items-center justify-center gap-1.5 ${
               tab === "login" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
             }">
-              <span class="icon icon-key"></span> Login Karo
+              <span class="icon icon-key"></span> Log In
             </button>
             <button type="button" data-tab-btn="signup" class="flex-1 py-2 text-xs font-bold rounded-lg transition inline-flex items-center justify-center gap-1.5 ${
               tab === "signup" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
@@ -289,9 +289,9 @@
                 <input id="up-pat-pwd" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">Naya Digital Health ID (CW-XXXX) turant generate hoga.</p>
+            <p class="text-[11px] text-slate-500">A new Digital Health ID (CW-XXXX) will be generated instantly.</p>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
-              <span>Sign Up & Patient Portal Kholein</span>
+              <span>Sign Up &amp; Open Patient Portal</span>
               <span class="icon icon-check"></span>
             </button>
           </form>
@@ -361,7 +361,7 @@
                 <input id="up-doc-pin" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">Doctor OPD room register ho jayegi aur calendar mein jud jayegi.</p>
+            <p class="text-[11px] text-slate-500">Your OPD session will be registered and added to the clinic calendar.</p>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
               <span>Register Doctor & Open Workspace</span>
               <span class="icon icon-check"></span>
@@ -516,7 +516,7 @@
       const pwd = $("#up-pat-pwd", container)?.value;
 
       if (!name || !phone || phone.length !== 10) {
-        showToast("Kripya valid naam aur 10-digit mobile number daalein.");
+        showToast("Please enter a valid name and 10-digit mobile number.");
         return;
       }
 
@@ -583,7 +583,7 @@
       const pin = $("#up-doc-pin", container)?.value;
 
       if (!name) {
-        showToast("Doctor ka naam enter karein.");
+        showToast("Please enter the doctor's name.");
         return;
       }
 
@@ -629,7 +629,7 @@
       e.preventDefault();
       const key = $("#up-adm-key", container)?.value.trim();
       if (key !== "CAREWELL2026") {
-        showToast("Security Passcode galat hai! Use: CAREWELL2026");
+        showToast("Incorrect security passcode. Use: CAREWELL2026");
         return;
       }
       localStorage.setItem("carewell_admin_auth", "true");

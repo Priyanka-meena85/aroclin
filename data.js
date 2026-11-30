@@ -60,9 +60,9 @@ const CareWellData = {
     kicker: "Camp, Pune · OPD Monday to Saturday",
     title: "Sehat ka plan,",
     titleEmphasis: "bina waiting ke chakkar.",
-    body: "General Consultation se Cardiology tak. Doctor choose karo, slot lock karo, aur seedha clinic aao. Reports ho to saath le aana.",
-    primaryCta: "Appointment book karo",
-    secondaryCta: "Doctors dekho",
+    body: "From General Consultation to Cardiology. Choose a doctor, lock your slot, and walk straight in. Bring any prior reports if available.",
+    primaryCta: "Book an Appointment",
+    secondaryCta: "Meet Our Doctors",
     callCta: "Call clinic"
   },
   services: [
@@ -77,7 +77,7 @@ const CareWellData = {
       id: "cardiology",
       title: "Cardiology",
       specialty: "Cardiologist",
-      text: "Blood pressure, chest discomfort, aur heart check. Emergency ho to yahan wait mat karo.",
+      text: "Blood pressure, chest discomfort, and cardiac check-ups. For emergencies, go directly to the nearest ER — do not wait.",
       icon: "heart-pulse"
     },
     {
@@ -91,7 +91,7 @@ const CareWellData = {
       id: "orthopedics",
       title: "Orthopedics",
       specialty: "Orthopedics",
-      text: "Joint pain, sprain, back pain. X-ray pehle se hai to file saath lao.",
+      text: "Joint pain, sprain, and back pain. Please bring any existing X-ray or MRI files.",
       icon: "bone"
     },
     {
@@ -105,7 +105,7 @@ const CareWellData = {
       id: "pediatrics",
       title: "Pediatrics",
       specialty: "Pediatrician",
-      text: "Bacchon ka fever, vaccines, aur growth check. Vaccination card laana.",
+      text: "Child fever, vaccinations, and growth assessments. Please bring your child's vaccination card.",
       icon: "baby"
     }
   ],
@@ -118,7 +118,7 @@ const CareWellData = {
       experienceYears: 11,
       languages: ["Hindi", "English", "Marathi"],
       fee: 500,
-      bio: "Fever, diabetes, blood pressure, aur routine OPD. Plan simple words mein batati hain."
+      bio: "General physician for fever, diabetes, blood pressure, and routine OPD consultations. Treatment plans explained in clear, simple terms."
     },
     {
       id: "vikram-shah",
@@ -138,7 +138,7 @@ const CareWellData = {
       experienceYears: 9,
       languages: ["Hindi", "English", "Tamil"],
       fee: 700,
-      bio: "Allergy, acne, aur chronic skin issues. Jo cream chal rahi hai, naam likh ke laana."
+      bio: "Clinical dermatology covering allergies, acne, and chronic skin conditions. Please note the names of any creams or medications currently in use."
     },
     {
       id: "arjun-patel",
@@ -174,37 +174,37 @@ const CareWellData = {
   steps: [
     {
       icon: "stethoscope",
-      title: "Doctor choose karo",
-      text: "Specialty dekho aur jis doctor se milna hai, unka card select karo."
+      title: "Choose a Doctor",
+      text: "Browse by specialty and select the doctor you would like to consult."
     },
     {
       icon: "calendar-check",
-      title: "Din aur slot lo",
-      text: "Subah ya shaam ka time choose karo. Booked slot dubara nahi milega."
+      title: "Choose a Date & Slot",
+      text: "Choose a morning or evening slot. Each slot is locked immediately upon booking."
     },
     {
       icon: "map-pin",
-      title: "Clinic aao",
-      text: "Token number leke MG Road wali clinic aa jaana. 10 minute pehle pahunchna."
+      title: "Visit the Clinic",
+      text: "Arrive at the MG Road clinic with your token number. Please reach 10 minutes before your scheduled slot."
     }
   ],
   testimonials: [
     {
-      quote: "Dr. Rao ne BP ke numbers simple words mein samjhaye. Waiting bhi lamba nahi tha — token alert 15 min pehle WhatsApp par aa gaya.",
+      quote: "Dr. Rao explained my blood pressure readings in clear, simple terms. The wait was minimal — I received a WhatsApp alert 15 minutes before my token was called.",
       name: "Ritu S.",
       area: "Camp, Pune",
       visit: "General Consultation · BP Review",
       rating: 5
     },
     {
-      quote: "Bacche ke fever ke liye same-day slot mil gaya. Staff ne calmly bata diya kya laana hai, aur 7-day follow-up free tha.",
+      quote: "My child had a fever and we got a same-day slot. The staff calmly guided us on what to bring, and the 7-day follow-up was entirely free.",
       name: "Imran Q.",
       area: "Kondhwa, Pune",
       visit: "Pediatrics · Child Fever",
       rating: 5
     },
     {
-      quote: "Skin allergy ka consultation clear tha. Extra tests force nahi kiye, pehle history li. Swargate se aana worth it raha.",
+      quote: "The skin allergy consultation was thorough. No unnecessary tests were pushed — the doctor took a detailed history first. Well worth the visit from Swargate.",
       name: "Pooja M.",
       area: "Swargate, Pune",
       visit: "Dermatology · Skin Allergy",
@@ -303,34 +303,34 @@ const CareWellData = {
     }
   ],
   messages: {
-    name: "Naam likho, kam se kam 2 letters.",
-    phone: "Phone number 10 digits ka hona chahiye.",
-    doctor: "Doctor select karo.",
-    date: "Date choose karo.",
-    pastDate: "Past date pe booking nahi hogi.",
-    closed: "Is din clinic band rehti hai. Koi aur din choose karo.",
-    slot: "Ek time slot choose karo.",
-    clash: "Is time pe aapki ek booking pehle se hai.",
-    taken: "Yeh slot abhi book ho chuka hai. Doosra time lo.",
+    name: "Please enter your name (minimum 2 characters).",
+    phone: "Please enter a valid 10-digit mobile number.",
+    doctor: "Please select a doctor.",
+    date: "Please choose a date.",
+    pastDate: "Bookings cannot be made for past dates.",
+    closed: "The clinic is closed on this day. Please choose another date.",
+    slot: "Please select a time slot.",
+    clash: "You already have a booking at this time slot.",
+    taken: "This slot has just been booked. Please choose a different time.",
     saved: "Booking save ho gayi.",
     cancelled: "Booking cancel ho gayi.",
-    enquiryName: "Naam likho.",
-    enquiryPhone: "Phone number 10 digits ka hona chahiye.",
-    enquiryMessage: "Message thoda detail mein likho.",
-    enquirySaved: "Message save ho gaya. Clinic is number pe contact karegi.",
-    emptyBookings: "Abhi koi active booking nahi hai. Upar se slot choose karo.",
-    pickFirst: "Pehle doctor aur date choose karo.",
-    dayOver: "Is din ke saare slots nikal chuke hain. Kal ka din try karo.",
-    slotsOpen: "Aaj slot hai",
-    slotsFull: "Aaj ke slots full hain",
-    dayFinished: "Aaj ki OPD khatam",
-    closedToday: "Aaj band hai",
-    bookCta: "Slot book karo",
-    cancelCta: "Cancel karo",
+    enquiryName: "Please enter your name.",
+    enquiryPhone: "Please enter a valid 10-digit mobile number.",
+    enquiryMessage: "Please provide a brief message.",
+    enquirySaved: "Your message has been received. The clinic will contact you shortly.",
+    emptyBookings: "No active bookings found. Book a slot using the doctors section above.",
+    pickFirst: "Please select a doctor and date first.",
+    dayOver: "All slots for this day are taken. Please try the next available date.",
+    slotsOpen: "Slots available today",
+    slotsFull: "All slots full today",
+    dayFinished: "Today's OPD has ended",
+    closedToday: "Closed today",
+    bookCta: "Book a Slot",
+    cancelCta: "Cancel",
     filterAll: "All",
-    age: "Age number mein likho.",
-    problem: "Problem likho, taaki doctor pehle se jaane.",
-    rescheduled: "Appointment reschedule ho gayi."
+    age: "Please enter age as a number.",
+    problem: "Please describe your symptoms so the doctor can prepare in advance.",
+    rescheduled: "Your appointment has been rescheduled."
   }
 };
 
@@ -344,7 +344,7 @@ const doctorExtras = {
     rating: 4.8,
     reviewCount: 126,
     reviews: [
-      { name: "Ritu S.", text: "BP follow-up clear tha. Next slot bhi bata diya." },
+      { name: "Ritu S.", text: "BP follow-up was clear and thorough. Next appointment slot was also suggested." },
       { name: "Aman K.", text: "Fever ka plan simple words mein samjhaya." }
     ]
   },
@@ -357,7 +357,7 @@ const doctorExtras = {
     rating: 4.9,
     reviewCount: 98,
     reviews: [
-      { name: "Pooja M.", text: "ECG report line by line dekhi. Extra test force nahi kiya." }
+      { name: "Pooja M.", text: "ECG reviewed line by line. No unnecessary tests were ordered." }
     ]
   },
   "meera-iyer": {
@@ -447,7 +447,7 @@ CareWellData.doctors.push(
     rating: 4.7,
     reviewCount: 91,
     bio: "Ear pain, sinus, aur throat infection. Hearing complaint ho to purani report lao.",
-    reviews: [{ name: "Manish G.", text: "Sinus ka plan clear tha. Surgery ki baat force nahi ki." }]
+    reviews: [{ name: "Manish G.", text: "Sinus diagnosis was clear and non-invasive. No pressure for surgery." }]
   }
 );
 
@@ -500,7 +500,7 @@ CareWellData.records = {
     { patientId: "CW-2210", date: "2026-10-18", label: "Vaccine" }
   ],
   followups: [
-    { id: "fu-1", patient: "Suresh Sharma", phone: "9811111111", reason: "BP checkup ka 6 mahine ho gaye", due: "Is hafte" },
+    { id: "fu-1", patient: "Suresh Sharma", phone: "9811111111", reason: "BP follow-up due after 6 months", due: "This week" },
     { id: "fu-2", patient: "Aarav Sharma", phone: "9811111111", reason: "Vaccination reminder", due: "Next month" },
     { id: "fu-3", patient: "Lata Sharma", phone: "9811111111", reason: "Diabetes follow-up", due: "15 din" }
   ],
@@ -560,17 +560,17 @@ CareWellData.records = {
     {
       name: "Dr. Ramesh Gupta",
       clinic: "Gupta Orthopedic Clinic, Bhopal",
-      quote: "Pehle waiting room mein 15 log baithe rehte the, ab sirf 3-4 rehte hain. Patients bolte hain ghar se live token dekh ke aana bahut easy lagta hai.",
-      stat: "75% waiting room rush khatam",
-      beforeAfter: "Before: 90 min wait -> After: 15 min wait",
+      quote: "Our waiting room used to have 15 patients sitting at any time. Now it's down to 3–4. Patients tell us that checking the live token from home makes the whole visit far more convenient.",
+      stat: "75% reduction in waiting room congestion",
+      beforeAfter: "Before: 90 min wait → After: 15 min wait",
       avatar: "RG"
     },
     {
       name: "Dr. Priya Nair",
       clinic: "Nair Pediatrics, Kochi",
-      quote: "Missed calls recover hone laga, pehle hi mahine mein 40 naye patients add hue jo pehle phone nahi uthne ki wajah se doosre clinic chale jaate the.",
+      quote: "We started recovering missed calls immediately. Within the first month, 40 new patients were added who had previously gone to other clinics simply because nobody picked up the phone.",
       stat: "+40 patients/month recovered",
-      beforeAfter: "Before: 35% missed calls -> After: 92% booked",
+      beforeAfter: "Before: 35% missed calls → After: 92% booked",
       avatar: "PN"
     }
   ]

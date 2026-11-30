@@ -266,7 +266,7 @@ function renderHero() {
   $("#hero-call").href = `tel:+91${clinic.phone}`;
   const heroWa = $("#hero-whatsapp");
   if (heroWa) {
-    heroWa.href = whatsappUrl("Namaste CareWell Clinic, mujhe aaj ka OPD appointment slot book karna hai.");
+    heroWa.href = whatsappUrl("Hello, I would like to book an OPD appointment slot at CareWell Clinic.");
   }
 
   const fees = CareWellData.doctors.map((doctor) => doctor.fee);
@@ -294,7 +294,7 @@ function renderClinicStatus() {
   const status = $("#clinic-status");
   const copy = $("#next-slot-copy");
   if (isClosed(today)) {
-    status.textContent = "Sunday band hai";
+    status.textContent = "Closed on Sunday";
     const next = nextOpenDate(addDays(today, 1));
     copy.textContent = `Agli OPD ${formatDate(next)} ko subah ${formatSlot(CareWellData.clinic.slots[0])} se.`;
     return;
@@ -311,8 +311,8 @@ function renderClinicStatus() {
   const taken = takenSlots(sampleDoctor.id, today);
   const openSlot = future.find((slot) => !taken.has(slot));
   copy.textContent = openSlot
-    ? `${sampleDoctor.name} ke paas aaj ${formatSlot(openSlot)} ka slot abhi khali dikh raha hai.`
-    : "Aaj ke kuch slots book ho chuke hain. Doctor card se doosra time dekho.";
+    ? `${sampleDoctor.name} has a slot available today at ${formatSlot(openSlot)}.`
+    : "Some slots are booked today. Please check the doctor card for other available times.";
 }
 
 function renderServices() {
@@ -324,7 +324,7 @@ function renderServices() {
       <h3 class="mt-4 font-display text-2xl text-slate-950">${escapeHtml(service.title)}</h3>
       <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">${escapeHtml(service.text)}</p>
       <button type="button" data-jump-specialty="${escapeHtml(service.specialty)}" class="mt-5 inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-tealbrand hover:text-teal-700 transition">
-        Doctors dekho <span class="icon icon-arrow-right"></span>
+        Meet Our Doctors <span class="icon icon-arrow-right"></span>
       </button>
     </article>`).join("");
 }
@@ -385,7 +385,7 @@ function nextSlotLabel(doctor) {
     }
     cursor = addDays(cursor, 1);
   }
-  return "Koi slot nahi";
+  return "No slots available";
 }
 
 function filteredDoctors() {
@@ -701,13 +701,13 @@ function renderVisit() {
       <dt class="font-semibold text-slate-700">${escapeHtml(row.days)}</dt>
       <dd class="font-medium text-slate-800 text-right">${escapeHtml(row.time)}</dd>
     </div>`).join(""));
-  $("#emergency-note").textContent = "Emergency symptoms — chest pain, saans ki takleef, heavy bleeding — pe clinic ka wait mat karo. Nearest emergency service use karo.";
+  $("#emergency-note").textContent = "For emergency symptoms — chest pain, difficulty breathing, or heavy bleeding — do not wait for a clinic slot. Proceed immediately to the nearest emergency service.";
   const tel = `tel:+91${clinic.phone}`;
   $("#visit-call").href = tel;
   $("#emergency-call").href = tel;
   $("#emergency-float").href = tel;
-  $("#visit-whatsapp").href = whatsappUrl("Namaste, mujhe CareWell Clinic ke OPD hours ke baare mein jaanna hai.");
-  $("#wa-float").href = whatsappUrl("Namaste, CareWell Clinic se baat karni hai.");
+  $("#visit-whatsapp").href = whatsappUrl("Hello, I would like to know more about CareWell Clinic's OPD hours.");
+  $("#wa-float").href = whatsappUrl("Hello, I would like to get in touch with CareWell Clinic.");
   $("#visit-maps").href = clinic.mapsUrl;
 }
 
@@ -1008,8 +1008,8 @@ function showBookingSuccess(row) {
         <span class="text-[10px] font-semibold text-tealbrand">Auto-Sent</span>
       </div>
       <div class="rounded-xl bg-white p-3 shadow-2xs border border-sky-100 leading-relaxed text-slate-800">
-        <strong>${escapeHtml(clinicLabel)}:</strong> Namaste ${escapeHtml(row.patientName)}, Token No. <strong>${escapeHtml(row.tokenNo || "12")}</strong> confirm hai. ${escapeHtml(docLabel)} · ${escapeHtml(formatDate(row.date))} ${escapeHtml(formatSlot(row.slot))}.<br>
-        <span class="text-tealbrand font-semibold">Confirm: 1 likhe, Cancel: 2 likhe.</span>
+        <strong>${escapeHtml(clinicLabel)}:</strong> Dear ${escapeHtml(row.patientName)}, your Token No. <strong>${escapeHtml(row.tokenNo || "12")}</strong> is confirmed. ${escapeHtml(docLabel)} · ${escapeHtml(formatDate(row.date))} ${escapeHtml(formatSlot(row.slot))}.<br>
+        <span class="text-tealbrand font-semibold">Reply 1 to confirm, 2 to cancel.</span>
       </div>`;
   }
   $("#booking-form-view").hidden = true;
@@ -1139,7 +1139,7 @@ function submitBooking(event) {
   const paymentMode = document.querySelector('input[name="payment-mode"]:checked')?.value || "Pay at Clinic";
   const consentChecked = $("#patient-consent") ? $("#patient-consent").checked : true;
 
-  if (!consentChecked) return setBookingError("Kripya Data Privacy Consent checkbox tick karein.");
+  if (!consentChecked) return setBookingError("Please tick the Data Privacy Consent checkbox to proceed.");
 
   if (patientName.length < 2) return setBookingError(messages.name);
   if (!validPhone(phone)) return setBookingError(messages.phone);
@@ -1365,9 +1365,9 @@ function bindStepperEvents() {
     if (_bookingStep === 1) {
       // Validate step 1: doctor and slot
       const doctorId = $("#patient-doctor")?.value;
-      if (!doctorId || !doctorById(doctorId)) return showToast("Kripya doctor chunein.");
-      if (!$("#patient-date")?.value) return showToast("Kripya date chunein.");
-      if (!state.selectedSlot) return showToast("Kripya ek slot chunein.");
+      if (!doctorId || !doctorById(doctorId)) return showToast("Please select a doctor.");
+      if (!$("#patient-date")?.value) return showToast("Please choose a date.");
+      if (!state.selectedSlot) return showToast("Please select a time slot.");
       setBookingError("");
       goBookingStep(2);
       setTimeout(() => $("#patient-name")?.focus(), 50);
@@ -1400,7 +1400,7 @@ function bindStepperEvents() {
   sendOtpBtn?.addEventListener("click", () => {
     const phone = phoneDigits($("#patient-phone")?.value || "");
     if (!validPhone(phone)) {
-      showToast("Pehle valid phone number daalein.");
+      showToast("Please enter a valid phone number first.");
       return;
     }
     if (sendOtpBtn) sendOtpBtn.textContent = "Sent!";
@@ -1417,14 +1417,14 @@ function bindStepperEvents() {
     if (otpInput.value.trim() === "4289") {
       _otpVerified = true;
       if (otpStatus) {
-        otpStatus.textContent = "Phone verified! Booking confirm kar sakte hain.";
+        otpStatus.textContent = "Phone verified. You may now confirm your booking.";
         otpStatus.classList.remove("hidden");
         otpStatus.className = "mt-1.5 text-[11px] font-semibold text-tealbrand";
       }
     } else if (otpInput.value.length === 4) {
       _otpVerified = false;
       if (otpStatus) {
-        otpStatus.textContent = "Galat OTP. Demo mein 4289 enter karein.";
+        otpStatus.textContent = "Incorrect OTP. Please enter 4289 for the demo.";
         otpStatus.classList.remove("hidden");
         otpStatus.className = "mt-1.5 text-[11px] font-semibold text-red-600";
       }
@@ -1673,7 +1673,7 @@ function bindEvents() {
   const applyDemoClinic = (rawName) => {
     const clean = (rawName || "").trim();
     if (!clean) {
-      showToast("Kripya apne clinic ka naam likhein.");
+      showToast("Please enter your clinic name.");
       $("#demo-clinic-name")?.focus();
       return;
     }
@@ -1718,27 +1718,27 @@ function bindEvents() {
       $("#hero-primary").textContent = isEn ? "Book Appointment" : CareWellData.hero.primaryCta;
       $("#hero-secondary").textContent = isEn ? "View Doctors" : CareWellData.hero.secondaryCta;
       const h2Services = document.querySelector("#services h2");
-      if (h2Services) h2Services.textContent = isEn ? "How can we help you?" : "Kaunsi madad chahiye?";
+      if (h2Services) h2Services.textContent = "How can we help you?";
       const h2Doctors = document.querySelector("#doctors h2");
-      if (h2Doctors) h2Doctors.textContent = isEn ? "Choose your doctor" : "Kis doctor se milna hai?";
+      if (h2Doctors) h2Doctors.textContent = "Choose Your Doctor";
       const h2Queue = document.querySelector("#queue h2");
-      if (h2Queue) h2Queue.textContent = isEn ? "Live OPD Token Status" : "Queue abhi kahan hai?";
+      if (h2Queue) h2Queue.textContent = "Live OPD Token Status";
       const h2Bookings = document.querySelector("#bookings h2");
-      if (h2Bookings) h2Bookings.textContent = isEn ? "Your Appointments" : "Aapki appointments";
+      if (h2Bookings) h2Bookings.textContent = "Your Appointments";
       const h2Steps = document.querySelector("#steps h2");
-      if (h2Steps) h2Steps.textContent = isEn ? "Three simple steps, then visit." : "Teeno steps, phir clinic.";
+      if (h2Steps) h2Steps.textContent = "Three simple steps, then visit.";
       const h2Stories = document.querySelector("#stories h2");
-      if (h2Stories) h2Stories.textContent = isEn ? "What our patients say." : "Jo log aake gaye, unki baat.";
+      if (h2Stories) h2Stories.textContent = "What our patients say.";
       const h2Faq = document.querySelector("#faq h2");
       if (h2Faq) h2Faq.textContent = "Everything you need to know";
       const h2Visit = document.querySelector("#visit h2");
-      if (h2Visit) h2Visit.textContent = isEn ? "Where is the clinic?" : "Clinic kahan hai?";
+      if (h2Visit) h2Visit.textContent = "Where is the clinic?";
       const opdLabel = document.querySelector("#home aside p.text-sm.font-semibold");
-      if (opdLabel) opdLabel.textContent = isEn ? "Today's OPD" : "Aaj ki OPD";
+      if (opdLabel) opdLabel.textContent = "Today's OPD";
       const opdBtn = document.querySelector("#home aside button[data-open-booking]");
-      if (opdBtn) opdBtn.textContent = isEn ? "Book a slot at this clinic" : "Isi clinic ka slot lo";
+      if (opdBtn) opdBtn.textContent = "Book a Slot at This Clinic";
       document.querySelectorAll("#service-grid button[data-jump-specialty]").forEach((b) => {
-        b.innerHTML = `${isEn ? "View Doctors" : "Doctors dekho"} <span class="icon icon-arrow-right"></span>`;
+        b.innerHTML = `Meet Our Doctors <span class="icon icon-arrow-right"></span>`;
       });
     };
     if (currentLang === "en") applyLang("en");
@@ -1787,7 +1787,7 @@ function renderPricing() {
           ? "bg-tealbrand text-white hover:bg-[#083D54] shadow-sm"
           : "border border-sky-200 bg-white text-tealbrand hover:bg-mint"
       }">
-        3-Day Setup Start Karein
+        Start 3-Day Setup
       </button>
     </article>
   `).join("");

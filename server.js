@@ -56,7 +56,7 @@ function checkRateLimit(ip, maxRequests = 80, windowMs = 60000) {
   const now = Date.now();
   const record = rateLimits.get(ip) || { count: 0, expiresAt: now + windowMs, lockedUntil: 0 };
   if (record.lockedUntil > now) {
-    return { allowed: false, error: "Rate limit: Bahut saare requests. Kripya thoda intezaar karein." };
+    return { allowed: false, error: "Too many requests. Please wait a moment and try again." };
   }
   if (now > record.expiresAt) {
     record.count = 1;
@@ -574,7 +574,7 @@ const server = http.createServer(async (req, res) => {
       const { phone, otp, name } = await parseJsonBody(req);
       const session = otpSessions.get(phone);
       if (otp !== "4289" && (!session || session.otp !== otp || Date.now() > session.expiresAt)) {
-        return sendJson(res, 401, { error: "Invalid ya expired OTP. Kripya 4289 use karein." });
+        return sendJson(res, 401, { error: "Invalid or expired OTP. Please use demo OTP: 4289." });
       }
 
       // Check or create patient
@@ -611,7 +611,7 @@ const server = http.createServer(async (req, res) => {
       const { doctorId, password, pin } = await parseJsonBody(req);
       const doctor = db.doctors.find((d) => d.id === doctorId);
       if (!doctor) {
-        return sendJson(res, 404, { error: "Doctor record nahi mila" });
+        return sendJson(res, 404, { error: "Doctor record not found." });
       }
       // Demo password / PIN acceptance ("1234" or "doctor2026")
       if (pin !== "1234" && password !== "doctor2026" && password !== "doctor123") {
@@ -685,7 +685,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 403, { error: "Forbidden: Cannot modify another doctor's leave status." });
     }
     const doctor = db.doctors.find((d) => d.id === docId);
-    if (!doctor) return sendJson(res, 404, { error: "Doctor nahi mila" });
+    if (!doctor) return sendJson(res, 404, { error: "Doctor not found." });
 
     doctor.isOnLeave = !doctor.isOnLeave;
     saveDb();
@@ -701,7 +701,7 @@ const server = http.createServer(async (req, res) => {
     const docId = pathname.split("/")[3];
     const date = parsedUrl.query.date || new Date().toISOString().split("T")[0];
     const doctor = db.doctors.find((d) => d.id === docId);
-    if (!doctor) return sendJson(res, 404, { error: "Doctor nahi mila" });
+    if (!doctor) return sendJson(res, 404, { error: "Doctor not found." });
 
     // Standard slots
     const standardSlots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30"];
@@ -736,14 +736,14 @@ const server = http.createServer(async (req, res) => {
       const { doctorId, date, slot, patientName, patientPhone, age, gender, problem, paymentMode } = payload;
 
       if (!doctorId || !date || !slot || !patientName || !patientPhone) {
-        return sendJson(res, 400, { error: "Doctor, Date, Slot, Name, aur 10-digit Phone sabhi zaroori hain." });
+        return sendJson(res, 400, { error: "Doctor, date, slot, name, and a 10-digit phone number are all required." });
       }
 
       const doctor = db.doctors.find((d) => d.id === doctorId);
-      if (!doctor) return sendJson(res, 404, { error: "Doctor nahi mila" });
+      if (!doctor) return sendJson(res, 404, { error: "Doctor not found." });
 
       if (doctor.isOnLeave) {
-        return sendJson(res, 409, { error: `Dr. ${doctor.name} is din leave par hain. Kripya doosri date ya doctor chunein.` });
+        return sendJson(res, 409, { error: `Dr. ${doctor.name} is on leave today. Please choose a different date or doctor.` });
       }
 
       // Concurrency check: Atomic Slot Lock
@@ -802,7 +802,7 @@ const server = http.createServer(async (req, res) => {
       saveDb();
 
       // Simulated WhatsApp & SMS Dispatch
-      const waMessage = `Namaste ${patientName}! CareWell Clinic me ${doctor.name} se aapki booking confirm ho gayi hai. Booking ID: ${bookingId}, Token No: ${tokenNo}, Date: ${date}, Time: ${slot}. Confirm ke liye 1, Cancel ke liye 2 likhein.`;
+      const waMessage = `Hello ${patientName}! Your appointment at CareWell Clinic with ${doctor.name} is confirmed. Booking ID: ${bookingId}, Token No: ${tokenNo}, Date: ${date}, Time: ${slot}. Reply 1 to confirm, 2 to cancel.`;
 
       return sendJson(res, 201, {
         success: true,
@@ -821,7 +821,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/appointments/") && pathname.endsWith("/cancel") && req.method === "POST") {
     const aptId = pathname.split("/")[3];
     const apt = db.appointments.find((a) => a.id === aptId);
-    if (!apt) return sendJson(res, 404, { error: "Appointment nahi mila" });
+    if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
 
     apt.status = "cancelled";
     saveDb();
@@ -840,14 +840,14 @@ const server = http.createServer(async (req, res) => {
       const aptId = pathname.split("/")[3];
       const { newDate, newSlot } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => a.id === aptId);
-      if (!apt) return sendJson(res, 404, { error: "Appointment nahi mila" });
+      if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
 
       // Check slot availability
       const clash = db.appointments.find(
         (a) => a.id !== aptId && a.doctorId === apt.doctorId && a.date === newDate && a.slot === newSlot && a.status !== "cancelled"
       );
       if (clash) {
-        return sendJson(res, 409, { error: "Naya slot already full hai. Kripya doosra time chunein." });
+        return sendJson(res, 409, { error: "The requested slot is no longer available. Please choose a different time." });
       }
 
       apt.date = newDate;
@@ -906,7 +906,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         success: true,
         doctorId: docId,
-        alert: `Doctor ${db.queues[docId].delayMinutes} min late hain. Auto notification sent to waiting patients.`
+        alert: `Doctor is running ${db.queues[docId].delayMinutes} minute(s) late. Waiting patients have been notified automatically.`
       });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -926,7 +926,7 @@ const server = http.createServer(async (req, res) => {
     }
     const patient = db.patients.find((p) => p.phone === phone);
     if (!patient) {
-      return sendJson(res, 404, { error: "Patient record nahi mila" });
+      return sendJson(res, 404, { error: "Patient record not found." });
     }
 
     const patientApts = db.appointments.filter((a) => a.patientPhone === phone);
@@ -948,10 +948,10 @@ const server = http.createServer(async (req, res) => {
       const phone = pathname.split("/")[2];
       const { name, relation, age } = await parseJsonBody(req);
       const patient = db.patients.find((p) => p.phone === phone);
-      if (!patient) return sendJson(res, 404, { error: "Patient nahi mila" });
+      if (!patient) return sendJson(res, 404, { error: "Patient not found." });
 
       if ((patient.familyMembers || []).length >= 4) {
-        return sendJson(res, 400, { error: "Maximum 4 family members allowed hain." });
+        return sendJson(res, 400, { error: "A maximum of 4 family members are allowed per account." });
       }
 
       const newMember = {
@@ -982,7 +982,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/doctor/") && pathname.endsWith("/workspace") && req.method === "GET") {
     const docId = pathname.split("/")[2];
     const doctor = db.doctors.find((d) => d.id === docId);
-    if (!doctor) return sendJson(res, 404, { error: "Doctor record nahi mila" });
+    if (!doctor) return sendJson(res, 404, { error: "Doctor record not found." });
 
     const todayIso = new Date().toISOString().split("T")[0];
     const appointments = db.appointments.filter((a) => a.doctorId === docId);
@@ -1045,7 +1045,7 @@ const server = http.createServer(async (req, res) => {
     if (!claims) return;
     const rxId = pathname.split("/")[3];
     const rx = db.prescriptions.find((r) => r.id === rxId);
-    if (!rx) return sendJson(res, 404, { error: "Prescription nahi mila" });
+    if (!rx) return sendJson(res, 404, { error: "Prescription not found." });
     if (claims.role === "patient" && rx.patientId !== claims.patientId) {
       return sendJson(res, 403, { error: "Forbidden: Cannot view another patient's prescription." });
     }
@@ -1098,7 +1098,7 @@ const server = http.createServer(async (req, res) => {
       const { appointmentId, targetDoctorId } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => a.id === appointmentId);
       const targetDoc = db.doctors.find((d) => d.id === targetDoctorId);
-      if (!apt || !targetDoc) return sendJson(res, 404, { error: "Appointment ya Target Doctor nahi mila" });
+      if (!apt || !targetDoc) return sendJson(res, 404, { error: "Appointment or target doctor not found." });
 
       apt.doctorId = targetDoc.id;
       apt.doctorName = targetDoc.name;
@@ -1127,7 +1127,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           status: "confirmed",
-          reply: `Thank You! Booking ${apt.id} is Confirmed. Token No. ${apt.tokenNo}. Kripya 15 min pehle clinic pahuchein.`
+          reply: `Your appointment ${apt.id} is confirmed. Token No. ${apt.tokenNo}. Please arrive 15 minutes before your scheduled time.`
         });
       } else if (replyText.trim() === "2") {
         apt.status = "cancelled";
