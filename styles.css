@@ -57,37 +57,72 @@ main section h2 {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     border-top: 1px solid #dbeafe;
     box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between;
-    gap: 0.5rem;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch !important;
+    gap: 0.375rem;
+  }
+
+  html.dark-mode #floating-cta-dock {
+    background: rgba(15, 34, 54, 0.96);
+    border-top-color: #1e3554;
   }
 
   #floating-cta-dock > #floating-ai-bot {
-    padding: 0.5rem 0.75rem;
-    min-height: 48px;
-    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.35rem 0.5rem;
+    gap: 0.35rem;
+    border-radius: 0.875rem;
     justify-content: center;
   }
 
+  #floating-cta-dock > #floating-ai-bot .relative.flex {
+    display: none;
+  }
+
+  #floating-cta-dock > #floating-ai-bot .text-left {
+    padding-right: 0;
+    min-width: 0;
+  }
+
+  #floating-cta-dock > #floating-ai-bot .text-left span:first-child {
+    font-size: 8px;
+  }
+
+  #floating-cta-dock > #floating-ai-bot .text-left span:last-child {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   #floating-cta-dock > div {
-    display: flex;
-    flex: 1 1 auto;
-    gap: 0.5rem;
+    display: contents !important;
   }
 
   #floating-cta-dock #emergency-float,
   #floating-cta-dock #wa-float {
-    min-height: 48px;
-    flex: 1 1 0%;
-    padding-left: 0.625rem;
-    padding-right: 0.625rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 0.4rem;
+    border-radius: 0.875rem;
+    font-size: 11px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    justify-content: center;
   }
 
   footer {
@@ -993,5 +1028,127 @@ html.dark-mode .crm-card-3d:hover {
     left: 0;
     top: 0;
     width: 100%;
+  }
+}
+
+/* =========================================================
+   PROFESSIONAL POLISH & MOBILE RESPONSIVENESS
+   ========================================================= */
+
+/* Ensure all form controls meet 44px minimum touch target on mobile */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="number"],
+  input[type="date"],
+  input[type="password"],
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  textarea {
+    min-height: 88px;
+  }
+
+  /* Portal section headings — tighter on small screens */
+  .portal-section-title {
+    font-size: 1.1rem;
+  }
+
+  /* Prevent booking modal sheet from going edge-to-edge on small phones */
+  #booking-sheet {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+/* Professional table: zebra striping for readability in portals */
+.pro-table tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+.pro-table tbody tr:hover {
+  background-color: #f0f7ff;
+}
+html.dark-mode .pro-table tbody tr:nth-child(even) {
+  background-color: #0d192b;
+}
+html.dark-mode .pro-table tbody tr:hover {
+  background-color: #0f2236;
+}
+
+/* Professional status badge — consistent pill across all portals */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.status-confirmed { background: #dcfce7; color: #166534; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+.status-pending   { background: #fef9c3; color: #854d0e; }
+html.dark-mode .status-confirmed { background: rgba(22,101,52,0.25); color: #86efac; }
+html.dark-mode .status-cancelled { background: rgba(153,27,27,0.25); color: #fca5a5; }
+html.dark-mode .status-pending   { background: rgba(133,77,14,0.25); color: #fde68a; }
+
+/* Formal divider used in footers and section breaks */
+hr.formal-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+html.dark-mode hr.formal-divider {
+  border-top-color: #1e3554;
+}
+
+/* Professional focus ring — consistent across the entire app */
+:focus-visible {
+  outline: 2px solid #0b4f6c;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip-link visibility for keyboard/screen-reader users */
+.sr-only:focus,
+.sr-only:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: #0b4f6c;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  z-index: 100;
+}
+
+/* Print: prescription & report clean output */
+@media print {
+  header, footer, nav,
+  #floating-cta-dock,
+  #booking-modal,
+  button:not(.print-visible),
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+
+  .print-block {
+    display: block !important;
+  }
+
+  a[href]::after {
+    content: none !important;
   }
 }

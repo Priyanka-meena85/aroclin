@@ -242,40 +242,49 @@ const CareWellData = {
   ],
   faqs: [
     {
+      cat: "Booking",
       q: "Do I need an appointment for walk-in?",
       a: "Walk-in patients are welcome, par online/WhatsApp slot lene se aapko live token milta hai aur 2 ghante waiting room mein nahi baithna padta."
     },
     {
+      cat: "Clinic",
       q: "Is parking available at the clinic?",
       a: "Haan, 214 MG Road, Camp clinic ke bahar dedicated two-wheeler aur car parking space available hai."
     },
     {
+      cat: "Fees",
       q: "Do you take UPI / Insurance?",
       a: "Haan, hum UPI (GPay, PhonePe, Paytm), Cards aur Cash accept karte hain. OPD bills aur digital prescriptions insurance reimbursement ke liye valid hain."
     },
     {
+      cat: "Booking",
       q: "Appointment kaise book karun?",
       a: "Doctor choose karo, 10 digit mobile number daalo, date aur slot select karo. Token aur WhatsApp confirmation turant milta hai."
     },
     {
-      q: "Fees kitni hai?",
-      a: "Consultation fee doctor card pe likhi hai. Tests alag se hote hain. Payment clinic desk pe hota hai."
+      cat: "Fees",
+      q: "Fees kitni hai aur follow-up free hai kya?",
+      a: "Consultation fee doctor card pe likhi hai (₹350 se shuru). Same complaint ke liye 7 din ke andar follow-up bilkul free (₹0) hota hai."
     },
     {
+      cat: "Clinic",
       q: "Reports laani padengi?",
       a: "Purani reports, medicine strip, aur vaccination card ho to saath le aao. Nahi hai to bhi OPD ho sakti hai."
     },
     {
-      q: "Booking cancel kaise hogi?",
-      a: "Bookings section mein apni booking dekho aur Cancel karo dabao. Slot wapas list mein aa jayega."
+      cat: "Booking",
+      q: "Booking cancel ya reschedule kaise hogi?",
+      a: "Bookings section ya Patient Portal mein apni booking dekho aur Cancel/Slot Change dabao. WhatsApp par '2' bhejkar bhi cancel kar sakte hain."
     },
     {
+      cat: "Clinic",
       q: "Sunday ko clinic khuli hai?",
-      a: "Sunday band rehti hai. Monday se Saturday, subah 9 se 1 aur shaam 4 se 7."
+      a: "Sunday band rehti hai. Monday se Saturday, subah 9 se 1 aur shaam 4 se 7. Emergency ke liye 24/7 AI Receptionist aur Emergency Call active hai."
     },
     {
+      cat: "Clinic",
       q: "Emergency mein kya karun?",
-      a: "Chest pain, saans ki takleef, heavy bleeding, ya bacche ka serious illness ho to clinic ka slot wait mat karo. Nearest emergency service use karo."
+      a: "Chest pain, saans ki takleef, heavy bleeding, ya bacche ka serious illness ho to clinic ka slot wait mat karo. Turant Emergency Call dabao ya nearest ER jaayein."
     }
   ],
   messages: {

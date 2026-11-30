@@ -917,7 +917,13 @@ const server = http.createServer(async (req, res) => {
   // 5. PATIENT PORTAL & FAMILY MEMBERS (Strict BOLA Protection)
   // ===============================================================
   if (pathname.startsWith("/api/patient/") && pathname.endsWith("/portal") && req.method === "GET") {
+    const claims = requireAuth(req, res, ["patient", "doctor", "admin", "receptionist"]);
+    if (!claims) return;
     const phone = pathname.split("/")[2];
+    // BOLA: patients may only fetch their own record
+    if (claims.role === "patient" && claims.phone !== phone) {
+      return sendJson(res, 403, { error: "Forbidden: Cannot view another patient's record." });
+    }
     const patient = db.patients.find((p) => p.phone === phone);
     if (!patient) {
       return sendJson(res, 404, { error: "Patient record nahi mila" });
@@ -1086,6 +1092,8 @@ const server = http.createServer(async (req, res) => {
 
   // Admin Shift Queue
   if (pathname === "/api/admin/queue/shift" && req.method === "POST") {
+    const claims = requireAuth(req, res, ["admin", "receptionist"]);
+    if (!claims) return;
     try {
       const { appointmentId, targetDoctorId } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => a.id === appointmentId);

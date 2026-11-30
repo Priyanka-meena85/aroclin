@@ -380,14 +380,6 @@
       </div>
     </section>
 
-    <section id="faq" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div class="max-w-3xl">
-        <p class="text-sm font-semibold text-tealbrand">FAQ</p>
-        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Pehle se pucha jaata hai</h2>
-        <div id="faq-list" class="mt-6 border-t border-sky-100"></div>
-      </div>
-    </section>
-
     <section id="bookings" class="border-y border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -514,7 +506,42 @@
       </div>
     </section>
 
-    <!-- Owner Testimonials + 3 Din Me Live -->
+    <!-- Centered Interactive FAQ (Before Final CTA) -->
+    <section id="faq" class="border-t border-sky-100 bg-white">
+      <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-mint px-3.5 py-1 text-xs font-bold text-tealbrand">
+            FAQ · Quick Answers
+          </span>
+          <h2 class="mt-3 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Pehle se pucha jaata hai</h2>
+          <p class="mt-2 text-sm sm:text-base text-slate-600">Clinic timings, walk-in tokens, UPI/insurance, aur 7-day free follow-up ke sabhi jawab.</p>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <input id="faq-search" type="search" aria-label="Search FAQ" placeholder="Search FAQ (e.g. UPI, Sunday, parking, cancel)..." class="h-11 flex-1 rounded-2xl border border-sky-200 bg-mint/40 px-4 text-sm outline-none focus:border-tealbrand focus:bg-white transition">
+        </div>
+
+        <div id="faq-categories" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-faq-cat="All" class="finder-chip px-4 py-1.5 rounded-full bg-tealbrand text-white text-xs font-semibold transition">All</button>
+          <button type="button" data-faq-cat="Booking" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Booking &amp; Queue</button>
+          <button type="button" data-faq-cat="Fees" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Fees &amp; UPI</button>
+          <button type="button" data-faq-cat="Clinic" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Clinic &amp; Reports</button>
+        </div>
+
+        <div id="faq-list" class="mt-6 space-y-3"></div>
+
+        <div class="mt-8 rounded-2xl border border-sky-200 bg-mint p-5 text-center">
+          <p class="text-sm font-bold text-slate-900">Koi aur sawaal hai?</p>
+          <p class="text-xs text-slate-600 mt-1">Hamari 24/7 AI Receptionist se turant baat karein ya seedha slot book karein.</p>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" onclick="window.CareWellSystem?.openAICallModal?.()" class="px-4 py-2 rounded-full bg-white border border-sky-200 text-tealbrand text-xs font-bold hover:bg-sky-50 transition">Ask 24/7 AI Assistant</button>
+            <button type="button" data-open-booking class="px-4 py-2 rounded-full bg-tealbrand text-white text-xs font-bold hover:bg-[#083D54] transition">Book Appointment</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Owner Testimonials + 3 Din Me Live (Final CTA) -->
     <section id="owner-stories" class="border-t border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="rounded-3xl bg-tealbrand p-6 sm:p-8 text-white shadow-sm mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

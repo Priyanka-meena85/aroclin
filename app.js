@@ -77,7 +77,7 @@ function doctorPortraitSvg(doctor) {
     return `<img src="assets/doctor-female.jpg" alt="Portrait of ${escapeHtml(doctor.name)}" class="h-14 w-14 rounded-2xl border border-sky-200 object-cover shadow-xs shrink-0" loading="lazy">`;
   }
   const coatColor = "#0B4F6C";
-  const hairColor = isFemale ? "#1E293B" : "#0F172A";
+  const hairColor = "#0F172A";
   const badge = initials(doctor.name);
   return `
     <svg viewBox="0 0 64 64" class="h-14 w-14 rounded-2xl border border-sky-200 shadow-xs shrink-0" role="img" aria-label="Portrait of ${escapeHtml(doctor.name)}">
@@ -248,7 +248,7 @@ function renderNav() {
         <a href="/login" class="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-mint border border-sky-200 text-xs font-semibold text-tealbrand">
           <span class="icon icon-shield"></span> All Roles Gateway
         </a>
-        <button type="button" data-open-booking class="inline-flex h-11 items-center justify-center rounded-xl border border-sky-200 bg-white text-xs font-semibold text-tealbrand">Appointment book karo</button>
+        <button type="button" data-open-booking class="inline-flex h-11 items-center justify-center rounded-xl border border-sky-200 bg-white text-xs font-semibold text-tealbrand">Book Appointment</button>
       </div>
     </div>`;
 }
@@ -411,7 +411,7 @@ function renderDoctors() {
   const list = filteredDoctors();
   const empty = $("#doctor-empty");
   if (empty) {
-    empty.textContent = "Is filter pe koi doctor nahi mila. Filter hata ke dobara dekho.";
+    empty.textContent = "No doctors found for this filter. Please adjust your search criteria.";
     empty.classList.toggle("hidden", list.length > 0);
   }
   $("#doctor-grid").innerHTML = list.map((doctor) => {
@@ -517,16 +517,47 @@ function renderStories() {
     </figure>`).join("");
 }
 
+let activeFaqCat = "All";
+
 function renderFaqs() {
-  $("#faq-list").innerHTML = CareWellData.faqs.map((item, index) => `
-    <div class="border-b border-sky-100">
-      <button type="button" class="flex min-h-[48px] w-full items-center justify-between gap-4 py-4 text-left hover:text-tealbrand transition" data-faq-button aria-expanded="false" aria-controls="faq-panel-${index}">
-        <span class="font-semibold text-slate-900">${escapeHtml(item.q)}</span>
-        <span class="icon icon-chevron-down text-tealbrand"></span>
+  const box = $("#faq-list");
+  if (!box) return;
+  const query = ($("#faq-search")?.value || "").trim().toLowerCase();
+  const filtered = CareWellData.faqs.filter((item) => {
+    const catOk = activeFaqCat === "All" || (item.cat || "Clinic") === activeFaqCat;
+    const qOk = !query || `${item.q} ${item.a} ${item.cat || ""}`.toLowerCase().includes(query);
+    return catOk && qOk;
+  });
+  if (!filtered.length) {
+    box.innerHTML = `<p class="rounded-2xl border border-dashed border-sky-200 bg-mint/40 p-6 text-center text-sm text-slate-600">Koi matching sawaal nahi mila. Neeche "Ask 24/7 AI Assistant" par click karein.</p>`;
+    return;
+  }
+  box.innerHTML = filtered.map((item, index) => `
+    <div class="rounded-2xl border border-sky-100 bg-white px-4 sm:px-5 shadow-2xs transition hover:border-sky-300">
+      <button type="button" class="flex min-h-[52px] w-full items-center justify-between gap-4 py-3.5 text-left hover:text-tealbrand transition" data-faq-button aria-expanded="${index === 0 ? "true" : "false"}" aria-controls="faq-panel-${index}">
+        <span class="flex items-center gap-2.5 min-w-0">
+          <span class="shrink-0 rounded-full bg-mint border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-tealbrand">${escapeHtml(item.cat || "Info")}</span>
+          <span class="font-semibold text-sm sm:text-base text-slate-900">${escapeHtml(item.q)}</span>
+        </span>
+        <span class="icon icon-chevron-down text-tealbrand shrink-0"></span>
       </button>
-      <div id="faq-panel-${index}" class="hidden pb-4 text-sm leading-6 text-slate-600" data-faq-panel>${escapeHtml(item.a)}</div>
+      <div id="faq-panel-${index}" class="${index === 0 ? "" : "hidden "}pb-4 text-sm leading-6 text-slate-600 border-t border-sky-50 pt-3" data-faq-panel>${escapeHtml(item.a)}</div>
     </div>`).join("");
 }
+
+$("#faq-search")?.addEventListener("input", renderFaqs);
+document.querySelectorAll("[data-faq-cat]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeFaqCat = btn.dataset.faqCat || "All";
+    document.querySelectorAll("[data-faq-cat]").forEach((b) => {
+      const on = b === btn;
+      b.className = on
+        ? "finder-chip px-4 py-1.5 rounded-full bg-tealbrand text-white text-xs font-semibold transition"
+        : "finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition";
+    });
+    renderFaqs();
+  });
+});
 
 function bookingShareText(row) {
   const doctor = doctorById(row.doctorId);
@@ -793,7 +824,7 @@ function renderFooter() {
         <span>·</span>
         <a href="/refund" class="hover:text-white transition">Refund Policy</a>
         <span>·</span>
-        <a href="${whatsappUrl("Namaste Support, CareWell Clinic website mein help chahiye (Kuch Gadbad Hai).")}" target="_blank" rel="noopener" class="text-amber-300 hover:text-white transition font-semibold">Kuch Gadbad Hai? Support</a>
+        <a href="${whatsappUrl("Hello, I need support with the CareWell Clinic website.")}" target="_blank" rel="noopener" class="text-amber-300 hover:text-white transition font-semibold">Patient Support</a>
         <span>·</span>
         <a href="/login" class="hover:text-white transition">Staff Portals</a>
       </div>
@@ -810,7 +841,7 @@ function updateBookingCountAndLists() {
 
 function fillDoctorSelect(preferredId) {
   const select = $("#patient-doctor");
-  select.innerHTML = `<option value="">Doctor choose karo</option>${CareWellData.doctors.map((doctor) => `
+  select.innerHTML = `<option value="">Select Doctor</option>${CareWellData.doctors.map((doctor) => `
     <option value="${escapeHtml(doctor.id)}">${escapeHtml(doctor.name)} · ${escapeHtml(doctor.specialty)}</option>`).join("")}`;
   if (preferredId && doctorById(preferredId)) select.value = preferredId;
   updateDoctorMeta();
@@ -988,7 +1019,7 @@ function openBooking(doctorId, trigger, rescheduleId) {
   dateInput.min = today;
   dateInput.max = addDays(today, 30);
   dateInput.value = nextOpenDate(today);
-  $("#booking-title").textContent = state.rescheduleId ? "Appointment reschedule karo" : "Appointment book karo";
+  $("#booking-title").textContent = state.rescheduleId ? "Reschedule Appointment" : "Book Appointment";
   const current = state.rescheduleId ? getAppointments().find((item) => item.id === state.rescheduleId) : null;
   fillDoctorSelect(current ? current.doctorId : doctorId);
   if (current) {
@@ -1189,7 +1220,7 @@ function submitEnquiry(event) {
 function cancelAppointment(id) {
   const row = activeAppointments().find((item) => item.id === id);
   if (!row) return;
-  const ok = window.confirm(`${row.token} cancel karni hai?`);
+  const ok = window.confirm(`${row.patientName} ki booking (${row.token}) cancel karni hai?`);
   if (!ok) return;
   setAppointments(getAppointments().map((item) => (item.id === id ? { ...item, status: "cancelled" } : item)));
   updateBookingCountAndLists();
