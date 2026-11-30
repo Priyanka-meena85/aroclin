@@ -243,48 +243,63 @@ const CareWellData = {
   faqs: [
     {
       cat: "Booking",
-      q: "Do I need an appointment for walk-in?",
-      a: "Walk-in patients are welcome, par online/WhatsApp slot lene se aapko live token milta hai aur 2 ghante waiting room mein nahi baithna padta."
-    },
-    {
-      cat: "Clinic",
-      q: "Is parking available at the clinic?",
-      a: "Haan, 214 MG Road, Camp clinic ke bahar dedicated two-wheeler aur car parking space available hai."
-    },
-    {
-      cat: "Fees",
-      q: "Do you take UPI / Insurance?",
-      a: "Haan, hum UPI (GPay, PhonePe, Paytm), Cards aur Cash accept karte hain. OPD bills aur digital prescriptions insurance reimbursement ke liye valid hain."
+      q: "Do I need a prior appointment, or can I walk in?",
+      a: "Walk-in patients are always welcome. However, booking a slot online or via WhatsApp gives you a confirmed token number, eliminates waiting room time, and sends you a 15-minute advance alert before your turn."
     },
     {
       cat: "Booking",
-      q: "Appointment kaise book karun?",
-      a: "Doctor choose karo, 10 digit mobile number daalo, date aur slot select karo. Token aur WhatsApp confirmation turant milta hai."
-    },
-    {
-      cat: "Fees",
-      q: "Fees kitni hai aur follow-up free hai kya?",
-      a: "Consultation fee doctor card pe likhi hai (₹350 se shuru). Same complaint ke liye 7 din ke andar follow-up bilkul free (₹0) hota hai."
-    },
-    {
-      cat: "Clinic",
-      q: "Reports laani padengi?",
-      a: "Purani reports, medicine strip, aur vaccination card ho to saath le aao. Nahi hai to bhi OPD ho sakti hai."
+      q: "How do I book an appointment?",
+      a: "Select a doctor, enter your 10-digit mobile number, choose a date and time slot, and confirm. You receive an instant token number and a WhatsApp confirmation. The entire process takes under 60 seconds."
     },
     {
       cat: "Booking",
-      q: "Booking cancel ya reschedule kaise hogi?",
-      a: "Bookings section ya Patient Portal mein apni booking dekho aur Cancel/Slot Change dabao. WhatsApp par '2' bhejkar bhi cancel kar sakte hain."
+      q: "How do I cancel or reschedule my appointment?",
+      a: "Open the Bookings section on this page or log in to your Patient Portal. Tap Cancel or Change Slot against your booking. You can also reply '2' to your WhatsApp booking confirmation to cancel immediately."
+    },
+    {
+      cat: "Booking",
+      q: "Can I book for a family member?",
+      a: "Yes. During booking, enter the patient's name and age for the family member. The Patient Portal supports up to four family profiles under a single mobile number, so all records are accessible in one place."
+    },
+    {
+      cat: "Fees",
+      q: "What are the consultation fees?",
+      a: "Fees start at ₹350 and vary by specialist. Each doctor's card displays the exact OPD fee before you book. There are no hidden charges — the fee shown is the fee you pay at the clinic counter."
+    },
+    {
+      cat: "Fees",
+      q: "Is follow-up consultation free?",
+      a: "Yes. If you return for the same complaint within 7 days of your original consultation, the follow-up is completely free of charge (₹0). This applies to all doctors at all branches."
+    },
+    {
+      cat: "Fees",
+      q: "What payment methods are accepted?",
+      a: "We accept UPI (GPay, PhonePe, Paytm, any UPI app), debit and credit cards, and cash. Digital OPD receipts and prescriptions are issued automatically and are valid for insurance reimbursement claims."
     },
     {
       cat: "Clinic",
-      q: "Sunday ko clinic khuli hai?",
-      a: "Sunday band rehti hai. Monday se Saturday, subah 9 se 1 aur shaam 4 se 7. Emergency ke liye 24/7 AI Receptionist aur Emergency Call active hai."
+      q: "What are the clinic hours?",
+      a: "Monday to Saturday: 9:00 AM – 1:00 PM and 4:00 PM – 8:00 PM. The clinic is closed on Sundays. A 24/7 AI Receptionist and emergency helpline remain active at all times."
     },
     {
       cat: "Clinic",
-      q: "Emergency mein kya karun?",
-      a: "Chest pain, saans ki takleef, heavy bleeding, ya bacche ka serious illness ho to clinic ka slot wait mat karo. Turant Emergency Call dabao ya nearest ER jaayein."
+      q: "Is parking available?",
+      a: "Yes. Dedicated two-wheeler and four-wheeler parking is available directly outside 214 MG Road, Camp, Pune. Parking is complimentary for patients visiting the clinic."
+    },
+    {
+      cat: "Clinic",
+      q: "Do I need to bring previous reports or prescriptions?",
+      a: "It is helpful but not mandatory. If you have prior lab reports, X-rays, MRI scans, or a list of current medications, please bring them along. Consultations proceed normally even without prior documents."
+    },
+    {
+      cat: "Clinic",
+      q: "What should I do in a medical emergency?",
+      a: "Do not wait for a clinic slot. For chest pain, difficulty breathing, heavy bleeding, loss of consciousness, or any life-threatening symptom, call emergency services immediately or proceed directly to the nearest emergency room."
+    },
+    {
+      cat: "Clinic",
+      q: "Does the clinic accept insurance or CGHS?",
+      a: "We issue detailed digital receipts and prescriptions that are accepted for reimbursement by all major insurers including Star Health, HDFC ERGO, ICICI Lombard, and CGHS. Direct cashless settlement is available for select TPA networks."
     }
   ],
   messages: {

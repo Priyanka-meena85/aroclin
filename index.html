@@ -506,38 +506,67 @@
       </div>
     </section>
 
-    <!-- Centered Interactive FAQ (Before Final CTA) -->
+    <!-- Frequently Asked Questions — Centered, before Final CTA -->
     <section id="faq" class="border-t border-sky-100 bg-white">
-      <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+
+        <!-- Section header — fully centered -->
         <div class="text-center">
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-mint px-3.5 py-1 text-xs font-bold text-tealbrand">
-            FAQ · Quick Answers
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-mint px-3.5 py-1 text-xs font-semibold tracking-wide text-tealbrand uppercase">
+            <span class="icon icon-check icon-xs"></span> Frequently Asked Questions
           </span>
-          <h2 class="mt-3 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Pehle se pucha jaata hai</h2>
-          <p class="mt-2 text-sm sm:text-base text-slate-600">Clinic timings, walk-in tokens, UPI/insurance, aur 7-day free follow-up ke sabhi jawab.</p>
+          <h2 class="mt-4 font-display text-3xl font-semibold leading-tight text-slate-950 sm:text-4xl">
+            Everything you need to know
+          </h2>
+          <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-500 max-w-xl mx-auto">
+            Answers to the most common questions about appointments, fees, clinic hours, and patient records.
+          </p>
         </div>
 
-        <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-          <input id="faq-search" type="search" aria-label="Search FAQ" placeholder="Search FAQ (e.g. UPI, Sunday, parking, cancel)..." class="h-11 flex-1 rounded-2xl border border-sky-200 bg-mint/40 px-4 text-sm outline-none focus:border-tealbrand focus:bg-white transition">
+        <!-- Category filter pills — centered -->
+        <div id="faq-categories" class="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-faq-cat="All"     class="finder-chip px-4 py-2 rounded-full bg-tealbrand text-white text-xs font-semibold transition">All Questions</button>
+          <button type="button" data-faq-cat="Booking" class="finder-chip px-4 py-2 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Appointments &amp; Booking</button>
+          <button type="button" data-faq-cat="Fees"    class="finder-chip px-4 py-2 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Fees &amp; Payments</button>
+          <button type="button" data-faq-cat="Clinic"  class="finder-chip px-4 py-2 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Clinic &amp; Records</button>
         </div>
 
-        <div id="faq-categories" class="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <button type="button" data-faq-cat="All" class="finder-chip px-4 py-1.5 rounded-full bg-tealbrand text-white text-xs font-semibold transition">All</button>
-          <button type="button" data-faq-cat="Booking" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Booking &amp; Queue</button>
-          <button type="button" data-faq-cat="Fees" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Fees &amp; UPI</button>
-          <button type="button" data-faq-cat="Clinic" class="finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition">Clinic &amp; Reports</button>
-        </div>
-
-        <div id="faq-list" class="mt-6 space-y-3"></div>
-
-        <div class="mt-8 rounded-2xl border border-sky-200 bg-mint p-5 text-center">
-          <p class="text-sm font-bold text-slate-900">Koi aur sawaal hai?</p>
-          <p class="text-xs text-slate-600 mt-1">Hamari 24/7 AI Receptionist se turant baat karein ya seedha slot book karein.</p>
-          <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
-            <button type="button" onclick="window.CareWellSystem?.openAICallModal?.()" class="px-4 py-2 rounded-full bg-white border border-sky-200 text-tealbrand text-xs font-bold hover:bg-sky-50 transition">Ask 24/7 AI Assistant</button>
-            <button type="button" data-open-booking class="px-4 py-2 rounded-full bg-tealbrand text-white text-xs font-bold hover:bg-[#083D54] transition">Book Appointment</button>
+        <!-- Search bar -->
+        <div class="mt-5">
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center">
+              <span class="icon icon-sm text-slate-400" style="-webkit-mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E\");mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E\")"></span>
+            </span>
+            <input id="faq-search" type="search" aria-label="Search frequently asked questions"
+              placeholder="Search questions — e.g. parking, UPI, cancel, Sunday…"
+              class="h-12 w-full rounded-2xl border border-sky-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-tealbrand focus:bg-white focus:ring-2 focus:ring-tealbrand/10">
           </div>
         </div>
+
+        <!-- Accordion list -->
+        <div id="faq-list" class="mt-6 divide-y divide-sky-100 rounded-2xl border border-sky-100 bg-white shadow-sm overflow-hidden"></div>
+
+        <!-- Bottom assist card -->
+        <div class="mt-10 rounded-2xl border border-sky-200 bg-gradient-to-br from-mint to-white p-6 sm:p-8 text-center shadow-sm">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-tealbrand/10 text-tealbrand mx-auto mb-3">
+            <span class="icon icon-lg icon-stethoscope text-tealbrand"></span>
+          </div>
+          <p class="text-base font-semibold text-slate-900">Still have a question?</p>
+          <p class="mt-1 text-sm text-slate-500 max-w-sm mx-auto">Our 24/7 AI Receptionist can answer clinic-specific questions instantly, or you can book a slot directly.</p>
+          <div class="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button type="button" onclick="window.CareWellSystem?.openAICallModal?.()"
+              class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-sky-200 bg-white px-5 text-sm font-semibold text-tealbrand shadow-xs hover:bg-sky-50 transition">
+              <span class="icon icon-bot text-tealbrand"></span>
+              Ask AI Receptionist
+            </button>
+            <button type="button" data-open-booking
+              class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-tealbrand px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] transition">
+              <span class="icon icon-calendar text-white"></span>
+              Book Appointment
+            </button>
+          </div>
+        </div>
+
       </div>
     </section>
 

@@ -519,6 +519,12 @@ function renderStories() {
 
 let activeFaqCat = "All";
 
+const FAQ_CAT_ICONS = {
+  Booking: `<span class="icon icon-sm icon-calendar text-tealbrand"></span>`,
+  Fees:    `<span class="icon icon-sm icon-shield text-tealbrand"></span>`,
+  Clinic:  `<span class="icon icon-sm icon-map-pin text-tealbrand"></span>`,
+};
+
 function renderFaqs() {
   const box = $("#faq-list");
   if (!box) return;
@@ -528,21 +534,43 @@ function renderFaqs() {
     const qOk = !query || `${item.q} ${item.a} ${item.cat || ""}`.toLowerCase().includes(query);
     return catOk && qOk;
   });
+
   if (!filtered.length) {
-    box.innerHTML = `<p class="rounded-2xl border border-dashed border-sky-200 bg-mint/40 p-6 text-center text-sm text-slate-600">Koi matching sawaal nahi mila. Neeche "Ask 24/7 AI Assistant" par click karein.</p>`;
+    box.innerHTML = `
+      <div class="px-6 py-10 text-center">
+        <p class="text-sm font-semibold text-slate-700">No results found</p>
+        <p class="mt-1 text-xs text-slate-500">Try a different keyword, or use the AI Receptionist below for a specific query.</p>
+      </div>`;
     return;
   }
-  box.innerHTML = filtered.map((item, index) => `
-    <div class="rounded-2xl border border-sky-100 bg-white px-4 sm:px-5 shadow-2xs transition hover:border-sky-300">
-      <button type="button" class="flex min-h-[52px] w-full items-center justify-between gap-4 py-3.5 text-left hover:text-tealbrand transition" data-faq-button aria-expanded="${index === 0 ? "true" : "false"}" aria-controls="faq-panel-${index}">
-        <span class="flex items-center gap-2.5 min-w-0">
-          <span class="shrink-0 rounded-full bg-mint border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-tealbrand">${escapeHtml(item.cat || "Info")}</span>
-          <span class="font-semibold text-sm sm:text-base text-slate-900">${escapeHtml(item.q)}</span>
+
+  box.innerHTML = filtered.map((item, index) => {
+    const catIcon = FAQ_CAT_ICONS[item.cat] || FAQ_CAT_ICONS.Clinic;
+    const isFirst = index === 0;
+    return `
+    <div class="faq-item">
+      <button type="button"
+        class="flex w-full items-start gap-4 px-5 py-5 text-left transition hover:bg-slate-50 focus-visible:bg-slate-50"
+        data-faq-button
+        aria-expanded="${isFirst}"
+        aria-controls="faq-panel-${index}">
+        <span class="mt-0.5 shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mint border border-sky-100">
+          ${catIcon}
         </span>
-        <span class="icon icon-chevron-down text-tealbrand shrink-0"></span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-sm font-semibold leading-snug text-slate-900">${escapeHtml(item.q)}</span>
+          <span class="mt-0.5 block text-[11px] font-medium text-tealbrand/70 uppercase tracking-wide">${escapeHtml(item.cat || "Info")}</span>
+        </span>
+        <span class="shrink-0 mt-1 icon icon-chevron-down text-slate-400 transition-transform duration-200 ${isFirst ? "rotate-180" : ""}"></span>
       </button>
-      <div id="faq-panel-${index}" class="${index === 0 ? "" : "hidden "}pb-4 text-sm leading-6 text-slate-600 border-t border-sky-50 pt-3" data-faq-panel>${escapeHtml(item.a)}</div>
-    </div>`).join("");
+      <div
+        id="faq-panel-${index}"
+        data-faq-panel
+        class="${isFirst ? "" : "hidden "}px-5 pb-5 text-sm leading-7 text-slate-600 border-t border-sky-50 pt-4 ml-12">
+        ${escapeHtml(item.a)}
+      </div>
+    </div>`;
+  }).join("");
 }
 
 $("#faq-search")?.addEventListener("input", renderFaqs);
@@ -552,13 +580,12 @@ document.querySelectorAll("[data-faq-cat]").forEach((btn) => {
     document.querySelectorAll("[data-faq-cat]").forEach((b) => {
       const on = b === btn;
       b.className = on
-        ? "finder-chip px-4 py-1.5 rounded-full bg-tealbrand text-white text-xs font-semibold transition"
-        : "finder-chip px-4 py-1.5 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition";
+        ? "finder-chip px-4 py-2 rounded-full bg-tealbrand text-white text-xs font-semibold transition"
+        : "finder-chip px-4 py-2 rounded-full border border-sky-200 bg-white text-slate-700 text-xs font-semibold hover:bg-mint transition";
     });
     renderFaqs();
   });
 });
-
 function bookingShareText(row) {
   const doctor = doctorById(row.doctorId);
   return [
@@ -1498,6 +1525,9 @@ function bindEvents() {
       const expanded = faqButton.getAttribute("aria-expanded") === "true";
       faqButton.setAttribute("aria-expanded", String(!expanded));
       panel.classList.toggle("hidden", expanded);
+      // rotate chevron to show open/closed state
+      const chevron = faqButton.querySelector(".icon-chevron-down");
+      if (chevron) chevron.classList.toggle("rotate-180", !expanded);
     }
 
     const opener = event.target.closest("[data-open-booking]");
@@ -1700,7 +1730,7 @@ function bindEvents() {
       const h2Stories = document.querySelector("#stories h2");
       if (h2Stories) h2Stories.textContent = isEn ? "What our patients say." : "Jo log aake gaye, unki baat.";
       const h2Faq = document.querySelector("#faq h2");
-      if (h2Faq) h2Faq.textContent = isEn ? "Frequently asked questions" : "Pehle se pucha jaata hai";
+      if (h2Faq) h2Faq.textContent = "Everything you need to know";
       const h2Visit = document.querySelector("#visit h2");
       if (h2Visit) h2Visit.textContent = isEn ? "Where is the clinic?" : "Clinic kahan hai?";
       const opdLabel = document.querySelector("#home aside p.text-sm.font-semibold");
