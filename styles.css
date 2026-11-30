@@ -1318,12 +1318,30 @@ html.dark-mode hr.formal-divider {
     display: none;
   }
 
+  /* Keep the complete mobile header visible; AI remains available in the bottom dock. */
+  header button[onclick*="openAICallModal"] {
+    display: none !important;
+  }
+
   header .mx-auto.flex.items-center.justify-between {
     gap: 0.35rem;
+    min-width: 0;
   }
 
   header .mx-auto.flex.items-center.justify-between > .flex.items-center.gap-2 {
     gap: 0.35rem;
+    min-width: 0;
+  }
+
+  header #navbar-auth-slot,
+  header #navbar-auth-slot button {
+    min-width: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  header #nav-toggle,
+  header [data-open-booking] {
+    flex: 0 0 2.5rem;
   }
 }
 
