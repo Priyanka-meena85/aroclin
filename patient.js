@@ -62,60 +62,53 @@
     { id: "baccha", name: "Aarav Sharma", patientId: "CW-2210", age: 6, relation: "Child", phone: "9811111111", blood: "A+" }
   ];
 
-  let isPatientLoggedIn = localStorage.getItem("carewell_patient_auth") === "true";
-  let activeMemberId = localStorage.getItem("carewell_active_patient_member") || "CW-2048";
+  let isPatientLoggedIn = false;
+  let activeMemberId = localStorage.getItem("carewell_active_patient_member") || "";
   let currentTab = "appointments";
 
-  function initPatientApp() {
+  async function initPatientApp() {
     bindAuth();
-    if (isPatientLoggedIn) {
+    try {
+      const session = await window.CareWellApi.getSession();
+      isPatientLoggedIn = session.user.role === "patient";
+      if (!isPatientLoggedIn) throw new Error("Patient sign-in required.");
+      activeMemberId = session.user.patientId;
+      localStorage.setItem("carewell_active_patient_member", activeMemberId);
+      syncPatientPortal(session.user.phone);
       showWorkspace();
-    } else {
-      showLogin();
-    }
+    } catch (_) { showLogin(); }
   }
 
   function bindAuth() {
-    $("#btn-send-patient-otp")?.addEventListener("click", () => {
+    $("#btn-send-patient-otp")?.addEventListener("click", async () => {
       const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
       if (phone.length !== 10) {
         showToast("Enter your 10-digit mobile number first.");
         return;
       }
-      showToast(`OTP sent to +91 ${phone} (Demo OTP: 1234)`);
+      try { await window.CareWellApi.sendOtp(phone); showToast(`Verification code sent to +91 ${phone}.`); }
+      catch (error) { showToast(error.message); }
     });
 
-    $("#form-patient-login")?.addEventListener("submit", (e) => {
+    $("#form-patient-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (window.CareWellSecurity && window.CareWellSecurity.isRateLimited("patient-login")) {
-        showToast("Security Lockout: Too many failed OTP attempts. Wait 15 min.");
-        return;
-      }
       const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
       const otp = ($("#patient-login-otp")?.value || "").trim();
       if (phone.length !== 10) {
         showToast("Please enter your 10-digit mobile number.");
         return;
       }
-      if (otp !== "1234" && otp !== "4289") {
-        if (window.CareWellSecurity) window.CareWellSecurity.recordFailedAttempt("patient-login");
-        showToast("Invalid OTP! Demo OTP is 1234.");
-        return;
-      }
-      if (window.CareWellSecurity) window.CareWellSecurity.resetRateLimit("patient-login");
-      if (window.CareWellApi) {
-        window.CareWellApi.verifyOtp(phone, otp === "1234" ? "4289" : otp)
-          .then(() => syncPatientPortal(phone))
-          .catch(() => {});
-      }
-      isPatientLoggedIn = true;
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.setItem("carewell_patient_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      showWorkspace();
-      showToast("OTP verified! Welcome to Patient Portal");
+      try {
+        const result = await window.CareWellApi.verifyOtp(phone, otp);
+        isPatientLoggedIn = true;
+        activeMemberId = result.patient.id;
+        localStorage.setItem("carewell_patient_auth", "true");
+        localStorage.setItem("carewell_active_patient_member", activeMemberId);
+        writeJson("carewell_active_patient_user", result.patient);
+        syncPatientPortal(phone);
+        showWorkspace();
+        showToast("Phone verified. Welcome to your Patient Portal.");
+      } catch (error) { showToast(error.message); }
     });
 
     $("#btn-add-family-member")?.addEventListener("click", () => {
@@ -141,20 +134,8 @@
       showToast(`${newMember.name} added to family profiles!`);
     });
 
-    $("#btn-quick-patient-login")?.addEventListener("click", () => {
-      isPatientLoggedIn = true;
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.setItem("carewell_patient_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      activeMemberId = "CW-2048";
-      localStorage.setItem("carewell_active_patient_member", "CW-2048");
-      showWorkspace();
-      showToast("Welcome Riya Sharma!");
-    });
-
     $("#btn-patient-logout")?.addEventListener("click", () => {
+      window.CareWellApi.logout().catch(() => {});
       isPatientLoggedIn = false;
       localStorage.removeItem("carewell_patient_auth");
       showLogin();
@@ -734,7 +715,7 @@
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
                 <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Tax Invoice</h3>
-                <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001 · GSTIN: 27AABCC1234D1Z5</p>
+                <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001 · Clinic contact: +91 98765 43210</p>
               </div>
               <span class="font-mono text-xs font-bold text-slate-700">${escapeHtml(app.bookingId || app.token)}</span>
             </div>

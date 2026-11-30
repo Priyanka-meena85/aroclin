@@ -36,52 +36,35 @@
     showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3000);
   }
 
-  let isRecLoggedIn = localStorage.getItem("carewell_receptionist_auth") === "true";
+  let isRecLoggedIn = false;
   let currentFilter = "all";
 
-  function initReceptionist() {
+  async function initReceptionist() {
     bindAuth();
-    if (isRecLoggedIn) showWorkspace();
-    else showLogin();
+    try {
+      const session = await window.CareWellApi.getSession();
+      isRecLoggedIn = session?.user?.role === "receptionist";
+      if (isRecLoggedIn) showWorkspace(); else showLogin();
+    } catch (_) { showLogin(); }
   }
 
   function bindAuth() {
-    $("#form-rec-login")?.addEventListener("submit", (e) => {
+    $("#form-rec-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (window.CareWellSecurity && window.CareWellSecurity.isRateLimited("rec-login")) {
-        showToast("Security Lockout: Too many failed PIN attempts. Wait 15 min.");
-        return;
-      }
       const user = ($("#rec-username")?.value || "").trim();
       const pin = ($("#rec-pin")?.value || "").trim();
-      if (user !== "reception@carewell" || pin !== "1234") {
-        if (window.CareWellSecurity) window.CareWellSecurity.recordFailedAttempt("rec-login");
-        showToast("Invalid Receptionist credentials! Demo: reception@carewell / 1234");
-        return;
-      }
-      if (window.CareWellSecurity) window.CareWellSecurity.resetRateLimit("rec-login");
-      isRecLoggedIn = true;
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.setItem("carewell_receptionist_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      showWorkspace();
-      showToast("Welcome to CareWell Front Desk!");
-    });
-
-    $("#btn-quick-rec-login")?.addEventListener("click", () => {
-      isRecLoggedIn = true;
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.setItem("carewell_receptionist_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      showWorkspace();
-      showToast("Logged in as Front Desk Receptionist!");
+      try {
+        const result = await window.CareWellApi.loginReceptionist(user, pin);
+        isRecLoggedIn = true;
+        localStorage.setItem("carewell_receptionist_auth", "true");
+        localStorage.setItem("carewell_staff_name", result.receptionist.name);
+        showWorkspace();
+        showToast("Welcome to CareWell Front Desk!");
+      } catch (error) { showToast(error.message); }
     });
 
     $("#btn-rec-logout")?.addEventListener("click", () => {
+      window.CareWellApi.logout().catch(() => {});
       isRecLoggedIn = false;
       localStorage.removeItem("carewell_receptionist_auth");
       showLogin();
@@ -152,6 +135,7 @@
       const qs = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12, avgMinsPerPatient: 7.5 });
       qs.current += 1;
       writeJson("carewell_queue_state", qs);
+      window.CareWellApi?.syncQueue({ doctorId: qs.doctorId, currentToken: qs.current }).catch(() => {});
       if ("speechSynthesis" in window) {
         try {
           const preferredHindi = localStorage.getItem("carewell_lang_v2") === "hi";
@@ -515,8 +499,6 @@
       const doc = (CareWellData?.doctors || []).find((d) => d.id === row.doctorId);
       const isFree = Boolean(row.isFreeFollowUp) || String(row.paymentMode || "").includes("Free Follow-Up");
       const baseFee = isFree ? 0 : (doc ? doc.fee : 500);
-      const gstAmount = Math.round(baseFee * 0.05);
-      const totalWithGst = baseFee + gstAmount;
       const currentMode = row.paymentMode || "UPI";
       const container = $("#rec-modal-container");
       if (!container) return;
@@ -525,15 +507,17 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
-                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Tax Receipt</h3>
+                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Consultation Receipt</h3>
                 <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001</p>
-                <p class="text-[10px] font-mono text-slate-500 mt-0.5">GSTIN: 27AABCC1234D1Z5 · SAC 9993</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">+91 98765 43210</p>
               </div>
               <span class="font-mono text-xs font-bold text-slate-700">${escapeHtml(row.bookingId || row.token)}</span>
             </div>
             <div class="my-4 space-y-2 text-xs">
               <div class="flex justify-between"><span class="text-slate-500">Patient:</span><strong>${escapeHtml(row.patientName)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Doctor:</span><strong>${escapeHtml(doc ? doc.name : row.doctorId)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Doctor registration:</span><strong>${escapeHtml(doc?.regNo || "Not provided")}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Consultation reason:</span><strong>${escapeHtml(row.reason || "OPD consultation")}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Token / Slot:</span><strong>#${escapeHtml(row.tokenNo || "—")} · ${escapeHtml(row.slot)}</strong></div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-slate-500">Payment Mode:</span>
@@ -541,12 +525,12 @@
                   ${["UPI", "Cash", "Card", "Pay at Clinic"].map((m) => `<option value="${m}" ${currentMode === m ? "selected" : ""}>${m}</option>`).join("")}
                 </select>
               </div>
-              <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-500">Consultation Fee:</span><span class="font-mono">₹${baseFee}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Clinic Service GST (5%):</span><span class="font-mono">₹${gstAmount}</span></div>
-              <div class="flex justify-between pt-2 border-t border-slate-200 text-sm"><span class="font-bold">Total Paid:</span><strong class="text-tealbrand font-mono">₹${totalWithGst}</strong></div>
+              <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-500">Consultation fee estimate:</span><span class="font-mono">₹${baseFee}</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-200 text-sm"><span class="font-bold">Payment status:</span><strong class="text-amber-700">Not verified</strong></div>
+              <p class="pt-2 text-[10px] leading-4 text-slate-500">This is an appointment fee estimate, not proof of payment or a GST tax invoice. Ask the clinic desk for a verified receipt after payment.</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print GST Receipt</button>
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print / Save PDF</button>
               <button type="button" onclick="document.querySelector('#rec-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
             </div>
           </div>

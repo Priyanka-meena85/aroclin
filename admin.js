@@ -45,61 +45,34 @@
   }
 
   let currentTab = "dashboard";
-  let isAdminLoggedIn = localStorage.getItem("carewell_admin_auth") === "true";
+  let isAdminLoggedIn = false;
 
-  function initAdmin() {
+  async function initAdmin() {
     bindAuth();
-    if (isAdminLoggedIn) {
-      showWorkspace();
-    } else {
-      showLogin();
-    }
+    try {
+      const session = await window.CareWellApi.getSession();
+      isAdminLoggedIn = session.user.role === "admin";
+      if (isAdminLoggedIn) showWorkspace(); else showLogin();
+    } catch { showLogin(); }
   }
 
   function bindAuth() {
-    $("#form-admin-login")?.addEventListener("submit", (e) => {
+    $("#form-admin-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (window.CareWellSecurity && window.CareWellSecurity.isRateLimited("admin-login")) {
-        showToast("Security Lockout: Too many failed login attempts. Wait 15 min.");
-        return;
-      }
       const username = ($("#admin-username")?.value || "").trim();
-      const password = ($("#admin-password")?.value || "").trim();
-      if (username !== "admin@carewell" || password !== "carewell123") {
-        if (window.CareWellSecurity) window.CareWellSecurity.recordFailedAttempt("admin-login");
-        showToast("Invalid Admin credentials! Demo: admin@carewell / carewell123");
-        return;
-      }
-      if (window.CareWellSecurity) window.CareWellSecurity.resetRateLimit("admin-login");
-      isAdminLoggedIn = true;
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.setItem("carewell_admin_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      if (window.CareWellApi) {
-        window.CareWellApi.loginAdmin(username, password).catch(() => {});
-      }
-      showWorkspace();
-      showToast("Welcome to CareWell Reception & Admin Portal!");
-    });
-
-    $("#btn-quick-admin-login")?.addEventListener("click", () => {
-      isAdminLoggedIn = true;
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.setItem("carewell_admin_auth", "true");
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      if (window.CareWellApi) {
-        window.CareWellApi.loginAdmin(username, password).catch(() => {});
-      }
-      showWorkspace();
-      showToast("Logged in as Clinic Reception Admin!");
+      const password = $("#admin-password")?.value || "";
+      try {
+        await window.CareWellApi.loginAdmin(username, password);
+        localStorage.setItem("carewell_admin_auth", "true");
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        isAdminLoggedIn = true;
+        showWorkspace();
+      } catch (error) { showToast(error.message); }
     });
 
     $("#btn-admin-logout")?.addEventListener("click", () => {
       isAdminLoggedIn = false;
+      window.CareWellApi?.logout().catch(() => {});
       localStorage.removeItem("carewell_admin_auth");
       showLogin();
       showToast("Logged out successfully.");
@@ -900,6 +873,20 @@
             </div>
           </div>
 
+          <section class="rounded-2xl border border-sky-100 bg-white p-4 sm:p-5">
+            <h4 class="font-semibold text-slate-900">Create staff login</h4>
+            <p class="mt-1 text-xs text-slate-500">Only an administrator can issue staff accounts. Use a unique password with at least 12 characters.</p>
+            <form id="admin-create-staff-form" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <input name="name" required maxlength="100" placeholder="Staff member name" class="h-10 rounded-xl border border-sky-200 px-3 text-sm">
+              <input name="username" required minlength="3" maxlength="80" placeholder="Login username" class="h-10 rounded-xl border border-sky-200 px-3 text-sm">
+              <select name="role" class="h-10 rounded-xl border border-sky-200 bg-white px-3 text-sm"><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option></select>
+              <select name="doctorId" class="h-10 rounded-xl border border-sky-200 bg-white px-3 text-sm"><option value="">Choose doctor profile</option>${(CareWellData?.doctors || []).map((doctor) => `<option value="${escapeHtml(doctor.id)}">${escapeHtml(doctor.name)}</option>`).join("")}</select>
+              <input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="Password (12+ characters)" class="h-10 rounded-xl border border-sky-200 px-3 text-sm">
+              <button type="submit" class="h-10 rounded-xl bg-tealbrand px-4 text-sm font-semibold text-white sm:col-span-2 lg:col-span-5">Create staff account</button>
+            </form>
+            <div id="admin-staff-account-list" class="mt-4 text-xs text-slate-600" aria-live="polite">Loading staff accounts…</div>
+          </section>
+
           <div class="rounded-2xl border border-sky-100 overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
@@ -928,6 +915,25 @@
             </table>
           </div>
         </div>`;
+      const staffList = $("#admin-staff-account-list");
+      window.CareWellApi?.getStaffAccounts().then(({ staff }) => {
+        if (!staffList) return;
+        staffList.innerHTML = staff.length
+          ? `<ul class="divide-y divide-sky-100 rounded-xl border border-sky-100">${staff.map((account) => `<li class="flex flex-wrap justify-between gap-2 px-3 py-2"><span class="font-semibold">${escapeHtml(account.name)} <span class="font-normal text-slate-500">(${escapeHtml(account.role)})</span></span><span class="font-mono">${escapeHtml(account.username)}</span></li>`).join("")}</ul>`
+          : "No staff accounts have been created yet.";
+      }).catch((error) => { if (staffList) staffList.textContent = error.message; });
+      $("#admin-create-staff-form")?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+        if (payload.role !== "doctor") payload.doctorId = "";
+        try {
+          await window.CareWellApi.createStaffAccount(payload);
+          showToast("Staff account created. Share the credentials with that staff member securely.");
+          renderTabContent();
+        } catch (error) { showToast(error.message); }
+      });
     }
 
     // 7B. DOCTOR PAYOUT LEDGER
@@ -1173,18 +1179,19 @@
       const appointments = readJson("carewell_appointments", []);
       const a = appointments.find((x) => x.id === id);
       if (a) {
-        const outbox = readJson("carewell_outbox", []);
-        outbox.unshift({
-          id: `out-${Date.now()}`,
-          phone: a.phone,
+        if (!window.CareWellAutomation) {
+          showToast("WhatsApp reminder service is unavailable.");
+          return;
+        }
+        window.CareWellAutomation.enqueueWhatsApp({
+          phone: a.phone || a.patientPhone,
           patient: a.patientName,
-          kind: "Reminder",
-          text: `Reminder: Your appointment is scheduled for ${a.date} at ${a.slot}. Token number: ${a.tokenNo || 12}. Reply 1 to confirm or 2 to cancel.`,
-          status: "Delivered",
-          createdAt: new Date().toISOString()
+          kind: "Appointment Reminder",
+          appointmentId: a.id,
+          text: `CareWell Clinic appointment reminder: your visit is scheduled for ${a.date} at ${a.slot}. Token number: ${a.tokenNo || "to be confirmed"}.`,
+          dueAt: Date.now()
         });
-        writeJson("carewell_outbox", outbox);
-        showToast(`WhatsApp reminder sent to ${a.patientName}!`);
+        showToast(`Reminder queued for ${a.patientName}. Delivery depends on the WhatsApp provider setup.`);
       }
     },
 
@@ -1192,6 +1199,7 @@
       const qState = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12 });
       qState.current += 1;
       writeJson("carewell_queue_state", qState);
+      window.CareWellApi?.syncQueue({ doctorId: qState.doctorId, currentToken: qState.current }).catch(() => {});
       showToast(`Token advanced to ${qState.current} in OPD Room!`);
       renderTabContent();
     },

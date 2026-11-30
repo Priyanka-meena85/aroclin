@@ -127,7 +127,7 @@
   // Active Portal Family Member state
   let currentPortalMemberId = "CW-2048";
   // Portal logged-in state
-  let portalLoggedIn = true; // default demo logged in as Riya Sharma
+  let portalLoggedIn = false;
 
   // -------------------------------------------------------------
   // 1. LIVE QUEUE & TOKEN SYSTEM (#queue-panel)
@@ -1089,33 +1089,39 @@
           <form id="portal-login-form" class="mt-6 space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
-              <input id="portal-phone" type="tel" value="9811111111" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <input id="portal-phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="Enter your mobile number" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <button id="portal-send-otp" type="button" class="mt-2 text-xs font-semibold text-tealbrand">Send verification code</button>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">OTP (Demo Code: 1234)</label>
-              <input id="portal-otp" type="text" value="1234" maxlength="4" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Verification code</label>
+              <input id="portal-otp" type="text" autocomplete="one-time-code" inputmode="numeric" placeholder="Enter the code sent to your phone" maxlength="8" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54]">
               OTP Verify & Login
-            </button>
-            <button id="btn-quick-portal-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold">
-               1-Click Demo Login as Riya Sharma (CW-2048)
             </button>
           </form>
         </div>
       `;
 
-      $s("#portal-login-form")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        portalLoggedIn = true;
-        renderPortalPanel();
-        sRefreshIcons();
+      $s("#portal-send-otp")?.addEventListener("click", async () => {
+        try {
+          const phone = ($s("#portal-phone")?.value || "").replace(/\D/g, "");
+          await window.CareWellApi.sendOtp(phone);
+          sShowToast("Verification code sent to your phone.");
+        } catch (error) { sShowToast(error.message); }
       });
 
-      $s("#btn-quick-portal-login")?.addEventListener("click", () => {
-        portalLoggedIn = true;
-        renderPortalPanel();
-        sRefreshIcons();
+      $s("#portal-login-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const phone = ($s("#portal-phone")?.value || "").replace(/\D/g, "");
+          const code = ($s("#portal-otp")?.value || "").trim();
+          const result = await window.CareWellApi.verifyOtp(phone, code);
+          portalLoggedIn = result.patient?.role === "patient";
+          if (!portalLoggedIn) throw new Error("Patient verification failed.");
+          renderPortalPanel();
+          sRefreshIcons();
+        } catch (error) { sShowToast(error.message); }
       });
 
       sRefreshIcons();
@@ -3356,6 +3362,7 @@
     if (isAuto && qState.current >= qState.yourToken) return;
     qState.current += 1;
     sWriteJson("carewell_queue_state", qState);
+    window.CareWellApi?.syncQueue({ doctorId: qState.doctorId, currentToken: qState.current }).catch(() => {});
 
     const desk = sReadJson("carewell_owner_desk", {
       totalBookings: 14,
@@ -3565,6 +3572,8 @@
   }
 
   // Initialize System on load
+  window.addEventListener("carewell:outbox-updated", () => renderWhatsAppPanel());
+
   function initSystem() {
     initSystemStorage();
     window.__carewellQueueCountdown = 90;

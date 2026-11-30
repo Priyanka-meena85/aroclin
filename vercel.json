@@ -3,10 +3,22 @@
   "cleanUrls": true,
   "functions": {
     "api/index.js": {
-      "includeFiles": "server.js,clinic_db.json"
+      "includeFiles": "server.js,patient.html,patient.js,doctor.html,doctor.js,receptionist.html,receptionist.js,admin.html,admin.js,styles.css,data.js,api.js,auth.js,security.js,automations.js,file-store.js"
     }
   },
   "rewrites": [
+    { "source": "/patient.html", "destination": "/api/index?portal=patient" },
+    { "source": "/patient", "destination": "/api/index?portal=patient" },
+    { "source": "/patient.js", "destination": "/api/index?portal=patient&asset=patient.js" },
+    { "source": "/doctor.html", "destination": "/api/index?portal=doctor" },
+    { "source": "/doctor", "destination": "/api/index?portal=doctor" },
+    { "source": "/doctor.js", "destination": "/api/index?portal=doctor&asset=doctor.js" },
+    { "source": "/receptionist.html", "destination": "/api/index?portal=receptionist" },
+    { "source": "/receptionist", "destination": "/api/index?portal=receptionist" },
+    { "source": "/receptionist.js", "destination": "/api/index?portal=receptionist&asset=receptionist.js" },
+    { "source": "/admin.html", "destination": "/api/index?portal=admin" },
+    { "source": "/admin", "destination": "/api/index?portal=admin" },
+    { "source": "/admin.js", "destination": "/api/index?portal=admin&asset=admin.js" },
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
@@ -22,5 +34,8 @@
         { "key": "Permissions-Policy", "value": "camera=(), geolocation=()" }
       ]
     }
+  ],
+  "crons": [
+    { "path": "/api/cron/process-messages", "schedule": "* * * * *" }
   ]
 }

@@ -1,22 +1,17 @@
-const CACHE_NAME = "carewell-pwa-v2";
+const CACHE_NAME = "carewell-pwa-v5";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/patient.html",
-  "/doctor.html",
-  "/receptionist.html",
-  "/admin.html",
   "/login.html",
   "/tv.html",
+  "/review.html",
   "/styles.css",
   "/data.js",
   "/api.js",
+  "/automations.js",
+  "/file-store.js",
   "/app.js",
   "/auth.js",
-  "/patient.js",
-  "/doctor.js",
-  "/receptionist.js",
-  "/admin.js",
   "/security.js",
   "/system.js",
   "/pwa.js",
@@ -48,6 +43,17 @@ self.addEventListener("fetch", (event) => {
 
   const reqUrl = new URL(request.url);
   if (reqUrl.origin !== self.location.origin) return;
+
+  const privatePortalPaths = new Set([
+    "/patient", "/patient.html", "/patient.js",
+    "/doctor", "/doctor.html", "/doctor.js",
+    "/receptionist", "/receptionist.html", "/receptionist.js",
+    "/admin", "/admin.html", "/admin.js"
+  ]);
+  if (privatePortalPaths.has(reqUrl.pathname)) {
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => new Response("Sign in is required while online to access this portal.", { status: 503 })));
+    return;
+  }
 
   // Network-only for live API calls with graceful offline JSON fallback
   if (reqUrl.pathname.startsWith("/api/")) {

@@ -11,41 +11,43 @@
 </head>
 <body>
   <main class="card">
-    <div class="brand">CareWell Clinic · Camp, Pune</div>
+    <div class="brand">CareWell Clinic &middot; Camp, Pune</div>
     <p class="eyebrow">Your visit matters</p>
     <h1>How was your experience?</h1>
     <p>Your honest feedback helps us improve care for every patient. Choose either option below; both are available to everyone.</p>
     <div class="actions">
-      <a class="btn primary" href="https://g.page/r/carewell-pune/review" target="_blank" rel="noopener noreferrer">Leave an honest Google review</a>
+      <a id="google-review-link" class="btn primary" href="https://www.google.com/maps/search/?api=1&amp;query=214+MG+Road+Camp+Pune" target="_blank" rel="noopener noreferrer">Find CareWell on Google</a>
       <a class="btn" href="#private-feedback">Share private feedback</a>
     </div>
     <form id="private-feedback" class="form">
-      <label for="rating">Optional clinic rating</label>
+      <label for="rating">Clinic rating</label>
       <select id="rating" required>
-        <option value="">Select a rating</option><option value="1">1 — Needs improvement</option><option value="2">2 — Fair</option><option value="3">3 — Good</option><option value="4">4 — Very good</option><option value="5">5 — Excellent</option>
+        <option value="">Select a rating</option><option value="1">1 &#8212; Needs improvement</option><option value="2">2 &#8212; Fair</option><option value="3">3 &#8212; Good</option><option value="4">4 &#8212; Very good</option><option value="5">5 &#8212; Excellent</option>
       </select>
       <label for="comments">What could we improve?</label>
       <textarea id="comments" maxlength="1000" placeholder="Please do not include private medical information."></textarea>
       <button class="btn primary" type="submit" style="width:100%;margin-top:14px">Send private feedback</button>
       <p id="feedback-success" class="success" aria-live="polite"></p>
-      <p class="note">Your rating does not change the Google review option above.</p>
+      <p class="note">Your rating does not change the Google review option above. Please do not include private medical information.</p>
     </form>
   </main>
   <script src="/api.js"></script>
   <script>
+    fetch("/api/public-config").then((response) => response.ok ? response.json() : null).then((config) => {
+      if (config?.googleReviewUrl) document.querySelector("#google-review-link").href = config.googleReviewUrl;
+    }).catch(() => {});
     document.querySelector("#private-feedback").addEventListener("submit", async (event) => {
       event.preventDefault();
       const entry = { rating: Number(document.querySelector("#rating").value), comments: document.querySelector("#comments").value.trim(), createdAt: new Date().toISOString() };
+      const status = document.querySelector("#feedback-success");
       try {
-        if (!window.CareWellApi) throw new Error("Feedback service is unavailable.");
         await window.CareWellApi.submitFeedback(entry);
       } catch (error) {
-        const entries = (() => { try { return JSON.parse(localStorage.getItem("carewell_private_feedback") || "[]"); } catch { return []; } })();
-        entries.unshift(entry);
-        localStorage.setItem("carewell_private_feedback", JSON.stringify(entries.slice(0, 100)));
+        status.textContent = "Feedback could not be sent. Please try again when your connection is available.";
+        return;
       }
       event.target.reset();
-      document.querySelector("#feedback-success").textContent = "Thank you. Your private feedback has been saved.";
+      status.textContent = "Thank you. Your private feedback has been received.";
     });
   </script>
 </body>

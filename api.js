@@ -105,6 +105,28 @@
       if (data.token) this.setToken(data.token);
       return data;
     },
+    async sendOtp(phone) {
+      return request("/api/auth/otp/send", { method: "POST", body: { phone } });
+    },
+    async loginReceptionist(username, password) {
+      const data = await request("/api/auth/receptionist/login", { method: "POST", body: { username, password } });
+      if (data.token) this.setToken(data.token);
+      return data;
+    },
+    async getSession() {
+      return request("/api/auth/session");
+    },
+    async logout() {
+      const data = await request("/api/auth/logout", { method: "POST", body: {} });
+      this.setToken("");
+      return data;
+    },
+    async createStaffAccount(payload) {
+      return request("/api/admin/staff", { method: "POST", body: payload });
+    },
+    async getStaffAccounts() {
+      return request("/api/admin/staff");
+    },
     async loginDoctor(doctorId, pin) {
       const data = await request("/api/auth/doctor/login", { method: "POST", body: { doctorId, pin } });
       if (data.token) this.setToken(data.token);
@@ -117,6 +139,9 @@
     },
     async getHealth() {
       return request("/api/health");
+    },
+    async syncQueue(queueState) {
+      return request("/api/queue-sync", { method: "POST", body: queueState });
     }
   };
 })();

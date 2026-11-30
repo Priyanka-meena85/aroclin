@@ -3,4 +3,7 @@ node_modules/
 .env.local
 .vercel
 clinic_db.json
+uploads/reports/
 *.log
+
+/generated/prisma

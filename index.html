@@ -733,6 +733,11 @@
                 </div>
               </div>
               <div>
+                <label class="text-sm font-semibold text-slate-800" for="patient-abha">ABHA number (optional)</label>
+                <input id="patient-abha" name="abhaId" type="text" inputmode="numeric" autocomplete="off" maxlength="14" pattern="[0-9]{14}" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="Enter 14-digit ABHA number">
+                <p class="mt-1 text-xs text-slate-500">We do not fetch ABHA records here. Only the number you provide is stored, with your consent.</p>
+              </div>
+              <div>
                 <p class="text-sm font-semibold text-slate-800 mb-2">Who is this appointment for?</p>
                 <div class="flex flex-wrap gap-2">
                   <label class="flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-medium cursor-pointer hover:bg-mint/50 transition">
@@ -760,9 +765,9 @@
               <div id="booking-summary-preview" class="rounded-2xl border border-sky-200 bg-mint/60 p-4 text-xs space-y-1.5"></div>
               <div class="rounded-2xl border border-tealbrand/30 bg-sky-50 p-4">
                 <p class="text-xs font-bold text-tealbrand mb-1">Verify Phone Number (OTP)</p>
-                <p class="text-[11px] text-slate-500 mb-2">OTP verification prevents fake bookings. Demo OTP: <strong>4289</strong></p>
+                <p class="text-[11px] text-slate-500 mb-2">Enter the one-time code sent to your mobile number.</p>
                 <div class="flex gap-2">
-                  <input id="booking-otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit OTP" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
+                  <input id="booking-otp-input" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Verification code" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
                   <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send OTP</button>
                 </div>
                 <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-tealbrand hidden">OTP verified! Proceed to confirm.</p>
@@ -781,10 +786,16 @@
                 </div>
                 <p class="mt-1.5 text-[11px] text-slate-500">2 ghante pehle cancel = 100% refund &middot; 30 min pehle = 50% refund</p>
               </fieldset>
-              <label class="flex items-start gap-2 rounded-2xl border border-sky-200 bg-mint/50 p-3 text-xs text-slate-700 cursor-pointer">
-                <input id="patient-consent" type="checkbox" checked required class="mt-0.5 h-4 w-4 accent-[#0B4F6C]">
-                <span><strong>Data Privacy Consent:</strong> My name and mobile number will be used solely for treatment, OPD token issuance, and appointment reminders.</span>
-              </label>
+              <div class="space-y-2 rounded-2xl border border-sky-200 bg-mint/50 p-3 text-xs text-slate-700">
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="patient-consent" type="checkbox" required class="mt-0.5 h-4 w-4 accent-[#0B4F6C]">
+                  <span><strong>WhatsApp consent:</strong> I agree to receive appointment confirmations, reminders, and care updates from CareWell Clinic on WhatsApp. I can opt out at any time.</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="abha-consent" type="checkbox" class="mt-0.5 h-4 w-4 accent-[#0B4F6C]">
+                  <span>I consent to storing my optional ABHA number with this appointment.</span>
+                </label>
+              </div>
               <p class="text-xs leading-5 text-slate-500">Do not wait for a clinic slot in case of emergency symptoms.</p>
               <p id="booking-error" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm font-medium text-amber-800" role="alert"></p>
             </div>

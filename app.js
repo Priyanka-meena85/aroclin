@@ -980,7 +980,7 @@ function showBookingSuccess(row) {
   const doctor = doctorById(row.doctorId);
   state.lastBooking = row;
   $("#success-copy").textContent = `${row.patientName}, your appointment with ${doctor ? doctor.name : "the doctor"} is confirmed for ${formatDate(row.date)} at ${formatSlot(row.slot)}.`;
-  $("#success-channels").textContent = "Your confirmation is shown here. A WhatsApp message has been queued, and you can open an email draft below.";
+  $("#success-channels").textContent = "Your booking is confirmed. A WhatsApp confirmation is queued; delivery requires the clinic messaging service to be configured.";
   $("#success-details").innerHTML = [
     ["Booking ID", row.bookingId || row.token],
     ["Token No.", row.tokenNo || "—"],
@@ -989,12 +989,12 @@ function showBookingSuccess(row) {
     ["Age", row.age || "—"],
     ["Visit", row.visitType],
     ["Payment", row.upiRef ? `${row.paymentMode} (Ref: ${row.upiRef})` : (row.paymentMode || "Pay at Clinic")],
-    ...(row.videoRoomUrl ? [["Video Link", "Ready in Your Bookings"]] : []),
+    ...(row.videoRoomUrl ? [["Video Link", `<a class="text-tealbrand underline" target="_blank" rel="noopener noreferrer" href="${escapeHtml(row.videoRoomUrl)}">Join video consultation</a>`]] : []),
     ["When", `${formatDate(row.date)} · ${formatSlot(row.slot)}`]
   ].map(([label, value]) => `
     <div class="flex justify-between gap-4">
       <dt class="text-slate-500">${label}</dt>
-      <dd class="text-right font-semibold text-slate-900">${escapeHtml(value)}</dd>
+      <dd class="text-right font-semibold text-slate-900">${label === "Video Link" ? value : escapeHtml(value)}</dd>
     </div>`).join("");
   const waBox = $("#success-wa-preview");
   if (waBox) {
@@ -1005,7 +1005,7 @@ function showBookingSuccess(row) {
         <span class="inline-flex items-center gap-1 font-bold text-[#075E54] uppercase tracking-wider text-[10px]">
           <span class="icon icon-message icon-xs"></span> WhatsApp Confirmation Preview
         </span>
-        <span class="text-[10px] font-semibold text-tealbrand">Auto-Sent</span>
+        <span class="text-[10px] font-semibold text-tealbrand">Queued</span>
       </div>
       <div class="rounded-xl bg-white p-3 shadow-2xs border border-sky-100 leading-relaxed text-slate-800">
         <strong>${escapeHtml(clinicLabel)}:</strong> Dear ${escapeHtml(row.patientName)}, your Token No. <strong>${escapeHtml(row.tokenNo || "12")}</strong> is confirmed. ${escapeHtml(docLabel)} · ${escapeHtml(formatDate(row.date))} ${escapeHtml(formatSlot(row.slot))}.<br>
@@ -1125,7 +1125,7 @@ function seedAppointments() {
   ]);
 }
 
-function submitBooking(event) {
+async function submitBooking(event) {
   event.preventDefault();
   const messages = CareWellData.messages;
   const patientName = $("#patient-name").value.trim();
@@ -1138,8 +1138,11 @@ function submitBooking(event) {
   const visitType = document.querySelector('input[name="visit-type"]:checked')?.value || "New visit";
   const paymentMode = document.querySelector('input[name="payment-mode"]:checked')?.value || "Pay at Clinic";
   const consentChecked = $("#patient-consent") ? $("#patient-consent").checked : true;
+  const abhaId = $("#patient-abha")?.value.trim() || "";
+  const abhaConsent = Boolean($("#abha-consent")?.checked);
 
-  if (!consentChecked) return setBookingError("Please tick the Data Privacy Consent checkbox to proceed.");
+  if (!consentChecked) return setBookingError("Please consent to receive appointment updates on WhatsApp to continue.");
+  if (abhaId && (!/^\d{14}$/.test(abhaId) || !abhaConsent)) return setBookingError("Enter a valid 14-digit ABHA number and consent to store it, or leave the field blank.");
 
   if (patientName.length < 2) return setBookingError(messages.name);
   if (!validPhone(phone)) return setBookingError(messages.phone);
@@ -1156,12 +1159,35 @@ function submitBooking(event) {
   if (clash) return setBookingError(messages.clash);
 
   const existing = state.rescheduleId ? getAppointments().find((item) => item.id === state.rescheduleId) : null;
-  const bookingId = existing?.bookingId || `CW-${String(2000 + (Date.now() % 7000)).padStart(4, "0")}`;
-  const tokenNo = existing?.tokenNo || nextTokenNo(doctorId, date);
-  const videoRoomUrl = visitType === "Video Consult" ? `https://meet.jit.si/CareWell-${bookingId}` : (existing?.videoRoomUrl || "");
+  let serverAppointment = null;
+  if (!existing) {
+    if (!window.CareWellApi) return setBookingError("Secure booking is unavailable. Please refresh and try again.");
+    if (!_otpVerified) {
+      const otp = $("#booking-otp-input")?.value.trim() || "";
+      if (!otp) return setBookingError("Request and enter the verification code sent to your phone.");
+      try {
+        await window.CareWellApi.verifyOtp(phone, otp, patientName);
+        _otpVerified = true;
+      } catch (error) {
+        return setBookingError(error.message || "Phone verification failed. Request a new code and try again.");
+      }
+    }
+    try {
+      const response = await window.CareWellApi.bookAppointment({
+        doctorId, date, slot: state.selectedSlot, patientName, patientPhone: phone,
+        age, problem: reason, paymentMode, visitType, whatsappConsent: consentChecked, abhaId: abhaConsent ? abhaId : ""
+      });
+      serverAppointment = response.appointment;
+    } catch (error) {
+      return setBookingError(error.message || "We could not confirm this booking. Please try another slot.");
+    }
+  }
+  const bookingId = serverAppointment?.id || existing?.bookingId || `CW-${String(2000 + (Date.now() % 7000)).padStart(4, "0")}`;
+  const tokenNo = serverAppointment?.tokenNo || existing?.tokenNo || nextTokenNo(doctorId, date);
+  const videoRoomUrl = serverAppointment?.videoRoomUrl || existing?.videoRoomUrl || "";
   const upiRef = paymentMode.includes("UPI") ? (existing?.upiRef || `CW-UPI-${String(Date.now()).slice(-6)}`) : "";
   const row = {
-    id: existing?.id || `cw-${Date.now()}`,
+    id: serverAppointment?.id || existing?.id || `cw-${Date.now()}`,
     bookingId,
     tokenNo,
     token: bookingId,
@@ -1183,25 +1209,6 @@ function submitBooking(event) {
     ? getAppointments().map((item) => (item.id === existing.id ? row : item))
     : getAppointments().concat(row);
   setAppointments(rows);
-  if (window.CareWellApi && !existing) {
-    window.CareWellApi.bookAppointment({
-      doctorId,
-      date,
-      slot: state.selectedSlot,
-      patientName,
-      patientPhone: phone,
-      age,
-      problem: reason,
-      paymentMode
-    }).catch(() => {});
-  }
-  pushOutbox({
-    id: `out-${Date.now()}`,
-    kind: existing ? "reschedule" : "booking",
-    phone,
-    text: `Booking ${bookingId} lock ho gayi. Token No. ${tokenNo}. ${formatDate(date)} ${formatSlot(state.selectedSlot)}. Reply 1 to confirm, 2 to cancel.`,
-    createdAt: new Date().toISOString()
-  });
   state.rescheduleId = null;
   setBookingError("");
   showBookingSuccess(row);
@@ -1397,39 +1404,38 @@ function bindStepperEvents() {
     }
   });
 
-  sendOtpBtn?.addEventListener("click", () => {
+  sendOtpBtn?.addEventListener("click", async () => {
     const phone = phoneDigits($("#patient-phone")?.value || "");
     if (!validPhone(phone)) {
       showToast("Please enter a valid phone number first.");
       return;
     }
-    if (sendOtpBtn) sendOtpBtn.textContent = "Sent!";
-    showToast("Demo OTP: 4289. The code has been sent to your phone.");
-    if (otpStatus) {
-      otpStatus.textContent = "OTP sent! Enter 4289 to verify.";
-      otpStatus.classList.remove("hidden");
-      otpStatus.className = "mt-1.5 text-[11px] font-semibold text-slate-600";
-    }
-    setTimeout(() => { if (sendOtpBtn) sendOtpBtn.textContent = "Resend OTP"; }, 20000);
-  });
-
-  otpInput?.addEventListener("input", () => {
-    if (otpInput.value.trim() === "4289") {
-      _otpVerified = true;
+    if (!window.CareWellApi) return setBookingError("Phone verification is unavailable. Please refresh and try again.");
+    sendOtpBtn.disabled = true;
+    sendOtpBtn.textContent = "Sending…";
+    try {
+      await window.CareWellApi.sendOtp(phone);
       if (otpStatus) {
-        otpStatus.textContent = "Phone verified. You may now confirm your booking.";
+        otpStatus.textContent = "Verification code sent. Enter it here to continue.";
         otpStatus.classList.remove("hidden");
-        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-tealbrand";
+        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-slate-600";
       }
-    } else if (otpInput.value.length === 4) {
-      _otpVerified = false;
+    } catch (error) {
       if (otpStatus) {
-        otpStatus.textContent = "Incorrect OTP. Please enter 4289 for the demo.";
+        otpStatus.textContent = error.message;
         otpStatus.classList.remove("hidden");
         otpStatus.className = "mt-1.5 text-[11px] font-semibold text-red-600";
       }
+    } finally {
+      sendOtpBtn.disabled = false;
+      sendOtpBtn.textContent = "Resend code";
     }
   });
+
+  otpInput?.addEventListener("input", () => {
+    _otpVerified = false;
+  });
+  $("#patient-phone")?.addEventListener("input", () => { _otpVerified = false; });
 }
 
 function bindEvents() {

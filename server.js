@@ -2,7 +2,7 @@
  * CareWell Clinic - Full-Stack Production Server & REST API (server.js)
  * Implements complete backend for real clinic operations:
  * - Phase 1: Real Database (Patients, Doctors, Appointments, Prescriptions, Reports, Slots Lock)
- * - Phase 2: Booking Flow with Atomic Slot Lock & Demo OTP System
+ * - Phase 2: Booking Flow with OTP verification and slot reservation
  * - Phase 3: WhatsApp Automation & Webhook simulation (1 confirm / 2 cancel)
  * - Phase 4: Per-Doctor Live Token Queue & Doctor Delay Broadcasting
  * - Phase 5: Role-based Portals (Patient, Doctor, Admin) with BOLA/IDOR protection
@@ -39,8 +39,10 @@ const PORT = process.env.PORT || 3000;
 const SEED_DB_FILE = path.join(__dirname, "clinic_db.json");
 const DB_FILE = process.env.VERCEL ? path.join("/tmp", "clinic_db.json") : SEED_DB_FILE;
 const REPORT_UPLOAD_DIR = process.env.VERCEL ? path.join("/tmp", "carewell-reports") : path.join(__dirname, "uploads", "reports");
-const JWT_SECRET = process.env.JWT_SECRET || crypto.createHash("sha256").update(__dirname + "_CareWell_2026").digest("hex");
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "CareWell_WhatsApp_Webhook_Secret_2026";
+const JWT_SECRET = process.env.JWT_SECRET || ((process.env.NODE_ENV === "production" || process.env.VERCEL)
+  ? ""
+  : crypto.createHash("sha256").update(__dirname + "_CareWell_Development_Only").digest("hex"));
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
 const WHATSAPP_API_VERSION = process.env.WHATSAPP_API_VERSION || "v27.0";
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://clinic-demo-self-xi.vercel.app")
@@ -48,11 +50,11 @@ const ALLOWED_ORIGINS = new Set(
     .map((o) => o.trim())
     .filter(Boolean)
 );
+if (!JWT_SECRET) throw new Error("JWT_SECRET must be configured with a long random value in hosted environments.");
 
 // In-Memory Rate Limiting & Security Caches
 const rateLimits = new Map();
 const csrfTokens = new Set();
-const otpSessions = new Map(); // phone -> { otp, expiresAt }
 
 function checkRateLimit(ip, maxRequests = 80, windowMs = 60000) {
   const now = Date.now();
@@ -83,7 +85,9 @@ function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
 
 function verifyPassword(password, salt, storedHash) {
   const { hash } = hashPassword(password, salt);
-  return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(storedHash, "hex"));
+  const expected = Buffer.from(String(storedHash || ""), "hex");
+  const actual = Buffer.from(hash, "hex");
+  return expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
 }
 
 function createJwt(payload) {
@@ -421,6 +425,12 @@ function loadDb() {
   } catch (e) {
     clinicDb = getInitialDb();
   }
+  const seededFamilyIds = ["CW-1980", "CW-1988", "CW-2210", "CW-2300"];
+  (clinicDb.patients || []).forEach((patient) => {
+    (patient.familyMembers || []).forEach((member, index) => {
+      if (!member.patientId && seededFamilyIds[index]) member.patientId = seededFamilyIds[index];
+    });
+  });
   return clinicDb;
 }
 
@@ -463,8 +473,50 @@ function sendJson(res, statusCode, data) {
 
 function getAuthClaims(req) {
   const authHeader = req.headers.authorization || "";
-  if (!authHeader.startsWith("Bearer ")) return null;
-  return verifyJwt(authHeader.slice(7).trim());
+  if (authHeader.startsWith("Bearer ")) return verifyJwt(authHeader.slice(7).trim());
+  const cookieHeader = String(req.headers.cookie || "");
+  const sessionCookie = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith("carewell_session="));
+  return sessionCookie ? verifyJwt(decodeURIComponent(sessionCookie.slice("carewell_session=".length))) : null;
+}
+
+function setSessionCookie(req, res, token) {
+  const parts = [`carewell_session=${encodeURIComponent(token)}`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=86400"];
+  if (process.env.VERCEL || req.socket?.encrypted || req.headers["x-forwarded-proto"] === "https") parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
+}
+
+function clearSessionCookie(res) {
+  res.setHeader("Set-Cookie", "carewell_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+}
+
+function safeSecretEqual(left, right) {
+  const a = Buffer.from(String(left || ""));
+  const b = Buffer.from(String(right || ""));
+  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+async function twilioVerifyRequest(path, fields) {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const apiKey = process.env.TWILIO_API_KEY || accountSid;
+  const apiSecret = process.env.TWILIO_API_SECRET || process.env.TWILIO_AUTH_TOKEN;
+  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  if (!apiKey || !apiSecret || !serviceSid) throw new Error("Phone verification is not configured. Contact the clinic.");
+  const body = new URLSearchParams(fields);
+  const response = await fetch(`https://verify.twilio.com/v2/Services/${serviceSid}/${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}`,
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body,
+    signal: AbortSignal.timeout(15000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Twilio Verify request failed:", response.status, result.code || "provider_error");
+    throw new Error("We could not complete phone verification. Check the number and try again.");
+  }
+  return result;
 }
 
 function requireAuth(req, res, allowedRoles = []) {
@@ -559,7 +611,7 @@ async function processScheduledWhatsApp() {
   const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_API_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
-  if (!token || !phoneNumberId || !templateName || processScheduledWhatsApp.running) return;
+  if (!token || !phoneNumberId || !templateName || processScheduledWhatsApp.running) return false;
   processScheduledWhatsApp.running = true;
   try {
     const db = loadDb();
@@ -605,6 +657,7 @@ async function processScheduledWhatsApp() {
   } finally {
     processScheduledWhatsApp.running = false;
   }
+  return true;
 }
 
 // -----------------------------------------------------------------
@@ -660,6 +713,22 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (pathname === "/api/public-config" && req.method === "GET") {
+    return sendJson(res, 200, {
+      googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune"
+    });
+  }
+
+  if (pathname === "/api/cron/process-messages" && req.method === "GET") {
+    const cronSecret = process.env.CRON_SECRET;
+    if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) {
+      return sendJson(res, 401, { error: "Unauthorized." });
+    }
+    const processed = await processScheduledWhatsApp();
+    if (!processed) return sendJson(res, 503, { error: "WhatsApp Business API is not configured." });
+    return sendJson(res, 200, { success: true });
+  }
+
   if (pathname === "/api/feedback" && req.method === "POST") {
     const feedbackLimit = checkRateLimit(`feedback:${clientIp}`, 5, 3600000);
     if (!feedbackLimit.allowed) return sendJson(res, 429, { error: "Feedback limit reached. Please try again later." });
@@ -702,15 +771,22 @@ const server = http.createServer(async (req, res) => {
       const phone = String(payload.phone || "").replace(/\D/g, "");
       const dueAt = new Date(payload.dueAt || Date.now());
       const text = String(payload.text || "").trim().slice(0, 900);
+      const kind = String(payload.kind || "Reminder").slice(0, 60);
+      const appointmentId = String(payload.appointmentId || "").slice(0, 100);
+      const followupId = String(payload.followupId || "").slice(0, 120);
       if (phone.length < 10 || phone.length > 15 || !text || Number.isNaN(dueAt.getTime())) {
         return sendJson(res, 400, { error: "Provide a valid patient phone number, message, and send time." });
       }
       db.scheduledMessages = db.scheduledMessages || [];
+      const existing = db.scheduledMessages.find((item) => (appointmentId && item.appointmentId === appointmentId && item.kind === kind) || (followupId && item.followupId === followupId));
+      if (existing) return sendJson(res, 200, { success: true, message: { id: existing.id, status: existing.status, dueAt: existing.dueAt } });
       const record = {
         id: `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
         phone,
         patient: String(payload.patient || "Patient").slice(0, 100),
-        kind: String(payload.kind || "Reminder").slice(0, 60),
+        kind,
+        appointmentId,
+        followupId,
         text,
         dueAt: dueAt.toISOString(),
         status: "Scheduled",
@@ -727,29 +803,22 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ===============================================================
-  // 1. AUTH & OTP ENDPOINTS (Demo Automatic OTP)
+  // 1. AUTH & OTP ENDPOINTS
   // ===============================================================
 
   // Generate / Send OTP (Rate limited: 5 OTP / hour per phone)
   if (pathname === "/api/auth/otp/send" && req.method === "POST") {
     try {
-      const { phone } = await parseJsonBody(req);
-      if (!phone || phone.length < 10) {
+      const phone = String((await parseJsonBody(req)).phone || "").replace(/\D/g, "");
+      if (!/^\d{10}$/.test(phone)) {
         return sendJson(res, 400, { error: "Valid 10-digit mobile number required" });
       }
-      const otpLimit = checkRateLimit("otp:" + phone, 5, 3600000);
+      const otpLimit = checkRateLimit(`otp-send:${clientIp}:${phone}`, 5, 3600000);
       if (!otpLimit.allowed) {
         return sendJson(res, 429, { error: "OTP Limit: Max 5 OTPs per hour allowed for this number." });
       }
-      // Demo OTP generation - deterministic or fixed for seamless automated testing
-      const otp = "4289";
-      otpSessions.set(phone, { otp, expiresAt: Date.now() + 10 * 60 * 1000 });
-      return sendJson(res, 200, {
-        success: true,
-        phone,
-        otp, // Auto demo OTP returned for instant fill
-        message: `OTP sent successfully to +91 ${phone}. (Demo OTP: ${otp})`
-      });
+      await twilioVerifyRequest("Verifications", { To: `+91${phone}`, Channel: process.env.TWILIO_VERIFY_CHANNEL || "sms" });
+      return sendJson(res, 200, { success: true, phone, message: `Verification code sent to +91 ${phone}.` });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
     }
@@ -758,11 +827,15 @@ const server = http.createServer(async (req, res) => {
   // Verify OTP & Login
   if (pathname === "/api/auth/otp/verify" && req.method === "POST") {
     try {
-      const { phone, otp, name } = await parseJsonBody(req);
-      const session = otpSessions.get(phone);
-      if (otp !== "4289" && (!session || session.otp !== otp || Date.now() > session.expiresAt)) {
-        return sendJson(res, 401, { error: "Invalid or expired OTP. Please use demo OTP: 4289." });
-      }
+      const payload = await parseJsonBody(req);
+      const phone = String(payload.phone || "").replace(/\D/g, "");
+      const otp = String(payload.otp || "").trim();
+      const name = String(payload.name || "").trim().slice(0, 100);
+      if (!/^\d{10}$/.test(phone) || !/^\d{4,8}$/.test(otp)) return sendJson(res, 400, { error: "Enter a valid mobile number and verification code." });
+      const otpLimit = checkRateLimit(`otp-check:${clientIp}:${phone}`, 10, 3600000);
+      if (!otpLimit.allowed) return sendJson(res, 429, { error: "Too many verification attempts. Try again later." });
+      const verified = await twilioVerifyRequest("VerificationCheck", { To: `+91${phone}`, Code: otp });
+      if (verified.status !== "approved") return sendJson(res, 401, { error: "The verification code is invalid or expired." });
 
       // Check or create patient
       let patient = db.patients.find((p) => p.phone === phone);
@@ -782,6 +855,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const token = createJwt({ role: "patient", patientId: patient.id, phone: patient.phone, name: patient.name });
+      setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
         token,
@@ -795,16 +869,18 @@ const server = http.createServer(async (req, res) => {
   // Doctor PIN / Password Login
   if (pathname === "/api/auth/doctor/login" && req.method === "POST") {
     try {
-      const { doctorId, password, pin } = await parseJsonBody(req);
-      const doctor = db.doctors.find((d) => d.id === doctorId);
-      if (!doctor) {
-        return sendJson(res, 404, { error: "Doctor record not found." });
+      const { doctorId, username, password, pin } = await parseJsonBody(req);
+      const loginName = String(username || doctorId || "").trim().toLowerCase();
+      const loginLimit = checkRateLimit(`doctor-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
+      if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
+      const account = (db.staffAccounts || []).find((item) => item.role === "doctor" && String(item.username || "").toLowerCase() === loginName && item.active !== false);
+      if (!account || !verifyPassword(String(password || pin || ""), account.salt, account.passwordHash)) {
+        return sendJson(res, 401, { error: "Invalid staff credentials." });
       }
-      // Demo password / PIN acceptance ("1234" or "doctor2026")
-      if (pin !== "1234" && password !== "doctor2026" && password !== "doctor123") {
-        return sendJson(res, 401, { error: "Invalid Doctor PIN ya Password. Demo PIN: 1234" });
-      }
-      const token = createJwt({ role: "doctor", doctorId: doctor.id, name: doctor.name });
+      const doctor = db.doctors.find((item) => item.id === account.doctorId);
+      if (!doctor) return sendJson(res, 403, { error: "This doctor account is not linked to an active doctor profile." });
+      const token = createJwt({ role: "doctor", doctorId: doctor.id, name: doctor.name, staffId: account.id });
+      setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
         token,
@@ -818,18 +894,20 @@ const server = http.createServer(async (req, res) => {
   // Receptionist Login
   if (pathname === "/api/auth/receptionist/login" && req.method === "POST") {
     try {
-      const { username, pin } = await parseJsonBody(req);
-      if (username !== "reception@carewell" && username !== "reception") {
-        return sendJson(res, 401, { error: "Invalid Receptionist ID" });
+      const { username, password, pin } = await parseJsonBody(req);
+      const loginName = String(username || "").trim().toLowerCase();
+      const loginLimit = checkRateLimit(`reception-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
+      if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
+      const account = (db.staffAccounts || []).find((item) => item.role === "receptionist" && String(item.username || "").toLowerCase() === loginName && item.active !== false);
+      if (!account || !verifyPassword(String(password || pin || ""), account.salt, account.passwordHash)) {
+        return sendJson(res, 401, { error: "Invalid staff credentials." });
       }
-      if (pin !== "1234" && pin !== "reception2026") {
-        return sendJson(res, 401, { error: "Invalid Receptionist PIN. Demo PIN: 1234" });
-      }
-      const token = createJwt({ role: "receptionist", name: "CareWell Front Desk Receptionist" });
+      const token = createJwt({ role: "receptionist", name: account.name, staffId: account.id });
+      setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
         token,
-        receptionist: { name: "Front Desk Receptionist", role: "receptionist" }
+        receptionist: { name: account.name, role: "receptionist" }
       });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -840,13 +918,13 @@ const server = http.createServer(async (req, res) => {
   if (pathname === "/api/auth/admin/login" && req.method === "POST") {
     try {
       const { adminId, password } = await parseJsonBody(req);
-      if (adminId !== "admin" && adminId !== "CW-ADMIN" && adminId !== "admin@carewell") {
-        return sendJson(res, 401, { error: "Invalid Admin ID" });
-      }
-      if (password !== "CareWell@Admin2026" && password !== "admin123" && password !== "carewell123") {
-        return sendJson(res, 401, { error: "Invalid Admin Password" });
-      }
+      const loginName = String(adminId || "").trim();
+      const loginLimit = checkRateLimit(`admin-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
+      if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
+      const allowed = safeSecretEqual(loginName, process.env.ADMIN_USERNAME) && safeSecretEqual(password, process.env.ADMIN_PASSWORD);
+      if (!allowed) return sendJson(res, 401, { error: "Invalid administrator credentials." });
       const token = createJwt({ role: "admin", name: "CareWell Clinic Administrator" });
+      setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
         token,
@@ -854,6 +932,53 @@ const server = http.createServer(async (req, res) => {
       });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
+    }
+  }
+
+  if (pathname === "/api/auth/session" && req.method === "GET") {
+    const claims = requireAuth(req, res);
+    if (!claims) return;
+    return sendJson(res, 200, { authenticated: true, user: claims });
+  }
+
+  if (pathname === "/api/auth/logout" && req.method === "POST") {
+    clearSessionCookie(res);
+    return sendJson(res, 200, { success: true });
+  }
+
+  if (pathname === "/api/admin/staff" && req.method === "GET") {
+    const claims = requireAuth(req, res, ["admin"]);
+    if (!claims) return;
+    return sendJson(res, 200, { staff: (db.staffAccounts || []).map(({ id, name, username, role, doctorId, active }) => ({ id, name, username, role, doctorId, active })) });
+  }
+
+  if (pathname === "/api/admin/staff" && req.method === "POST") {
+    const claims = requireAuth(req, res, ["admin"]);
+    if (!claims) return;
+    try {
+      const payload = await parseJsonBody(req);
+      const role = String(payload.role || "").toLowerCase();
+      const username = String(payload.username || "").trim().toLowerCase();
+      const name = String(payload.name || "").trim().slice(0, 100);
+      const password = String(payload.password || "");
+      const doctorId = String(payload.doctorId || "");
+      if (!["doctor", "receptionist"].includes(role) || !/^[a-z0-9._@-]{3,80}$/.test(username) || name.length < 2 || password.length < 12) {
+        return sendJson(res, 400, { error: "Provide a name, valid staff login, and a password of at least 12 characters." });
+      }
+      if (role === "doctor" && !db.doctors.some((doctor) => doctor.id === doctorId)) {
+        return sendJson(res, 400, { error: "Choose an existing doctor profile for this account." });
+      }
+      db.staffAccounts = db.staffAccounts || [];
+      if (db.staffAccounts.some((account) => account.username.toLowerCase() === username)) {
+        return sendJson(res, 409, { error: "That staff login already exists." });
+      }
+      const passwordRecord = hashPassword(password);
+      const account = { id: `staff-${crypto.randomBytes(8).toString("hex")}`, name, username, role, doctorId: role === "doctor" ? doctorId : "", active: true, ...passwordRecord, createdAt: new Date().toISOString() };
+      db.staffAccounts.unshift(account);
+      saveDb();
+      return sendJson(res, 201, { success: true, staff: { id: account.id, name, username, role, doctorId: account.doctorId, active: true } });
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
     }
   }
 
@@ -920,11 +1045,17 @@ const server = http.createServer(async (req, res) => {
   if (pathname === "/api/appointments/book" && req.method === "POST") {
     try {
       const payload = await parseJsonBody(req);
-      const { doctorId, date, slot, patientName, patientPhone, age, gender, problem, paymentMode } = payload;
+      const claims = requireAuth(req, res, ["patient"]);
+      if (!claims) return;
+      const { doctorId, date, slot, patientName, patientPhone, age, gender, problem, paymentMode, visitType, whatsappConsent, abhaId } = payload;
 
       if (!doctorId || !date || !slot || !patientName || !patientPhone) {
         return sendJson(res, 400, { error: "Doctor, date, slot, name, and a 10-digit phone number are all required." });
       }
+      if (claims.phone !== String(patientPhone).replace(/\D/g, "")) return sendJson(res, 403, { error: "Verify the same phone number used for this appointment." });
+      if (whatsappConsent !== true) return sendJson(res, 400, { error: "Please consent to receive booking and clinic updates on WhatsApp." });
+      const normalizedAbha = String(abhaId || "").replace(/\s/g, "");
+      if (normalizedAbha && !/^\d{14}$/.test(normalizedAbha)) return sendJson(res, 400, { error: "ABHA ID must contain 14 digits." });
 
       const doctor = db.doctors.find((d) => d.id === doctorId);
       if (!doctor) return sendJson(res, 404, { error: "Doctor not found." });
@@ -949,6 +1080,9 @@ const server = http.createServer(async (req, res) => {
       const daysAppointments = db.appointments.filter((a) => a.doctorId === doctorId && a.date === date);
       const tokenNo = daysAppointments.length + 1;
       const bookingId = `CW-${Math.floor(2000 + Math.random() * 8000)}`;
+      const videoRoomUrl = visitType === "Video Consult"
+        ? `https://${process.env.JITSI_DOMAIN || "meet.jit.si"}/${encodeURIComponent(`CareWell-${bookingId}-${crypto.randomBytes(12).toString("hex")}`)}`
+        : "";
 
       const newAppointment = {
         id: bookingId,
@@ -964,6 +1098,10 @@ const server = http.createServer(async (req, res) => {
         age: age || 30,
         gender: gender || "Not specified",
         problem: problem || "Routine Consultation",
+        visitType: visitType || "In-clinic",
+        videoRoomUrl,
+        abhaId: normalizedAbha,
+        whatsappConsentAt: new Date().toISOString(),
         status: "confirmed",
         paymentMode: paymentMode || "pay_at_clinic",
         paymentAmount: doctor.fees,
@@ -988,16 +1126,28 @@ const server = http.createServer(async (req, res) => {
 
       saveDb();
 
-      // Simulated WhatsApp & SMS Dispatch
-      const waMessage = `Hello ${patientName}! Your appointment at CareWell Clinic with ${doctor.name} is confirmed. Booking ID: ${bookingId}, Token No: ${tokenNo}, Date: ${date}, Time: ${slot}. Reply 1 to confirm, 2 to cancel.`;
+      db.scheduledMessages = db.scheduledMessages || [];
+      const bookingMessage = videoRoomUrl
+        ? `CareWell Clinic: your video consultation is confirmed for ${date} at ${slot}. Join securely using this link: ${videoRoomUrl}`
+        : `CareWell Clinic: your appointment with ${doctor.name} is confirmed for ${date} at ${slot}. Your token number is ${tokenNo}.`;
+      db.scheduledMessages.unshift({
+        id: `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+        phone: String(patientPhone).replace(/\D/g, ""),
+        patient: patientName,
+        kind: videoRoomUrl ? "Video Consultation Link" : "Appointment Confirmation",
+        appointmentId: bookingId,
+        text: bookingMessage,
+        dueAt: new Date().toISOString(),
+        status: "Scheduled",
+        attempts: 0,
+        createdAt: new Date().toISOString()
+      });
+      saveDb();
 
       return sendJson(res, 201, {
         success: true,
         appointment: newAppointment,
-        whatsappSimulation: {
-          sentTo: patientPhone,
-          message: waMessage
-        }
+        whatsappQueued: Boolean(whatsappConsent)
       });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -1006,9 +1156,12 @@ const server = http.createServer(async (req, res) => {
 
   // Cancel Appointment (Frees slot immediately)
   if (pathname.startsWith("/api/appointments/") && pathname.endsWith("/cancel") && req.method === "POST") {
+    const claims = requireAuth(req, res, ["patient", "admin", "receptionist"]);
+    if (!claims) return;
     const aptId = pathname.split("/")[3];
     const apt = db.appointments.find((a) => a.id === aptId);
     if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
+    if (claims.role === "patient" && apt.patientPhone !== claims.phone) return sendJson(res, 403, { error: "You can only cancel your own appointment." });
 
     apt.status = "cancelled";
     saveDb();
@@ -1023,11 +1176,14 @@ const server = http.createServer(async (req, res) => {
 
   // Reschedule Appointment
   if (pathname.startsWith("/api/appointments/") && pathname.endsWith("/reschedule") && req.method === "POST") {
+    const claims = requireAuth(req, res, ["patient", "admin", "receptionist"]);
+    if (!claims) return;
     try {
       const aptId = pathname.split("/")[3];
       const { newDate, newSlot } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => a.id === aptId);
       if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
+      if (claims.role === "patient" && apt.patientPhone !== claims.phone) return sendJson(res, 403, { error: "You can only reschedule your own appointment." });
 
       // Check slot availability
       const clash = db.appointments.find(
@@ -1066,6 +1222,9 @@ const server = http.createServer(async (req, res) => {
   // Doctor calls next patient (+1)
   if (pathname.startsWith("/api/queue/") && pathname.endsWith("/next") && req.method === "POST") {
     const docId = pathname.split("/")[3];
+    const claims = requireAuth(req, res, ["doctor", "admin", "receptionist"]);
+    if (!claims) return;
+    if (claims.role === "doctor" && claims.doctorId !== docId) return sendJson(res, 403, { error: "You can only advance your own queue." });
     if (!db.queues[docId]) {
       db.queues[docId] = { currentToken: 1, estimatedWaitMins: 15, isDelayed: false, delayMinutes: 0 };
     }
@@ -1081,8 +1240,11 @@ const server = http.createServer(async (req, res) => {
 
   // Doctor broadcasts delay ("Doctor 10 min late hain")
   if (pathname.startsWith("/api/queue/") && pathname.endsWith("/delay") && req.method === "POST") {
+    const docId = pathname.split("/")[3];
+    const claims = requireAuth(req, res, ["doctor", "admin", "receptionist"]);
+    if (!claims) return;
+    if (claims.role === "doctor" && claims.doctorId !== docId) return sendJson(res, 403, { error: "You can only update your own queue." });
     try {
-      const docId = pathname.split("/")[3];
       const { delayMins } = await parseJsonBody(req);
       if (!db.queues[docId]) {
         db.queues[docId] = { currentToken: 1, estimatedWaitMins: 15, isDelayed: false, delayMinutes: 0 };
@@ -1104,7 +1266,7 @@ const server = http.createServer(async (req, res) => {
   // 5. PATIENT PORTAL & FAMILY MEMBERS (Strict BOLA Protection)
   // ===============================================================
   if (pathname.startsWith("/api/patient/") && pathname.endsWith("/portal") && req.method === "GET") {
-    const claims = requireAuth(req, res, ["patient", "doctor", "admin", "receptionist"]);
+    const claims = requireAuth(req, res, ["patient", "doctor", "admin"]);
     if (!claims) return;
     const phone = pathname.split("/")[2];
     // BOLA: patients may only fetch their own record
@@ -1115,10 +1277,13 @@ const server = http.createServer(async (req, res) => {
     if (!patient) {
       return sendJson(res, 404, { error: "Patient record not found." });
     }
+    if (claims.role === "doctor" && !db.appointments.some((appointment) => appointment.doctorId === claims.doctorId && appointment.patientPhone === phone)) {
+      return sendJson(res, 403, { error: "This patient is not assigned to your care." });
+    }
 
     const patientApts = db.appointments.filter((a) => a.patientPhone === phone);
-    const patientRx = db.prescriptions.filter((r) => r.patientId === patient.id || patient.familyMembers.some((f) => f.id === r.patientId));
     const ownedPatientIds = new Set([patient.id, ...(patient.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
+    const patientRx = db.prescriptions.filter((r) => ownedPatientIds.has(r.patientId));
     const patientReports = db.reports.filter((rep) => ownedPatientIds.has(rep.patientId));
 
     return sendJson(res, 200, {
@@ -1133,7 +1298,10 @@ const server = http.createServer(async (req, res) => {
   // Add Family Member (max 4 members)
   if (pathname.startsWith("/api/patient/") && pathname.endsWith("/family") && req.method === "POST") {
     try {
+      const claims = requireAuth(req, res, ["patient"]);
+      if (!claims) return;
       const phone = pathname.split("/")[2];
+      if (claims.phone !== phone) return sendJson(res, 403, { error: "You can only manage your own family profile." });
       const { name, relation, age } = await parseJsonBody(req);
       const patient = db.patients.find((p) => p.phone === phone);
       if (!patient) return sendJson(res, 404, { error: "Patient not found." });
@@ -1168,7 +1336,10 @@ const server = http.createServer(async (req, res) => {
   // 6. DOCTOR OPD DESK & PRESCRIPTION PAD
   // ===============================================================
   if (pathname.startsWith("/api/doctor/") && pathname.endsWith("/workspace") && req.method === "GET") {
+    const claims = requireAuth(req, res, ["doctor", "admin"]);
+    if (!claims) return;
     const docId = pathname.split("/")[2];
+    if (claims.role === "doctor" && claims.doctorId !== docId) return sendJson(res, 403, { error: "You can only access your own doctor workspace." });
     const doctor = db.doctors.find((d) => d.id === docId);
     if (!doctor) return sendJson(res, 404, { error: "Doctor record not found." });
 
@@ -1204,6 +1375,12 @@ const server = http.createServer(async (req, res) => {
       }
       const patientExists = db.patients.some((patient) => patient.id === patientId || (patient.familyMembers || []).some((member) => member.id === patientId || member.patientId === patientId));
       if (!patientExists) return sendJson(res, 404, { error: "Patient record not found." });
+      if (claims.role === "doctor") {
+        const patientRecord = db.patients.find((patient) => patient.id === patientId || (patient.familyMembers || []).some((member) => member.id === patientId || member.patientId === patientId));
+        if (!patientRecord || !db.appointments.some((appointment) => appointment.doctorId === doctorId && appointment.patientPhone === patientRecord.phone)) {
+          return sendJson(res, 403, { error: "You can only prescribe for patients assigned to your care." });
+        }
+      }
       const rxId = `rx-${Date.now()}`;
 
       const newRx = {
@@ -1218,6 +1395,7 @@ const server = http.createServer(async (req, res) => {
         medicines: medicines || [],
         labTests: labTests || [],
         notes: notes || "Review in 3 days if symptoms persist",
+        followupDate: String(payload.followupDate || ""),
         pdfUrl: `/api/prescriptions/${rxId}/pdf`
       };
 
@@ -1252,6 +1430,9 @@ const server = http.createServer(async (req, res) => {
       }
       const patient = db.patients.find((item) => item.id === patientId || (item.familyMembers || []).some((member) => member.id === patientId || member.patientId === patientId));
       if (!patient) return sendJson(res, 404, { error: "Patient record not found." });
+      const reportPatient = patient.id === patientId
+        ? patient
+        : (patient.familyMembers || []).find((member) => member.id === patientId || member.patientId === patientId);
       const reportId = `rep-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
       fs.mkdirSync(REPORT_UPLOAD_DIR, { recursive: true });
       const filePath = path.join(REPORT_UPLOAD_DIR, `${reportId}.pdf`);
@@ -1259,7 +1440,7 @@ const server = http.createServer(async (req, res) => {
       const report = {
         id: reportId,
         patientId,
-        patientName: patient.name,
+        patientName: reportPatient?.name || patient.name,
         date: new Date().toISOString().split("T")[0],
         type: String(payload.type || "Other").slice(0, 40),
         name,
@@ -1277,7 +1458,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname.startsWith("/api/reports/") && pathname.endsWith("/file") && req.method === "GET") {
-    const claims = requireAuth(req, res, ["patient", "doctor", "admin", "receptionist"]);
+    const claims = requireAuth(req, res, ["patient", "doctor", "admin"]);
     if (!claims) return;
     const reportId = pathname.split("/")[3];
     const report = db.reports.find((item) => item.id === reportId);
@@ -1286,6 +1467,12 @@ const server = http.createServer(async (req, res) => {
       const patient = db.patients.find((item) => item.phone === claims.phone);
       const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
       if (!ownedIds.has(report.patientId)) return sendJson(res, 403, { error: "You cannot view another patient’s report." });
+    }
+    if (claims.role === "doctor") {
+      const patientRecord = db.patients.find((patient) => patient.id === report.patientId || (patient.familyMembers || []).some((member) => member.id === report.patientId || member.patientId === report.patientId));
+      if (!patientRecord || !db.appointments.some((appointment) => appointment.doctorId === claims.doctorId && appointment.patientPhone === patientRecord.phone)) {
+        return sendJson(res, 403, { error: "This report is not assigned to your care." });
+      }
     }
     const safeName = path.basename(report.fileName || "lab-report.pdf").replace(/[\r\n"\\]/g, "_");
     res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${safeName}"`, "X-Content-Type-Options": "nosniff" });
@@ -1304,6 +1491,7 @@ const server = http.createServer(async (req, res) => {
       const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
       if (!ownedIds.has(rx.patientId)) return sendJson(res, 403, { error: "You cannot view another patient's prescription." });
     }
+    if (claims.role === "doctor" && rx.doctorId !== claims.doctorId) return sendJson(res, 403, { error: "You can only access prescriptions you issued." });
     const pdf = createPrescriptionPdf(rx, db);
     res.writeHead(200, {
       "Content-Type": "application/pdf",
@@ -1325,6 +1513,7 @@ const server = http.createServer(async (req, res) => {
     if (claims.role === "patient" && rx.patientId !== claims.patientId) {
       return sendJson(res, 403, { error: "Forbidden: Cannot view another patient's prescription." });
     }
+    if (claims.role === "doctor" && rx.doctorId !== claims.doctorId) return sendJson(res, 403, { error: "You can only access prescriptions you issued." });
     return sendJson(res, 200, rx);
   }
 
@@ -1573,7 +1762,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST") {
       try {
+        const claims = requireAuth(req, res, ["admin", "doctor", "receptionist"]);
+        if (!claims) return;
         const payload = await parseJsonBody(req);
+        if (claims.role === "doctor" && payload.doctorId !== claims.doctorId) return sendJson(res, 403, { error: "Doctors can update only their own queue." });
         db.queueSync = {
           doctorId: payload.doctorId || "ananya-rao",
           currentToken: Number(payload.currentToken) || 8,
@@ -1597,15 +1789,20 @@ const server = http.createServer(async (req, res) => {
   // ===============================================================
   // STATIC FILE SERVING WITH SECURITY HYGIENE
   // ===============================================================
+  const portalNames = new Set(["patient", "doctor", "receptionist", "admin"]);
+  const portalRoute = pathname === "/api/index" && portalNames.has(String(parsedUrl.query.portal || ""));
+  const portalAsset = portalRoute && String(parsedUrl.query.asset || "");
   const blockedFiles = new Set(["server.js", "clinic_db.json", "package.json", "vercel.json", ".env", ".env.example"]);
   const baseName = path.basename(pathname);
-  if (blockedFiles.has(baseName) || baseName.startsWith(".") || pathname.startsWith("/api/") || pathname.endsWith(".json")) {
+  if (!portalRoute && (blockedFiles.has(baseName) || baseName.startsWith(".") || pathname.startsWith("/api/") || pathname.endsWith(".json"))) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("403 Forbidden");
     return;
   }
 
-  let targetPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  let targetPath = portalRoute
+    ? (portalAsset || `${parsedUrl.query.portal}.html`)
+    : pathname === "/" ? "index.html" : pathname === "/tv-display" ? "tv.html" : pathname.replace(/^\/+/, "");
   if (!path.extname(targetPath) && fs.existsSync(path.join(__dirname, targetPath + ".html"))) {
     targetPath += ".html";
   }
@@ -1615,6 +1812,28 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(403);
     res.end("Forbidden Path Traversal Attempt Blocked.");
     return;
+  }
+
+  const staticRoleByFile = {
+    "patient.html": "patient", "patient.js": "patient",
+    "doctor.html": "doctor", "doctor.js": "doctor",
+    "receptionist.html": "receptionist", "receptionist.js": "receptionist",
+    "admin.html": "admin", "admin.js": "admin"
+  };
+  const requiredRole = staticRoleByFile[path.basename(filePath)];
+  if (requiredRole) {
+    const claims = getAuthClaims(req);
+    if (!claims) {
+      res.writeHead(302, { Location: `/login?role=${requiredRole}`, "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+    if (claims.role !== requiredRole) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      res.end("Forbidden: staff or patient role required.");
+      return;
+    }
+    res.setHeader("Cache-Control", "private, no-store");
   }
 
   if (filePath.endsWith(".map")) {
@@ -1653,7 +1872,13 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+const whatsappWorker = setInterval(() => {
+  processScheduledWhatsApp().catch((error) => console.error("WhatsApp scheduler error:", error.message));
+}, 30000);
+whatsappWorker.unref();
+
 if (require.main === module) {
+  processScheduledWhatsApp().catch((error) => console.error("WhatsApp scheduler error:", error.message));
   server.listen(PORT, () => {
     console.log(`CareWell Secure Real Clinic Server running on http://localhost:${PORT}`);
     console.log(`20-Point Security Compliance: ALL 20 CHECKPOINTS ACTIVE`);

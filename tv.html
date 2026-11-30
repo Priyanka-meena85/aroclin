@@ -66,7 +66,7 @@
         <div id="tv-now-token" class="token-pulse-anim inline-block font-display text-7xl sm:text-8xl font-bold text-white mt-1 tracking-tight">
           #8
         </div>
-        <h2 id="tv-now-patient" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-3">Ritu Sharma</h2>
+        <h2 id="tv-now-patient" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-3">Please wait for your token</h2>
         <p id="tv-now-doctor" class="text-base text-sky-100 mt-1 font-medium">Dr. Ananya Rao · General Physician</p>
       </div>
 
@@ -98,6 +98,10 @@
       <div class="mt-6 p-4 rounded-2xl bg-[#0F2236] border border-sky-800/80 text-xs text-sky-200 flex items-center justify-between">
         <span>Emergency / Senior Citizen?</span>
         <span class="font-bold text-amber-300">Please inform Front Desk</span>
+      </div>
+      <div class="mt-3 p-4 rounded-2xl bg-[#0F2236] border border-sky-800/80">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Care tip</span>
+        <p id="tv-health-tip" class="mt-1 text-sm leading-relaxed text-sky-100">Keep a list of your medicines and allergies ready for your visit.</p>
       </div>
     </section>
   </main>
@@ -132,14 +136,24 @@
         window.speechSynthesis.speak(msg);
       }
 
-      function renderTV() {
+      async function renderTV() {
         const now = new Date();
         const clockEl = document.getElementById("tv-clock");
         const dateEl = document.getElementById("tv-date");
         if (clockEl) clockEl.textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         if (dateEl) dateEl.textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
-        const queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        let queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        try {
+          const response = await fetch("/api/queue-sync", { cache: "no-store" });
+          if (response.ok) {
+            const remote = (await response.json()).queueState;
+            if (remote) {
+              queueState = { ...queueState, ...remote };
+              localStorage.setItem("carewell_queue_state", JSON.stringify({ ...queueState, current: queueState.currentToken }));
+            }
+          }
+        } catch (error) {}
         const tokenNum = Number(queueState.currentToken) || 8;
         const doctors = window.CareWellData?.doctors || [];
         const doc = doctors.find((d) => d.id === (queueState.doctorId || "ananya-rao")) || doctors[0];
@@ -154,7 +168,7 @@
         const nextThree = activeList.filter((a) => Number(a.tokenNo) > tokenNum).slice(0, 3);
 
         document.getElementById("tv-now-token").textContent = `#${tokenNum}`;
-        document.getElementById("tv-now-patient").textContent = currentAppt ? currentAppt.patientName : "OPD Consultation Active";
+        document.getElementById("tv-now-patient").textContent = currentAppt ? "Please proceed to the doctor’s room" : "OPD consultation in progress";
         document.getElementById("tv-now-doctor").textContent = doc ? `${doc.name} · ${doc.specialty}` : "Dr. Ananya Rao · General Physician";
         document.getElementById("tv-room-badge").textContent = doc && doc.id === "vikram-shah" ? "OPD Room 2" : "OPD Room 1";
 
@@ -162,7 +176,16 @@
         const r2Tok = document.getElementById("tv-room2-token");
         const r2Pat = document.getElementById("tv-room2-patient");
         if (r2Tok) r2Tok.textContent = `#${room2Appt ? (room2Appt.tokenNo || 4) : 4}`;
-        if (r2Pat) r2Pat.textContent = room2Appt ? room2Appt.patientName : "Cardiology OPD Open";
+        if (r2Pat) r2Pat.textContent = room2Appt ? "Token is being called" : "Cardiology OPD Open";
+
+        const healthTips = [
+          "Keep a list of your medicines and allergies ready for your visit.",
+          "Bring recent reports and prescriptions to your appointment.",
+          "Ask your clinician if you have questions about a medicine.",
+          "Tell your care team about any changes in your symptoms."
+        ];
+        const tip = document.getElementById("tv-health-tip");
+        if (tip) tip.textContent = healthTips[Math.floor(now.getTime() / 86400000) % healthTips.length];
 
         const nextBox = document.getElementById("tv-next-list");
         if (nextBox) {
@@ -187,7 +210,7 @@
                   <div class="flex items-center gap-4">
                     <span class="px-3.5 py-2 rounded-xl bg-[#0B4F6C] text-white font-mono text-xl font-bold">#${a.tokenNo || tokenNum + idx + 1}</span>
                     <div>
-                      <p class="font-bold text-white text-base">${a.patientName}</p>
+                      <p class="font-bold text-white text-base">Token holder</p>
                       <p class="text-xs text-sky-300">${d ? d.name : "OPD Doctor"} · ${a.slot || "Walk-in"}</p>
                     </div>
                   </div>

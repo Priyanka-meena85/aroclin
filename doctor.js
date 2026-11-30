@@ -44,7 +44,7 @@
     }
   }
 
-  let activeDoctorId = localStorage.getItem("carewell_doctor_auth_id") || "";
+  let activeDoctorId = "";
   let consultSeconds = 0;
   let consultTimerInterval = null;
 
@@ -102,14 +102,15 @@
     });
   }
 
-  function initDoctorApp() {
-    populateDoctorSelect();
+  async function initDoctorApp() {
     bindAuth();
-    if (activeDoctorId) {
+    try {
+      const session = await window.CareWellApi.getSession();
+      if (session.user.role !== "doctor" || !session.user.doctorId) throw new Error("Doctor access required.");
+      activeDoctorId = session.user.doctorId;
+      localStorage.setItem("carewell_doctor_auth_id", activeDoctorId);
       showWorkspace();
-    } else {
-      showLogin();
-    }
+    } catch { showLogin(); }
   }
 
   function populateDoctorSelect() {
@@ -123,49 +124,22 @@
   }
 
   function bindAuth() {
-    $("#form-doc-login")?.addEventListener("submit", (e) => {
+    $("#form-doc-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (window.CareWellSecurity && window.CareWellSecurity.isRateLimited("doctor-login")) {
-        showToast("Security Lockout: Too many failed PIN attempts. Wait 15 min.");
-        return;
-      }
-      const pin = ($("#doc-pin-input")?.value || "").trim();
-      if (pin !== "1234") {
-        if (window.CareWellSecurity) window.CareWellSecurity.recordFailedAttempt("doctor-login");
-        showToast("Invalid Doctor PIN! Demo PIN is 1234.");
-        return;
-      }
-      if (window.CareWellSecurity) window.CareWellSecurity.resetRateLimit("doctor-login");
-      const sel = $("#doc-select-profile");
-      activeDoctorId = sel ? sel.value : "ananya-rao";
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.setItem("carewell_doctor_auth_id", activeDoctorId);
-      localStorage.setItem("carewell_session_exp", String(Date.now() + 8 * 3600 * 1000));
-      if (window.CareWellApi) {
-        window.CareWellApi.loginDoctor(activeDoctorId, pin).catch(() => {});
-      }
-      showWorkspace();
-      showToast("Logged in to Doctor OPD Workspace!");
-    });
-
-    $("#btn-quick-login-rao")?.addEventListener("click", () => {
-      activeDoctorId = "ananya-rao";
-      localStorage.setItem("carewell_doctor_auth_id", activeDoctorId);
-      showWorkspace();
-      showToast("Welcome Dr. Ananya Rao!");
-    });
-
-    $("#btn-quick-login-shah")?.addEventListener("click", () => {
-      activeDoctorId = "vikram-shah";
-      localStorage.setItem("carewell_doctor_auth_id", activeDoctorId);
-      showWorkspace();
-      showToast("Welcome Dr. Vikram Shah!");
+      const username = ($("#doc-select-profile")?.value || "").trim();
+      const password = $("#doc-pin-input")?.value || "";
+      try {
+        const result = await window.CareWellApi.loginDoctor(username, password);
+        activeDoctorId = result.doctor.id;
+        localStorage.setItem("carewell_doctor_auth_id", activeDoctorId);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        showWorkspace();
+      } catch (error) { showToast(error.message); }
     });
 
     $("#btn-doc-logout")?.addEventListener("click", () => {
       activeDoctorId = "";
+      window.CareWellApi?.logout().catch(() => {});
       localStorage.removeItem("carewell_doctor_auth_id");
       showLogin();
       showToast("Doctor logged out.");
@@ -541,25 +515,26 @@
     });
     writeJson("carewell_prescriptions", rxList);
 
-    // Send automated WhatsApp alert
-    const outbox = readJson("carewell_outbox", []);
-    outbox.unshift({
-      id: `out-${Date.now()}`,
-      phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111",
-      patient: patientName,
-      kind: "Prescription",
-      text: `${doctor.name} has prepared a prescription for you. Sign in to the Patient Portal to view it.`,
-      status: "Ready to Send",
-      createdAt: new Date().toISOString()
-    });
-    writeJson("carewell_outbox", outbox);
+    const phone = $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111";
+    // The PDF endpoint is protected; direct patients to the portal so their
+    // patient login can authorize the download.
+    const prescriptionUrl = new URL("/patient", location.origin).href;
+    if (window.CareWellAutomation) {
+      window.CareWellAutomation.enqueueWhatsApp({
+        phone,
+        patient: patientName,
+        kind: "Prescription PDF",
+        text: `${doctor.name} has prepared your clinic prescription. Sign in to the Patient Portal to download the PDF: ${prescriptionUrl}`,
+        dueAt: Date.now()
+      });
+    }
 
     const followupDate = $("#rx-doc-followup-date")?.value;
     if (followupDate && window.CareWellAutomation) {
       window.CareWellAutomation.scheduleFollowup({
         patientId,
         patient: patientName,
-        phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111",
+        phone,
         reason: diagnosis || "clinic follow-up",
         dueDate: followupDate,
         doctor: doctor.name
@@ -576,6 +551,7 @@
       const qState = readJson("carewell_queue_state", { doctorId: activeDoctorId, current: 8, yourToken: 12 });
       qState.current += 1;
       writeJson("carewell_queue_state", qState);
+      window.CareWellApi?.syncQueue({ doctorId: activeDoctorId, currentToken: qState.current }).catch(() => {});
       const doc = CareWellData.doctors.find((d) => d.id === activeDoctorId) || CareWellData.doctors[0];
       if ("speechSynthesis" in window) {
         try {

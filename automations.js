@@ -30,7 +30,9 @@
         patient: message.patient,
         kind: message.kind,
         text: message.text,
-        dueAt: message.dueAt
+        dueAt: message.dueAt,
+        appointmentId: message.appointmentId,
+        followupId: message.followupId
       }).catch((error) => {
         message.serverSyncError = String(error.message || error).slice(0, 160);
         const saved = read(OUTBOX_KEY, []);

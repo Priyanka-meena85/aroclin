@@ -77,36 +77,21 @@
         <span class="icon icon-check"></span>
       </span>
       <h2 class="font-display text-2xl font-bold text-slate-900">Doctor Portal Login</h2>
-      <p class="text-xs text-slate-500 mt-1">Select your profile to open your OPD Room Console</p>
+      <p class="text-xs text-slate-500 mt-1">Sign in with a doctor account issued by your clinic administrator.</p>
 
       <form id="form-doc-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
-          <label for="doc-select-profile" class="font-semibold text-slate-700 block mb-1">Doctor Profile</label>
-          <select id="doc-select-profile" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 bg-white outline-none focus:border-tealbrand">
-            <!-- Populated from data.js -->
-          </select>
+          <label for="doc-select-profile" class="font-semibold text-slate-700 block mb-1">Staff username</label>
+          <input id="doc-select-profile" type="text" autocomplete="username" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 bg-white outline-none focus:border-tealbrand">
         </div>
         <div>
-          <label for="doc-pin-input" class="font-semibold text-slate-700 block mb-1">Doctor PIN</label>
-          <input id="doc-pin-input" type="password" autocomplete="current-password" placeholder="Enter 4-6 digit PIN" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+          <label for="doc-pin-input" class="font-semibold text-slate-700 block mb-1">Password</label>
+          <input id="doc-pin-input" type="password" autocomplete="current-password" placeholder="Enter your password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
-          Verify PIN &amp; Open Doctor Workspace
+          Sign In &amp; Open Doctor Workspace
         </button>
-        <p class="text-[11px] text-slate-400 text-center">Demo Doctor PIN: <code>1234</code> (Rate-limited: 5 attempts)</p>
-        <div class="pt-2 space-y-2">
-          <button id="btn-quick-login-rao" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition">
-             1-Click Login: Dr. Ananya Rao (General)
-          </button>
-          <button id="btn-quick-login-shah" type="button" class="w-full h-10 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">
-             1-Click Login: Dr. Vikram Shah (Cardiology)
-          </button>
-        </div>
-        <div class="pt-3 text-center border-t border-slate-100">
-          <p class="text-[11px] text-slate-500">New doctor?
-            <a href="/login?role=doctor&tab=signup" class="text-tealbrand font-bold hover:underline">Doctor Registration / Sign Up →</a>
-          </p>
-        </div>
+        <p class="text-[11px] text-slate-500 text-center">Doctor accounts are issued by the clinic administrator.</p>
       </form>
     </div>
 

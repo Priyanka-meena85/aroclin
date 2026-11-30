@@ -76,20 +76,17 @@
       <form id="form-patient-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
           <label for="patient-login-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits) or ABHA ID</label>
-          <input id="patient-login-phone" type="tel" autocomplete="tel" value="9811111111" maxlength="14" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+          <input id="patient-login-phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="Enter your registered mobile number" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="patient-login-otp" class="font-semibold text-slate-700">OTP Code (Demo: 4289)</label>
+            <label for="patient-login-otp" class="font-semibold text-slate-700">Verification code</label>
             <button type="button" id="btn-send-patient-otp" class="text-[11px] font-bold text-tealbrand hover:underline">Send OTP</button>
           </div>
           <input id="patient-login-otp" type="password" autocomplete="one-time-code" placeholder="Enter 4-digit OTP" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
           Verify OTP & Open Portal
-        </button>
-        <button id="btn-quick-patient-login" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition">
-           1-Click Demo Login as Riya Sharma (CW-2048)
         </button>
         <div class="pt-3 text-center border-t border-slate-100">
           <p class="text-[11px] text-slate-500">New to the clinic?

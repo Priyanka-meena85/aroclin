@@ -1,6 +1,6 @@
 /**
  * CareWell Clinic - Unified Role-Based Auth Engine (auth.js)
- * Supports Patient, Doctor, and Admin Login & Sign Up
+ * Patient verification and administrator-provisioned staff sign-in
  */
 
 (function () {
@@ -50,16 +50,10 @@
     }
   }
 
-  // Pre-seed local databases if not present
+  // Initialize only non-sensitive public clinic profile data. Authentication is server-side.
   function initDatabases() {
     if (!localStorage.getItem("carewell_patients_db")) {
-      const defaultPatients = CareWellData?.records?.family || [
-        { id: "p-1", name: "Riya Sharma", phone: "9811111111", patientId: "CW-2048", age: 28, gender: "Female", city: "Pune", password: "1234" },
-        { id: "p-2", name: "Suresh Sharma", phone: "9811111111", patientId: "CW-1980", age: 58, gender: "Male", city: "Pune", password: "1234" },
-        { id: "p-3", name: "Lata Sharma", phone: "9811111111", patientId: "CW-1988", age: 54, gender: "Female", city: "Pune", password: "1234" },
-        { id: "p-4", name: "Aarav Sharma", phone: "9811111111", patientId: "CW-2210", age: 6, gender: "Male", city: "Pune", password: "1234" }
-      ];
-      writeJson("carewell_patients_db", defaultPatients);
+      writeJson("carewell_patients_db", []);
     }
 
     if (!localStorage.getItem("carewell_doctors_db")) {
@@ -113,6 +107,8 @@
     },
 
     logout() {
+      window.CareWellApi?.logout().catch(() => {});
+      localStorage.removeItem("carewell_jwt_token");
       localStorage.removeItem("carewell_admin_auth");
       localStorage.removeItem("carewell_receptionist_auth");
       localStorage.removeItem("carewell_doctor_auth_id");
@@ -134,6 +130,7 @@
   let currentAuthTab = "login";    // 'login' | 'signup'
 
   function getAuthFormHtml(role = currentAuthRole, tab = currentAuthTab) {
+    tab = "login";
     const activeRole = AuthState.getActiveRole();
     const activeUser = AuthState.getActiveUser();
     if (activeRole && activeUser) {
@@ -163,7 +160,7 @@
             </span>
             <div>
               <h3 class="font-display text-lg font-bold text-slate-900 leading-tight">CareWell Portals Access</h3>
-              <p class="text-[11px] text-slate-500">Select Role & Login or Create an Account</p>
+              <p class="text-[11px] text-slate-500">Patients verify by phone; staff accounts are assigned by the clinic administrator.</p>
             </div>
           </div>
           <button type="button" id="auth-modal-close" class="h-9 w-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">
@@ -211,21 +208,7 @@
             </div>
           </div>
 
-          <!-- 2. Login vs Sign Up Tab Switcher -->
-          <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
-            <button type="button" data-tab-btn="login" class="flex-1 py-2 text-xs font-bold rounded-lg transition inline-flex items-center justify-center gap-1.5 ${
-              tab === "login" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
-            }">
-              <span class="icon icon-key"></span> Log In
-            </button>
-            <button type="button" data-tab-btn="signup" class="flex-1 py-2 text-xs font-bold rounded-lg transition inline-flex items-center justify-center gap-1.5 ${
-              tab === "signup" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
-            }">
-              <span class="icon icon-file-text"></span> Naya Sign Up
-            </button>
-          </div>
-
-          <!-- Dynamic Form Bodies based on Role & Tab -->
+          <!-- Dynamic role login form -->
           ${renderRoleForm(role, tab, doctors)}
         </div>
       </div>
@@ -242,19 +225,18 @@
           <form id="form-auth-patient-login" class="space-y-4 text-xs">
             <div>
               <label for="in-pat-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits)</label>
-              <input id="in-pat-phone" type="tel" autocomplete="tel" maxlength="10" placeholder="For example: 9811111111" value="9811111111" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <input id="in-pat-phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
-              <label for="in-pat-otp" class="font-semibold text-slate-700 block mb-1">OTP Code / Password</label>
-              <input id="in-pat-otp" type="password" autocomplete="current-password" maxlength="6" placeholder="Enter OTP (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <label for="in-pat-otp" class="font-semibold text-slate-700 block mb-1">Verification code</label>
+              <div class="flex gap-2"><input id="in-pat-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter code" required class="h-11 min-w-0 flex-1 px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <button id="btn-send-patient-otp" type="button" class="shrink-0 rounded-xl border border-sky-200 px-3 text-xs font-semibold text-tealbrand">Send code</button></div>
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Patient Portal Login</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <button id="btn-quick-demo-patient" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition flex items-center justify-center gap-1.5">
-              <span class="icon icon-user"></span> 1-Click Demo Login as Riya Sharma (CW-2048)
-            </button>
+            <p id="patient-otp-status" class="text-xs text-slate-500" aria-live="polite">A verification code will be sent to your phone.</p>
           </form>
         `;
       } else {
@@ -286,7 +268,7 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Password / PIN</label>
-                <input id="up-pat-pwd" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-pwd" type="password" autocomplete="new-password" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <p class="text-[11px] text-slate-500">A new Digital Health ID (CW-XXXX) will be generated instantly.</p>
@@ -307,22 +289,18 @@
         return `
           <form id="form-auth-doc-login" class="space-y-4 text-xs">
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">Select Doctor Profile</label>
-              <select id="in-doc-select" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 bg-white outline-none focus:border-tealbrand">
-                ${doctors.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)})</option>`).join("")}
-              </select>
+              <label for="in-doc-select" class="font-semibold text-slate-700 block mb-1">Doctor staff username</label>
+              <input id="in-doc-select" type="text" autocomplete="username" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">Doctor Security PIN (Demo: 1234)</label>
-              <input id="in-doc-pin" type="password" maxlength="6" value="1234" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <label for="in-doc-pin" class="font-semibold text-slate-700 block mb-1">Password</label>
+              <input id="in-doc-pin" type="password" autocomplete="current-password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Doctor OPD Room Kholein</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <button id="btn-quick-demo-doctor" type="button" class="w-full h-10 rounded-xl bg-mint text-tealbrand border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition flex items-center justify-center gap-1.5">
-              <span class="icon icon-stethoscope"></span> 1-Click Demo Login as Dr. Ananya Rao
-            </button>
+            <p class="text-[11px] text-slate-500">Request access from your clinic administrator.</p>
           </form>
         `;
       } else {
@@ -358,7 +336,7 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Secret PIN (4-6 digits)</label>
-                <input id="up-doc-pin" type="password" value="1234" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-doc-pin" type="password" autocomplete="new-password" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <p class="text-[11px] text-slate-500">Your OPD session will be registered and added to the clinic calendar.</p>
@@ -379,11 +357,11 @@
         <form id="form-auth-rec-login" class="space-y-4 text-xs">
           <div>
             <label for="in-rec-user" class="font-semibold text-slate-700 block mb-1">Receptionist ID</label>
-            <input id="in-rec-user" type="text" autocomplete="username" value="reception@carewell" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+            <input id="in-rec-user" type="text" autocomplete="username" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
           </div>
           <div>
             <label for="in-rec-pin" class="font-semibold text-slate-700 block mb-1">Front Desk PIN</label>
-            <input id="in-rec-pin" type="password" autocomplete="current-password" placeholder="Enter Desk PIN (Demo: 1234)" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+            <input id="in-rec-pin" type="password" autocomplete="current-password" placeholder="Enter password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
           </div>
           <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
             <span>Open Receptionist Desk</span>
@@ -412,7 +390,7 @@
               <span>Verify &amp; Open Admin Portal</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <p class="text-[11px] text-slate-400 text-center">Demo: <code>admin@carewell</code> / <code>carewell123</code> (Rate-limited)</p>
+            <p class="text-[11px] text-slate-500 text-center">Administrator access is configured by the clinic.</p>
           </form>
         `;
       } else {
@@ -434,12 +412,12 @@
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Create Password</label>
-                <input id="up-adm-pwd" type="password" value="carewell123" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-adm-pwd" type="password" autocomplete="new-password" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">Clinic Security Key (Passcode: CAREWELL2026)</label>
-              <input id="up-adm-key" type="text" value="CAREWELL2026" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-mono">
+              <label class="font-semibold text-slate-700 block mb-1">Staff accounts are created by an authenticated administrator.</label>
+              <input id="up-adm-key" type="text" autocomplete="off" disabled class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand font-mono">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
               <span>Register Staff & Open Admin Desk</span>
@@ -474,22 +452,33 @@
       window.CareWellAuth.closeModal();
     });
 
-    // 1. Patient Login Submit
-    $("#form-auth-patient-login", container)?.addEventListener("submit", (e) => {
+    $("#btn-send-patient-otp", container)?.addEventListener("click", async () => {
+      const phone = $("#in-pat-phone", container)?.value.trim() || "";
+      const status = $("#patient-otp-status", container);
+      if (!/^\d{10}$/.test(phone)) return showToast("Enter a valid 10-digit mobile number.");
+      try {
+        await window.CareWellApi.sendOtp(phone);
+        if (status) status.textContent = "Verification code sent. Check your phone.";
+      } catch (error) {
+        if (status) status.textContent = error.message;
+        showToast(error.message);
+      }
+    });
+
+    // Patient access is granted only after the server verifies the OTP.
+    $("#form-auth-patient-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const phone = $("#in-pat-phone", container)?.value.trim();
-      const patients = readJson("carewell_patients_db", []);
-      const patient = patients.find((p) => p.phone === phone) || {
-        name: "Riya Sharma",
-        patientId: "CW-2048",
-        phone: phone || "9811111111"
-      };
-
-      localStorage.setItem("carewell_patient_auth", "true");
-      localStorage.setItem("carewell_active_patient_member", patient.patientId || "CW-2048");
-      writeJson("carewell_active_patient_user", patient);
-      showToast(`Welcome ${patient.name}! Redirecting to Patient Portal...`);
-      setTimeout(() => (window.location.href = "/patient"), 600);
+      const otp = $("#in-pat-otp", container)?.value.trim();
+      try {
+        const result = await window.CareWellApi.verifyOtp(phone, otp);
+        const patient = result.patient;
+        localStorage.setItem("carewell_patient_auth", "true");
+        localStorage.setItem("carewell_active_patient_member", patient.id);
+        writeJson("carewell_active_patient_user", patient);
+        showToast("Phone verified. Opening your Patient Portal...");
+        window.location.href = "/patient";
+      } catch (error) { showToast(error.message); }
     });
 
     // Quick Patient Demo
@@ -558,12 +547,16 @@
     });
 
     // 3. Doctor Login Submit
-    $("#form-auth-doc-login", container)?.addEventListener("submit", (e) => {
+    $("#form-auth-doc-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const docId = $("#in-doc-select", container)?.value;
-      localStorage.setItem("carewell_doctor_auth_id", docId);
-      showToast("Doctor Verified! Opening OPD Workspace...");
-      setTimeout(() => (window.location.href = "/doctor"), 600);
+      const username = $("#in-doc-select", container)?.value.trim();
+      const password = $("#in-doc-pin", container)?.value;
+      try {
+        const result = await window.CareWellApi.loginDoctor(username, password);
+        localStorage.setItem("carewell_doctor_auth_id", result.doctor.id);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        window.location.href = "/doctor";
+      } catch (error) { showToast(error.message); }
     });
 
     // Quick Doctor Demo
@@ -610,11 +603,16 @@
     });
 
     // 5. Admin Login Submit
-    $("#form-auth-admin-login", container)?.addEventListener("submit", (e) => {
+    $("#form-auth-admin-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      localStorage.setItem("carewell_admin_auth", "true");
-      showToast("Admin credentials verified! Opening desk...");
-      setTimeout(() => (window.location.href = "/admin"), 600);
+      const username = $("#in-admin-user", container)?.value.trim();
+      const password = $("#in-admin-pwd", container)?.value;
+      try {
+        await window.CareWellApi.loginAdmin(username, password);
+        localStorage.setItem("carewell_admin_auth", "true");
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        window.location.href = "/admin";
+      } catch (error) { showToast(error.message); }
     });
 
     // Quick Admin Demo
@@ -624,31 +622,20 @@
       setTimeout(() => (window.location.href = "/admin"), 600);
     });
 
-    // 6. Admin Sign Up / Staff Registration
-    $("#form-auth-admin-signup", container)?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const key = $("#up-adm-key", container)?.value.trim();
-      if (key !== "CAREWELL2026") {
-        showToast("Incorrect security passcode. Use: CAREWELL2026");
-        return;
-      }
-      localStorage.setItem("carewell_admin_auth", "true");
-      showToast("Clinic Staff verified & registered!");
-      setTimeout(() => (window.location.href = "/admin"), 600);
-    });
+    // Staff accounts can only be provisioned in the authenticated admin portal.
 
     // 7. Receptionist Login
-    $("#form-auth-rec-login", container)?.addEventListener("submit", (e) => {
+    $("#form-auth-rec-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const user = ($("#in-rec-user", container)?.value || "").trim();
       const pin = ($("#in-rec-pin", container)?.value || "").trim();
-      if (user !== "reception@carewell" || pin !== "1234") {
-        showToast("Invalid Receptionist ID or PIN (Demo: reception@carewell / 1234)");
-        return;
-      }
-      localStorage.setItem("carewell_receptionist_auth", "true");
-      showToast("Receptionist Desk Login Successful!");
-      setTimeout(() => (window.location.href = "/receptionist"), 500);
+      try {
+        const result = await window.CareWellApi.loginReceptionist(user, pin);
+        localStorage.setItem("carewell_receptionist_auth", "true");
+        localStorage.setItem("carewell_staff_name", result.receptionist.name);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        window.location.href = "/receptionist";
+      } catch (error) { showToast(error.message); }
     });
 
     $("#btn-quick-demo-rec", container)?.addEventListener("click", () => {
