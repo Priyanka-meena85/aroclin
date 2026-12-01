@@ -40,6 +40,11 @@ main section h2 {
   transform: scale(0.98);
 }
 
+.auth-box #auth-modal-close {
+  min-width: 46px;
+  min-height: 46px;
+}
+
 /* Smooth FAQ accordion */
 [data-faq-button] .icon-chevron-down {
   transition: transform 220ms ease;
@@ -355,6 +360,44 @@ textarea:focus-visible {
   .crm-login-3d:hover,
   .ux-card-hover:hover {
     transform: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  #desktop-nav {
+    gap: 0.625rem;
+  }
+
+  .max-w-7xl {
+    max-width: 1180px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    min-height: 44px;
+  }
+
+  [data-open-booking],
+  [data-faq-button],
+  .finder-chip {
+    min-height: 44px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .hero-stage .py-14,
+  .hero-stage .sm\:py-20 {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  #floating-cta-dock {
+    max-width: 760px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
   }
 }
 
@@ -1562,6 +1605,13 @@ button {
 
 @media (max-width: 767px) {
   /* Mobile portal headers intentionally use two compact rows. */
+  main button,
+  main [role="button"],
+  .portal-header-premium button,
+  .portal-header-premium a {
+    min-height: 44px;
+  }
+
   .portal-header-premium > div:first-child {
     height: auto;
     min-height: 4rem;

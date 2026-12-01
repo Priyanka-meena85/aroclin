@@ -1,0 +1,23 @@
+# CareWell Clinic
+
+> CareWell Clinic is a multi-speciality clinic in Camp, Pune. It provides general and specialist consultations, appointment booking, a live OPD queue, digital prescriptions, lab reports and video consultations.
+
+- [Public website](https://clinic-demo-self-xi.vercel.app/)
+- [Patient portal](https://clinic-demo-self-xi.vercel.app/login?role=patient)
+- [Privacy policy](https://clinic-demo-self-xi.vercel.app/privacy)
+- [Terms](https://clinic-demo-self-xi.vercel.app/terms)
+
+## Main topics
+
+- General physician, cardiology, dermatology, pediatrics, orthopedics, gynecology and dental care
+- In-clinic and video doctor consultations
+- Appointment booking and token/queue status
+- Digital prescriptions and family health records
+- Clinic location in Camp, Pune
+
+## Clinic details
+
+- Name: CareWell Clinic
+- Location: 214, MG Road, Camp, Pune 411001
+- Telephone: +91 98765 43210
+- Hours: Monday-Saturday, 9:00 AM-1:00 PM and 4:00 PM-8:00 PM

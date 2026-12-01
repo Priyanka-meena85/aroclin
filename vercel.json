@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "functions": {
     "api/index.js": {
-      "includeFiles": "server.js,patient.html,patient.js,doctor.html,doctor.js,receptionist.html,receptionist.js,admin.html,admin.js,styles.css,data.js,api.js,auth.js,security.js,automations.js,file-store.js"
+      "includeFiles": "server.js,firebase-otp.js,firebase-patient.js,patient.html,patient.js,doctor.html,doctor.js,receptionist.html,receptionist.js,admin.html,admin.js,styles.css,data.js,api.js,auth.js,security.js,automations.js,file-store.js"
     }
   },
   "rewrites": [
@@ -26,12 +26,36 @@
   ],
   "headers": [
     {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*).(js|css)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
       ]
     }
   ],

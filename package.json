@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node server.js",
     "demo": "node scripts/start-demo.js",
-    "check": "node --check server.js && node --check api/index.js && node --check api.js"
+    "check": "node --check server.js && node --check api/index.js && node --check api.js && node --check firebase-otp.js && node --check firebase-patient.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18.0.0"

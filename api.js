@@ -8,6 +8,48 @@
 
   const TOKEN_KEY = "carewell_jwt_token";
   let csrfTokenCache = "";
+  let firebaseAuthPromise = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing && existing.dataset.loaded === "true") return resolve();
+      const script = existing || document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => {
+        script.dataset.loaded = "true";
+        resolve();
+      };
+      script.onerror = () => reject(new Error("Firebase sign-in library could not be loaded."));
+      if (!existing) document.head.appendChild(script);
+    });
+  }
+
+  async function getFirebaseAuth() {
+    if (!firebaseAuthPromise) {
+      firebaseAuthPromise = (async () => {
+        const response = await fetch("/api/public-config", { credentials: "same-origin" });
+        if (!response.ok) throw new Error("Firebase patient sign-in is not configured.");
+        const configResponse = await response.json();
+        const config = configResponse.firebaseConfig;
+        if (!config || !config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
+          throw new Error("Firebase patient sign-in is not configured.");
+        }
+
+        const sdkVersion = "10.14.1";
+        await loadScript(`https://www.gstatic.com/firebasejs/${sdkVersion}/firebase-app-compat.js`);
+        await loadScript(`https://www.gstatic.com/firebasejs/${sdkVersion}/firebase-auth-compat.js`);
+        if (!window.firebase) throw new Error("Firebase sign-in library is unavailable.");
+        if (!window.firebase.apps.length) window.firebase.initializeApp(config);
+        return window.firebase.auth();
+      })().catch((error) => {
+        firebaseAuthPromise = null;
+        throw error;
+      });
+    }
+    return firebaseAuthPromise;
+  }
 
   async function ensureCsrfToken() {
     if (csrfTokenCache) return csrfTokenCache;
@@ -102,8 +144,25 @@
     },
     async verifyEmailOtp(email, otp, name) {
       const data = await request("/api/auth/email-otp/verify", { method: "POST", body: { email, otp, name } });
-      if (data.token) this.setToken(data.token);
-      return data;
+      if (!data.customToken) {
+        if (data.token) this.setToken(data.token);
+        return data;
+      }
+
+      const auth = await getFirebaseAuth();
+      try {
+        const credential = await auth.signInWithCustomToken(data.customToken);
+        const firebaseIdToken = await credential.user.getIdToken(true);
+        const session = await request("/api/auth/firebase/session", {
+          method: "POST",
+          body: { firebaseIdToken }
+        });
+        if (session.token) this.setToken(session.token);
+        return session;
+      } catch (error) {
+        await auth.signOut().catch(() => {});
+        throw error;
+      }
     },
     async sendEmailOtp(email) {
       return request("/api/auth/email-otp/send", { method: "POST", body: { email } });
@@ -117,9 +176,16 @@
       return request("/api/auth/session");
     },
     async logout() {
-      const data = await request("/api/auth/logout", { method: "POST", body: {} });
-      this.setToken("");
-      return data;
+      try {
+        return await request("/api/auth/logout", { method: "POST", body: {} });
+      } finally {
+        this.setToken("");
+        if (firebaseAuthPromise) {
+          const auth = await firebaseAuthPromise;
+          await auth.signOut();
+          firebaseAuthPromise = null;
+        }
+      }
     },
     async createStaffAccount(payload) {
       return request("/api/admin/staff", { method: "POST", body: payload });

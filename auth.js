@@ -114,6 +114,7 @@
       localStorage.removeItem("carewell_doctor_auth_id");
       localStorage.removeItem("carewell_patient_auth");
       localStorage.removeItem("carewell_active_patient_user");
+      localStorage.removeItem("carewell_session_exp");
       showToast("You have been logged out successfully.");
       window.CareWellAuth.renderHeaderAuth();
       if (window.location.pathname.includes("patient.html") ||
@@ -160,7 +161,7 @@
             </span>
             <div>
               <h3 class="font-display text-lg font-bold text-slate-900 leading-tight">CareWell Portals Access</h3>
-              <p class="text-[11px] text-slate-500">Patients verify by phone; staff accounts are assigned by the clinic administrator.</p>
+              <p class="text-[11px] text-slate-500">Patients verify by email; staff accounts are assigned by the clinic administrator.</p>
             </div>
           </div>
           <button type="button" id="auth-modal-close" class="h-9 w-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">

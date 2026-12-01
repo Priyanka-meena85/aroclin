@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /patient.html
+Disallow: /doctor.html
+Disallow: /receptionist.html
+Disallow: /admin.html
+Disallow: /api/
+
+Sitemap: https://clinic-demo-self-xi.vercel.app/sitemap.xml

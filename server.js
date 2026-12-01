@@ -16,6 +16,18 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const url = require("url");
+const {
+  OtpLimitError,
+  clearOtpChallenge,
+  consumeOtpChallenge,
+  issueOtpChallenge,
+  normalizeEmail
+} = require("./firebase-otp");
+const {
+  getFirebasePatientMapping,
+  getOrCreateFirebasePatient,
+  saveFirebasePatientMapping
+} = require("./firebase-patient");
 
 // Zero-dependency .env loader
 (function loadEnvFile() {
@@ -23,13 +35,34 @@ const url = require("url");
     const envPath = path.join(__dirname, ".env");
     if (!fs.existsSync(envPath)) return;
     const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-    for (const line of lines) {
-      const trimmed = line.trim();
+    for (let index = 0; index < lines.length; index += 1) {
+      const trimmed = lines[index].trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
       const idx = trimmed.indexOf("=");
       if (idx <= 0) continue;
       const key = trimmed.slice(0, idx).trim();
-      const val = trimmed.slice(idx + 1).trim();
+      let val = trimmed.slice(idx + 1).trim();
+      const quote = val[0];
+      if (quote === '"' || quote === "'") {
+        let quoteCount = 0;
+        const countQuotes = (value) => {
+          let count = 0;
+          let escaped = false;
+          for (const character of value) {
+            if (character === quote && !escaped) count += 1;
+            if (character === "\\" && !escaped) escaped = true;
+            else escaped = false;
+          }
+          return count;
+        };
+        quoteCount = countQuotes(val);
+        while (quoteCount % 2 !== 0 && index + 1 < lines.length) {
+          val += `\n${lines[index + 1]}`;
+          index += 1;
+          quoteCount = countQuotes(val);
+        }
+        if (val[val.length - 1] === quote) val = val.slice(1, -1);
+      }
       if (!(key in process.env)) process.env[key] = val;
     }
   } catch (e) {}
@@ -533,82 +566,44 @@ async function sendEmailOtp(email, otp) {
   return result;
 }
 
-async function requestSupabaseOtp(pathname, method, body) {
-  const baseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!baseUrl || !serviceKey) return null;
-  const endpoint = new URL(`/rest/v1/${pathname}`, `${baseUrl.replace(/\/$/, "")}/`);
-  const response = await fetch(endpoint, {
-    method,
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: pathname === "email_otp_challenges?on_conflict=email"
-        ? "resolution=merge-duplicates,return=minimal"
-        : (pathname.startsWith("rpc/") ? "return=representation" : "return=minimal")
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(10000)
-  });
-  if (!response.ok) {
-    console.error("Supabase email OTP storage failed:", response.status);
-    throw new Error("Email verification storage is unavailable. Check the database migration and try again.");
-  }
-  if (method === "GET" || pathname.startsWith("rpc/")) return response.json();
-  return null;
-}
+let firebaseServices;
 
-async function saveEmailOtpChallenge(db, email, challenge) {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return requestSupabaseOtp("email_otp_challenges?on_conflict=email", "POST", [{
-      email,
-      salt: challenge.salt,
-      code_hash: challenge.codeHash,
-      expires_at: new Date(challenge.expiresAt).toISOString(),
-      attempts: challenge.attempts
-    }]);
+function getFirebaseServices() {
+  if (firebaseServices) return firebaseServices;
+  let projectId = String(process.env.FIREBASE_PROJECT_ID || "").trim();
+  let clientEmail = String(process.env.FIREBASE_CLIENT_EMAIL || "").trim();
+  let privateKey = String(process.env.FIREBASE_PRIVATE_KEY || "").trim();
+  if (privateKey.startsWith("{")) {
+    try {
+      const serviceAccount = JSON.parse(privateKey);
+      projectId = projectId || String(serviceAccount.project_id || "").trim();
+      clientEmail = clientEmail || String(serviceAccount.client_email || "").trim();
+      privateKey = String(serviceAccount.private_key || "");
+    } catch {
+      throw new Error("FIREBASE_PRIVATE_KEY must be a PEM private key or service-account JSON.");
+    }
   }
-  db.emailOtpChallenges = db.emailOtpChallenges || {};
-  db.emailOtpChallenges[email] = challenge;
-  saveDb();
-}
-
-async function getEmailOtpChallenge(db, email) {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const rows = await requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}&select=email,salt,code_hash,expires_at,attempts`, "GET");
-    const row = rows?.[0];
-    return row ? { salt: row.salt, codeHash: row.code_hash, expiresAt: Date.parse(row.expires_at), attempts: row.attempts } : null;
+  privateKey = privateKey.replace(/^["']|["']$/g, "").replace(/\\n/g, "\n");
+  if (!projectId || !clientEmail || !privateKey) {
+    throw new Error("Firebase Admin is not configured. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY.");
   }
-  return db.emailOtpChallenges?.[email] || null;
-}
 
-async function updateEmailOtpChallenge(db, email, challenge) {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}`, "PATCH", {
-      attempts: challenge.attempts,
-      expires_at: new Date(challenge.expiresAt).toISOString()
-    });
-  }
-  db.emailOtpChallenges[email] = challenge;
-  saveDb();
-}
-
-async function consumeSupabaseEmailOtp(email, salt, codeHash) {
-  const result = await requestSupabaseOtp("rpc/verify_email_otp", "POST", {
-    input_email: email,
-    input_salt: salt,
-    input_code_hash: codeHash
-  });
-  return Array.isArray(result) ? result[0] : result;
-}
-
-async function deleteEmailOtpChallenge(db, email) {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}`, "DELETE");
-  }
-  if (db.emailOtpChallenges) delete db.emailOtpChallenges[email];
-  saveDb();
+  const admin = require("firebase-admin");
+  const { getApps } = require("firebase-admin/app");
+  const { getAuth } = require("firebase-admin/auth");
+  const { FieldValue, getFirestore } = require("firebase-admin/firestore");
+  const appName = "carewell-server";
+  const app = getApps().find((item) => item.name === appName)
+    || admin.initializeApp({
+      credential: admin.cert({ projectId, clientEmail, privateKey }),
+      projectId
+    }, appName);
+  firebaseServices = {
+    auth: getAuth(app),
+    firestore: getFirestore(app),
+    fieldValue: FieldValue
+  };
+  return firebaseServices;
 }
 
 function requireAuth(req, res, allowedRoles = []) {
@@ -767,7 +762,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-XSS-Protection", "1; mode=block");
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;");
+  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://www.gstatic.com https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://maps.google.com https://www.google.com; img-src 'self' data: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com https://www.clarity.ms https://b.clarity.ms https://www.google-analytics.com;");
 
   // CORS Policy (Strict Allowlist)
   const reqOrigin = req.headers.origin;
@@ -794,6 +789,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const siteUrl = (process.env.SITE_URL || "https://clinic-demo-self-xi.vercel.app").replace(/\/$/, "");
+
+  if (pathname === "/robots.txt" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+    res.end(`User-agent: *\nAllow: /\n\nDisallow: /patient.html\nDisallow: /doctor.html\nDisallow: /receptionist.html\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+    return;
+  }
+
+  if (pathname === "/sitemap.xml" && req.method === "GET") {
+    const now = new Date().toISOString().slice(0, 10);
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+    res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${now}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n  <url><loc>${siteUrl}/login</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>\n  <url><loc>${siteUrl}/privacy</loc><lastmod>${now}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n  <url><loc>${siteUrl}/terms</loc><lastmod>${now}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>\n`);
+    return;
+  }
+
+  if (pathname === "/llms.txt" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+    res.end(`# CareWell Clinic\n\n> CareWell is a multi-speciality clinic in Camp, Pune, providing general and specialist consultations, appointment booking, live OPD queue information, digital prescriptions and lab reports.\n\n- [Public website](${siteUrl}/)\n- [Patient portal login](${siteUrl}/login?role=patient)\n- [Privacy policy](${siteUrl}/privacy)\n- [Terms](${siteUrl}/terms)\n\n## Main topics\n- General physician, cardiology, dermatology, pediatrics, orthopedics, gynecology and dental care\n- In-clinic and video consultations\n- Appointment booking and token/queue status\n- Digital prescriptions and family health records\n- Camp, Pune clinic location\n\n## Clinic details\n- Name: CareWell Clinic\n- Location: 214, MG Road, Camp, Pune 411001\n- Telephone: +91 98765 43210\n- Hours: Monday-Saturday, 9:00 AM-1:00 PM and 4:00 PM-8:00 PM\n`);
+    return;
+  }
+
   // Health Check
   if (pathname === "/api/health" && req.method === "GET") {
     return sendJson(res, 200, {
@@ -806,8 +822,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/api/public-config" && req.method === "GET") {
+    const firebaseProjectId = String(process.env.FIREBASE_PROJECT_ID || "").trim();
     return sendJson(res, 200, {
-      googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune"
+      googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune",
+      clarityProjectId: String(process.env.MICROSOFT_CLARITY_PROJECT_ID || "").trim(),
+      googleAnalyticsId: String(process.env.GOOGLE_ANALYTICS_ID || "").trim(),
+      firebaseConfig: {
+        apiKey: String(process.env.FIREBASE_API_KEY || "").trim(),
+        authDomain: String(process.env.FIREBASE_AUTH_DOMAIN || (firebaseProjectId ? `${firebaseProjectId}.firebaseapp.com` : "")).trim(),
+        projectId: firebaseProjectId,
+        appId: String(process.env.FIREBASE_APP_ID || "").trim()
+      }
     });
   }
 
@@ -900,13 +925,12 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/auth/email-otp/send" && req.method === "POST") {
     try {
-      const email = String((await parseJsonBody(req)).email || "").trim().toLowerCase();
+      const email = normalizeEmail((await parseJsonBody(req)).email);
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return sendJson(res, 400, { error: "Enter a valid email address." });
       }
       const ipLimit = checkRateLimit(`email-otp-send:${clientIp}:${email}`, 5, 3600000);
-      const addressLimit = checkRateLimit(`email-otp-address:${email}`, 5, 3600000);
-      if (!ipLimit.allowed || !addressLimit.allowed) {
+      if (!ipLimit.allowed) {
         return sendJson(res, 429, { error: "Too many verification emails requested. Try again later." });
       }
       const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
@@ -916,31 +940,36 @@ const server = http.createServer(async (req, res) => {
         const challenge = {
           salt,
           codeHash: crypto.createHash("sha256").update(`${salt}:${otp}`).digest("hex"),
-          expiresAt: Date.now() + 10 * 60 * 1000,
-          attempts: 0
+          expiresAt: Date.now() + 10 * 60 * 1000
         };
-        await saveEmailOtpChallenge(db, email, challenge);
+        const { firestore } = getFirebaseServices();
+        await issueOtpChallenge(firestore, email, challenge, { documentSecret: JWT_SECRET });
         try {
           await sendEmailOtp(email, otp);
         } catch (error) {
-          await deleteEmailOtpChallenge(db, email);
+          await clearOtpChallenge(firestore, email, salt, { documentSecret: JWT_SECRET });
           throw error;
         }
       }
       return sendJson(res, 200, {
         success: true,
         email,
-        message: isDemoEmail ? "Local demo OTP: 123456." : "Verification code sent to your email. It expires in 10 minutes."
+        message: isDemoEmail ? "Local demo code is configured for this email." : "Verification code sent to your email. It expires in 10 minutes."
       });
     } catch (error) {
-      return sendJson(res, 400, { error: error.message });
+      if (error instanceof OtpLimitError) return sendJson(res, error.statusCode, { error: error.message });
+      console.error("Email OTP request failed:", error.code || "otp_request_error");
+      if (error.message && error.message.startsWith("Email verification")) {
+        return sendJson(res, 502, { error: error.message });
+      }
+      return sendJson(res, 503, { error: "Email verification is temporarily unavailable. Please try again later." });
     }
   }
 
   if (pathname === "/api/auth/email-otp/verify" && req.method === "POST") {
     try {
       const payload = await parseJsonBody(req);
-      const email = String(payload.email || "").trim().toLowerCase();
+      const email = normalizeEmail(payload.email);
       const otp = String(payload.otp || "").trim();
       const name = String(payload.name || "").trim().slice(0, 100);
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) {
@@ -949,39 +978,19 @@ const server = http.createServer(async (req, res) => {
       const otpLimit = checkRateLimit(`email-otp-check:${clientIp}:${email}`, 10, 3600000);
       if (!otpLimit.allowed) return sendJson(res, 429, { error: "Too many verification attempts. Try again later." });
       const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
-      let verified = isDemoEmail && safeSecretEqual(otp, DEMO_ACCOUNTS.patient.otp);
-      if (isDemoEmail && !verified) return sendJson(res, 401, { error: "The demo verification code is incorrect." });
+      if (isDemoEmail && !safeSecretEqual(otp, DEMO_ACCOUNTS.patient.otp)) {
+        return sendJson(res, 401, { error: "The demo verification code is incorrect." });
+      }
       if (!isDemoEmail) {
-        const challenge = await getEmailOtpChallenge(db, email);
-        if (!challenge || Date.now() > challenge.expiresAt) {
-          if (challenge) await deleteEmailOtpChallenge(db, email);
-          return sendJson(res, 401, { error: "The verification code has expired. Request a new one." });
-        }
-        const submittedHash = crypto.createHash("sha256").update(`${challenge.salt}:${otp}`).digest();
-        const expectedHash = Buffer.from(challenge.codeHash, "hex");
-        const matches = expectedHash.length === submittedHash.length && crypto.timingSafeEqual(expectedHash, submittedHash);
-        if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          const status = await consumeSupabaseEmailOtp(email, challenge.salt, submittedHash.toString("hex"));
-          if (status === "locked") return sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." });
-          if (status === "expired" || status === "missing") return sendJson(res, 401, { error: "The verification code has expired or was already used. Request a new one." });
-          if (status !== "verified") return sendJson(res, 401, { error: "The verification code is incorrect." });
-          verified = true;
-        } else {
-          if (challenge.attempts >= 5) {
-            await deleteEmailOtpChallenge(db, email);
-            return sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." });
-          }
-          verified = matches;
-          if (!verified) {
-            challenge.attempts += 1;
-            await updateEmailOtpChallenge(db, email, challenge);
-            return sendJson(res, 401, { error: "The verification code is incorrect." });
-          }
-          await deleteEmailOtpChallenge(db, email);
-        }
+        const { firestore } = getFirebaseServices();
+        const outcome = await consumeOtpChallenge(firestore, email, otp, { documentSecret: JWT_SECRET });
+        if (outcome.status === "locked") return sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." });
+        if (outcome.status === "expired") return sendJson(res, 401, { error: "The verification code has expired. Request a new one." });
+        if (outcome.status === "missing") return sendJson(res, 401, { error: "The verification code is invalid, expired, or already used. Request a new one." });
+        if (outcome.status !== "verified") return sendJson(res, 401, { error: "The verification code is incorrect." });
       }
 
-      let patient = db.patients.find((item) => String(item.email || "").toLowerCase() === email);
+      let patient = db.patients.find((item) => normalizeEmail(item.email) === email);
       if (!patient) {
         patient = {
           id: `CW-${crypto.randomInt(1000, 10000)}`,
@@ -999,11 +1008,68 @@ const server = http.createServer(async (req, res) => {
       }
       saveDb();
 
-      const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
+      if (isDemoEmail) {
+        const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
+        setSessionCookie(req, res, token);
+        return sendJson(res, 200, { success: true, token, patient });
+      }
+
+      const { auth, firestore, fieldValue } = getFirebaseServices();
+      const firebaseUser = await getOrCreateFirebasePatient(auth, email, patient.name);
+      await saveFirebasePatientMapping({
+        fieldValue,
+        firestore,
+        uid: firebaseUser.uid,
+        email,
+        patientId: patient.id,
+        documentSecret: JWT_SECRET
+      });
+      const customToken = await auth.createCustomToken(firebaseUser.uid, { role: "patient" });
+      return sendJson(res, 200, { success: true, customToken });
+    } catch (error) {
+      console.error("Email OTP verification failed:", error.code || "otp_verify_error");
+      return sendJson(res, 503, { error: "We could not complete patient sign-in. Please request a new code and try again." });
+    }
+  }
+
+  if (pathname === "/api/auth/firebase/session" && req.method === "POST") {
+    try {
+      const { firebaseIdToken } = await parseJsonBody(req);
+      if (typeof firebaseIdToken !== "string" || firebaseIdToken.length < 20 || firebaseIdToken.length > 10000) {
+        return sendJson(res, 400, { error: "A valid Firebase ID token is required." });
+      }
+      const { auth, firestore } = getFirebaseServices();
+      const decoded = await auth.verifyIdToken(firebaseIdToken, true);
+      const email = normalizeEmail(decoded.email);
+      if (!email || decoded.email_verified !== true || decoded.role !== "patient") {
+        return sendJson(res, 403, { error: "Verified patient sign-in is required." });
+      }
+      const mapping = await getFirebasePatientMapping({
+        firestore,
+        uid: decoded.uid,
+        email,
+        documentSecret: JWT_SECRET
+      });
+      if (!mapping) return sendJson(res, 403, { error: "This Firebase account is not linked to a verified patient record." });
+
+      const patient = db.patients.find((item) => (
+        item.id === mapping.patientId
+        && normalizeEmail(item.email) === email
+      ));
+      if (!patient) return sendJson(res, 403, { error: "The linked patient record could not be verified." });
+
+      const token = createJwt({
+        role: "patient",
+        patientId: patient.id,
+        email,
+        phone: patient.phone || "",
+        name: patient.name
+      });
       setSessionCookie(req, res, token);
       return sendJson(res, 200, { success: true, token, patient });
     } catch (error) {
-      return sendJson(res, 400, { error: error.message });
+      console.error("Firebase patient session exchange failed:", error.code || "firebase_session_error");
+      return sendJson(res, 401, { error: "Firebase patient authentication could not be verified. Please sign in again." });
     }
   }
 
@@ -2027,8 +2093,30 @@ const server = http.createServer(async (req, res) => {
         res.end("Internal Server Error");
       }
     } else {
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(content, "utf-8");
+      let output = content;
+      if (filePath.endsWith(".html")) {
+        const googleVerification = String(process.env.GOOGLE_SEARCH_CONSOLE_VERIFICATION || "").trim();
+        const bingVerification = String(process.env.BING_SITE_VERIFICATION || "").trim();
+        const clarityProjectId = String(process.env.MICROSOFT_CLARITY_PROJECT_ID || "").trim();
+        const googleAnalyticsId = String(process.env.GOOGLE_ANALYTICS_ID || "").trim();
+        const verificationTags = [
+          googleVerification ? `<meta name="google-site-verification" content="${googleVerification.replace(/[<>"']/g, "")}">` : "",
+          bingVerification ? `<meta name="msvalidate.01" content="${bingVerification.replace(/[<>"']/g, "")}">` : ""
+        ].filter(Boolean).join("\n");
+        const clarityScript = clarityProjectId
+          ? `<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${clarityProjectId.replace(/[^a-zA-Z0-9]/g, "")}");</script>`
+          : "";
+        const googleAnalyticsScript = /^G-[A-Z0-9]+$/.test(googleAnalyticsId)
+          ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${googleAnalyticsId}',{anonymize_ip:true});</script>`
+          : "";
+        output = Buffer.from(String(output).replace("<!-- SEO_DYNAMIC_TAGS -->", `${verificationTags}\n${googleAnalyticsScript}\n${clarityScript}`));
+      }
+      const isImmutableAsset = [".js", ".css", ".png", ".jpg", ".svg", ".webmanifest"].includes(extname);
+      res.writeHead(200, {
+        "Content-Type": contentType,
+        "Cache-Control": isImmutableAsset ? "public, max-age=86400" : "public, max-age=300"
+      });
+      res.end(output);
     }
   });
 });
