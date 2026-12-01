@@ -224,19 +224,19 @@
         return `
           <form id="form-auth-patient-login" class="space-y-4 text-xs">
             <div>
-              <label for="in-pat-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits)</label>
-              <input id="in-pat-phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <label for="in-pat-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
+              <input id="in-pat-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <div>
               <label for="in-pat-otp" class="font-semibold text-slate-700 block mb-1">Verification code</label>
-              <div class="flex gap-2"><input id="in-pat-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter code" required class="h-11 min-w-0 flex-1 px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <div class="flex gap-2"><input id="in-pat-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit code" required class="h-11 min-w-0 flex-1 px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               <button id="btn-send-patient-otp" type="button" class="shrink-0 rounded-xl border border-sky-200 px-3 text-xs font-semibold text-tealbrand">Send code</button></div>
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Patient Portal Login</span>
               <span class="icon icon-arrow-right"></span>
             </button>
-            <p id="patient-otp-status" class="text-xs text-slate-500" aria-live="polite">A verification code will be sent to your phone.</p>
+            <p id="patient-otp-status" class="text-xs text-slate-500" aria-live="polite">A sign-in code will be sent to your email.</p>
           </form>
         `;
       } else {
@@ -453,12 +453,12 @@
     });
 
     $("#btn-send-patient-otp", container)?.addEventListener("click", async () => {
-      const phone = $("#in-pat-phone", container)?.value.trim() || "";
+      const email = $("#in-pat-email", container)?.value.trim().toLowerCase() || "";
       const status = $("#patient-otp-status", container);
-      if (!/^\d{10}$/.test(phone)) return showToast("Enter a valid 10-digit mobile number.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
       try {
-        await window.CareWellApi.sendOtp(phone);
-        if (status) status.textContent = "Verification code sent. Check your phone.";
+        const result = await window.CareWellApi.sendEmailOtp(email);
+        if (status) status.textContent = result.message || "Verification code sent. Check your email.";
       } catch (error) {
         if (status) status.textContent = error.message;
         showToast(error.message);
@@ -468,15 +468,15 @@
     // Patient access is granted only after the server verifies the OTP.
     $("#form-auth-patient-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const phone = $("#in-pat-phone", container)?.value.trim();
+      const email = $("#in-pat-email", container)?.value.trim().toLowerCase();
       const otp = $("#in-pat-otp", container)?.value.trim();
       try {
-        const result = await window.CareWellApi.verifyOtp(phone, otp);
+        const result = await window.CareWellApi.verifyEmailOtp(email, otp);
         const patient = result.patient;
         localStorage.setItem("carewell_patient_auth", "true");
         localStorage.setItem("carewell_active_patient_member", patient.id);
         writeJson("carewell_active_patient_user", patient);
-        showToast("Phone verified. Opening your Patient Portal...");
+        showToast("Email verified. Opening your Patient Portal...");
         window.location.href = "/patient";
       } catch (error) { showToast(error.message); }
     });

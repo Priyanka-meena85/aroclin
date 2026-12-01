@@ -44,23 +44,11 @@
     }
   }
 
-  // Pre-seed default patient records into localStorage if not present
-  if (!localStorage.getItem("carewell_prescriptions")) {
-    writeJson("carewell_prescriptions", CareWellData.records?.prescriptions || []);
-  }
-  if (!localStorage.getItem("carewell_reports")) {
-    writeJson("carewell_reports", CareWellData.records?.reports || []);
-  }
-  if (!localStorage.getItem("carewell_visits")) {
-    writeJson("carewell_visits", CareWellData.records?.visits || []);
-  }
-
-  let familyMembers = readJson("carewell_family_members", null) || CareWellData.records?.family || [
-    { id: "riya", name: "Riya Sharma", patientId: "CW-2048", age: 28, relation: "Self", phone: "9811111111", blood: "B+" },
-    { id: "papa", name: "Suresh Sharma", patientId: "CW-1980", age: 58, relation: "Papa", phone: "9811111111", blood: "O+" },
-    { id: "mummy", name: "Lata Sharma", patientId: "CW-1988", age: 54, relation: "Mummy", phone: "9811111111", blood: "B+" },
-    { id: "baccha", name: "Aarav Sharma", patientId: "CW-2210", age: 6, relation: "Child", phone: "9811111111", blood: "A+" }
-  ];
+  writeJson("carewell_prescriptions", []);
+  writeJson("carewell_reports", []);
+  writeJson("carewell_visits", []);
+  writeJson("carewell_appointments", []);
+  let familyMembers = [];
 
   let isPatientLoggedIn = false;
   let activeMemberId = localStorage.getItem("carewell_active_patient_member") || "";
@@ -74,40 +62,43 @@
       if (!isPatientLoggedIn) throw new Error("Patient sign-in required.");
       activeMemberId = session.user.patientId;
       localStorage.setItem("carewell_active_patient_member", activeMemberId);
-      syncPatientPortal(session.user.phone);
+      await syncPatientPortal(session.user.email);
       showWorkspace();
     } catch (_) { showLogin(); }
   }
 
   function bindAuth() {
     $("#btn-send-patient-otp")?.addEventListener("click", async () => {
-      const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
-      if (phone.length !== 10) {
-        showToast("Enter your 10-digit mobile number first.");
+      const email = ($("#patient-login-email")?.value || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("Enter a valid email address first.");
         return;
       }
-      try { await window.CareWellApi.sendOtp(phone); showToast(`Verification code sent to +91 ${phone}.`); }
+      try {
+        const result = await window.CareWellApi.sendEmailOtp(email);
+        showToast(result.message || "Verification code sent to your email.");
+      }
       catch (error) { showToast(error.message); }
     });
 
     $("#form-patient-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const phone = ($("#patient-login-phone")?.value || "").replace(/\D/g, "");
+      const email = ($("#patient-login-email")?.value || "").trim().toLowerCase();
       const otp = ($("#patient-login-otp")?.value || "").trim();
-      if (phone.length !== 10) {
-        showToast("Please enter your 10-digit mobile number.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("Please enter a valid email address.");
         return;
       }
       try {
-        const result = await window.CareWellApi.verifyOtp(phone, otp);
+        const result = await window.CareWellApi.verifyEmailOtp(email, otp);
         isPatientLoggedIn = true;
         activeMemberId = result.patient.id;
         localStorage.setItem("carewell_patient_auth", "true");
         localStorage.setItem("carewell_active_patient_member", activeMemberId);
         writeJson("carewell_active_patient_user", result.patient);
-        syncPatientPortal(phone);
+        await syncPatientPortal(email);
         showWorkspace();
-        showToast("Phone verified. Welcome to your Patient Portal.");
+        showToast("Email verified. Welcome to your Patient Portal.");
       } catch (error) { showToast(error.message); }
     });
 
@@ -160,11 +151,10 @@
     refreshIcons();
   }
 
-  function syncPatientPortal(phone) {
-    if (!window.CareWellApi || !phone) return;
-    window.CareWellApi.getPatientPortal(phone).then((data) => {
-      const currentReports = readJson("carewell_reports", []);
-      const currentPrescriptions = readJson("carewell_prescriptions", []);
+  async function syncPatientPortal(email) {
+    if (!window.CareWellApi || !email) throw new Error("Patient records are unavailable.");
+    try {
+      const data = await window.CareWellApi.getPatientPortal(email);
       const remoteReports = (data.reports || []).map((report) => ({
         ...report,
         note: report.note || report.notes || "A report is available in your patient record."
@@ -179,24 +169,52 @@
           text: rx.text || [`Diagnosis: ${rx.diagnosis || ""}`, `Medicines:\n${medicineText}`, `Lab tests: ${(rx.labTests || []).join?.(", ") || rx.labTests || "None"}`, `Advice: ${rx.notes || ""}`].filter(Boolean).join("\n\n")
         };
       });
-      const byId = new Map(currentReports.map((report) => [report.id, report]));
-      remoteReports.forEach((report) => byId.set(report.id, { ...byId.get(report.id), ...report }));
-      writeJson("carewell_reports", Array.from(byId.values()));
-      const rxById = new Map(currentPrescriptions.map((rx) => [rx.id, rx]));
-      remotePrescriptions.forEach((rx) => rxById.set(rx.id, { ...rxById.get(rx.id), ...rx }));
-      writeJson("carewell_prescriptions", Array.from(rxById.values()));
-      const serverFamily = data.familyMembers || [];
-      if (serverFamily.length) {
-        familyMembers = [...familyMembers.filter((member) => !serverFamily.some((remote) => remote.patientId === member.patientId)), ...serverFamily];
-        writeJson("carewell_family_members", familyMembers);
-      }
+      writeJson("carewell_reports", remoteReports);
+      writeJson("carewell_prescriptions", remotePrescriptions);
+      writeJson("carewell_appointments", (data.appointments || []).map((appointment) => ({
+        ...appointment,
+        bookingId: appointment.id,
+        phone: appointment.patientPhone,
+        reason: appointment.problem
+      })));
+      writeJson("carewell_visits", []);
+      familyMembers = [
+        {
+          id: data.patient.id,
+          patientId: data.patient.id,
+          name: data.patient.name,
+          age: data.patient.age || 0,
+          relation: "Self",
+          phone: data.patient.phone || "",
+          blood: data.patient.bloodGroup || ""
+        },
+        ...(data.familyMembers || []).map((member) => ({
+          ...member,
+          id: member.id || member.patientId,
+          patientId: member.patientId || member.id,
+          relation: member.relation || "Family",
+          phone: member.phone || "",
+          blood: member.blood || ""
+        }))
+      ];
+      writeJson("carewell_family_members", familyMembers);
+      activeMemberId = data.patient.id;
+      localStorage.setItem("carewell_active_patient_member", activeMemberId);
       renderFamilyChips();
       renderTabContent();
-    }).catch(() => {});
+    } catch (error) {
+      writeJson("carewell_reports", []);
+      writeJson("carewell_prescriptions", []);
+      writeJson("carewell_appointments", []);
+      writeJson("carewell_visits", []);
+      familyMembers = [];
+      throw error;
+    }
   }
 
   function renderFamilyChips() {
     const member = familyMembers.find((m) => m.patientId === activeMemberId) || familyMembers[0];
+    if (!member) return;
     const initials = member.name.split(" ").map((n) => n[0]).join("");
 
     $("#patient-avatar-box").textContent = initials;

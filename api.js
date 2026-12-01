@@ -83,8 +83,8 @@
     async scheduleWhatsApp(payload) {
       return request("/api/automation/schedule", { method: "POST", body: payload });
     },
-    async getPatientPortal(phone) {
-      return request(`/api/patient/${encodeURIComponent(phone)}/portal`);
+    async getPatientPortal(email) {
+      return request(`/api/patient/${encodeURIComponent(email)}/portal`);
     },
     async downloadReportFile(reportUrl, fileName = "lab-report.pdf") {
       const token = localStorage.getItem(TOKEN_KEY);
@@ -100,13 +100,13 @@
       link.click();
       URL.revokeObjectURL(blobUrl);
     },
-    async verifyOtp(phone, otp, name) {
-      const data = await request("/api/auth/otp/verify", { method: "POST", body: { phone, otp, name } });
+    async verifyEmailOtp(email, otp, name) {
+      const data = await request("/api/auth/email-otp/verify", { method: "POST", body: { email, otp, name } });
       if (data.token) this.setToken(data.token);
       return data;
     },
-    async sendOtp(phone) {
-      return request("/api/auth/otp/send", { method: "POST", body: { phone } });
+    async sendEmailOtp(email) {
+      return request("/api/auth/email-otp/send", { method: "POST", body: { email } });
     },
     async loginReceptionist(username, password) {
       const data = await request("/api/auth/receptionist/login", { method: "POST", body: { username, password } });

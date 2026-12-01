@@ -1129,6 +1129,7 @@ async function submitBooking(event) {
   event.preventDefault();
   const messages = CareWellData.messages;
   const patientName = $("#patient-name").value.trim();
+  const email = ($("#patient-email")?.value || "").trim().toLowerCase();
   const phone = phoneDigits($("#patient-phone").value);
   $("#patient-phone").value = phone;
   const doctorId = $("#patient-doctor").value;
@@ -1145,6 +1146,7 @@ async function submitBooking(event) {
   if (abhaId && (!/^\d{14}$/.test(abhaId) || !abhaConsent)) return setBookingError("Enter a valid 14-digit ABHA number and consent to store it, or leave the field blank.");
 
   if (patientName.length < 2) return setBookingError(messages.name);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setBookingError("Enter a valid email address for sign-in verification.");
   if (!validPhone(phone)) return setBookingError(messages.phone);
   if (!Number.isInteger(age) || age < 1 || age > 110) return setBookingError(messages.age);
   if (reason.length < 3) return setBookingError(messages.problem);
@@ -1164,17 +1166,17 @@ async function submitBooking(event) {
     if (!window.CareWellApi) return setBookingError("Secure booking is unavailable. Please refresh and try again.");
     if (!_otpVerified) {
       const otp = $("#booking-otp-input")?.value.trim() || "";
-      if (!otp) return setBookingError("Request and enter the verification code sent to your phone.");
+      if (!otp) return setBookingError("Request and enter the verification code sent to your email.");
       try {
-        await window.CareWellApi.verifyOtp(phone, otp, patientName);
+        await window.CareWellApi.verifyEmailOtp(email, otp, patientName);
         _otpVerified = true;
       } catch (error) {
-        return setBookingError(error.message || "Phone verification failed. Request a new code and try again.");
+        return setBookingError(error.message || "Email verification failed. Request a new code and try again.");
       }
     }
     try {
       const response = await window.CareWellApi.bookAppointment({
-        doctorId, date, slot: state.selectedSlot, patientName, patientPhone: phone,
+        doctorId, date, slot: state.selectedSlot, patientName, patientEmail: email, patientPhone: phone,
         age, problem: reason, paymentMode, visitType, whatsappConsent: consentChecked, abhaId: abhaConsent ? abhaId : ""
       });
       serverAppointment = response.appointment;
@@ -1379,12 +1381,14 @@ function bindStepperEvents() {
       goBookingStep(2);
       setTimeout(() => $("#patient-name")?.focus(), 50);
     } else if (_bookingStep === 2) {
-      // Validate step 2: name, phone, age, reason
+      // Validate step 2: name, email, contact phone, age, reason
       const name = $("#patient-name")?.value.trim() || "";
+      const email = ($("#patient-email")?.value || "").trim().toLowerCase();
       const phone = phoneDigits($("#patient-phone")?.value || "");
       const age = Number($("#patient-age")?.value);
       const reason = $("#patient-reason")?.value.trim() || "";
       if (name.length < 2) return showToast(CareWellData.messages.name);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Please enter a valid email address.");
       if (!validPhone(phone)) return showToast(CareWellData.messages.phone);
       if (!Number.isInteger(age) || age < 1 || age > 110) return showToast(CareWellData.messages.age);
       if (reason.length < 3) return showToast(CareWellData.messages.problem);
@@ -1405,18 +1409,18 @@ function bindStepperEvents() {
   });
 
   sendOtpBtn?.addEventListener("click", async () => {
-    const phone = phoneDigits($("#patient-phone")?.value || "");
-    if (!validPhone(phone)) {
-      showToast("Please enter a valid phone number first.");
+    const email = ($("#patient-email")?.value || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast("Please enter a valid email address first.");
       return;
     }
-    if (!window.CareWellApi) return setBookingError("Phone verification is unavailable. Please refresh and try again.");
+    if (!window.CareWellApi) return setBookingError("Email verification is unavailable. Please refresh and try again.");
     sendOtpBtn.disabled = true;
     sendOtpBtn.textContent = "Sending…";
     try {
-      await window.CareWellApi.sendOtp(phone);
+      const result = await window.CareWellApi.sendEmailOtp(email);
       if (otpStatus) {
-        otpStatus.textContent = "Verification code sent. Enter it here to continue.";
+        otpStatus.textContent = result.message || "Verification code sent. Enter it here to continue.";
         otpStatus.classList.remove("hidden");
         otpStatus.className = "mt-1.5 text-[11px] font-semibold text-slate-600";
       }
@@ -1435,6 +1439,7 @@ function bindStepperEvents() {
   otpInput?.addEventListener("input", () => {
     _otpVerified = false;
   });
+  $("#patient-email")?.addEventListener("input", () => { _otpVerified = false; });
   $("#patient-phone")?.addEventListener("input", () => { _otpVerified = false; });
 }
 

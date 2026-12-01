@@ -43,6 +43,17 @@ const JWT_SECRET = process.env.JWT_SECRET || ((process.env.NODE_ENV === "product
   ? ""
   : crypto.createHash("sha256").update(__dirname + "_CareWell_Development_Only").digest("hex"));
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
+// Demo identities are intentionally available only through `npm run demo` on a local machine.
+// The Vercel guard prevents these credentials from working in any hosted deployment.
+const DEMO_AUTH_ENABLED = process.env.NODE_ENV === "development"
+  && process.env.DEMO_AUTH_ENABLED === "true"
+  && !process.env.VERCEL;
+const DEMO_ACCOUNTS = Object.freeze({
+  patient: { email: "demo.patient@carewell.test", otp: "123456", name: "Demo Patient" },
+  doctor: { username: "demo.doctor", password: "DemoDoctor!2026", doctorId: "ananya-rao" },
+  receptionist: { username: "demo.reception", password: "DemoDesk!2026", name: "Demo Receptionist" },
+  admin: { username: "demo.admin", password: "DemoAdmin!2026" }
+});
 const WHATSAPP_API_VERSION = process.env.WHATSAPP_API_VERSION || "v27.0";
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://clinic-demo-self-xi.vercel.app")
@@ -495,28 +506,109 @@ function safeSecretEqual(left, right) {
   return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-async function twilioVerifyRequest(path, fields) {
-  const accountSid = process.env.TWILIO_ACCOUNT_SID;
-  const apiKey = process.env.TWILIO_API_KEY || accountSid;
-  const apiSecret = process.env.TWILIO_API_SECRET || process.env.TWILIO_AUTH_TOKEN;
-  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
-  if (!apiKey || !apiSecret || !serviceSid) throw new Error("Phone verification is not configured. Contact the clinic.");
-  const body = new URLSearchParams(fields);
-  const response = await fetch(`https://verify.twilio.com/v2/Services/${serviceSid}/${path}`, {
+async function sendEmailOtp(email, otp) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) throw new Error("Email verification is not configured. Contact the clinic.");
+  const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded"
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
     },
-    body,
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: "Your CareWell Clinic sign-in code",
+      text: `Your CareWell Clinic verification code is ${otp}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+      html: `<p>Your CareWell Clinic sign-in code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${otp}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`
+    }),
     signal: AbortSignal.timeout(15000)
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    console.error("Twilio Verify request failed:", response.status, result.code || "provider_error");
-    throw new Error("We could not complete phone verification. Check the number and try again.");
+    console.error("Email OTP delivery failed:", response.status, result.name || "provider_error");
+    throw new Error("We could not send the verification email. Check the address and try again.");
   }
   return result;
+}
+
+async function requestSupabaseOtp(pathname, method, body) {
+  const baseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !serviceKey) return null;
+  const endpoint = new URL(`/rest/v1/${pathname}`, `${baseUrl.replace(/\/$/, "")}/`);
+  const response = await fetch(endpoint, {
+    method,
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json",
+      Prefer: pathname === "email_otp_challenges?on_conflict=email"
+        ? "resolution=merge-duplicates,return=minimal"
+        : (pathname.startsWith("rpc/") ? "return=representation" : "return=minimal")
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) {
+    console.error("Supabase email OTP storage failed:", response.status);
+    throw new Error("Email verification storage is unavailable. Check the database migration and try again.");
+  }
+  if (method === "GET" || pathname.startsWith("rpc/")) return response.json();
+  return null;
+}
+
+async function saveEmailOtpChallenge(db, email, challenge) {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return requestSupabaseOtp("email_otp_challenges?on_conflict=email", "POST", [{
+      email,
+      salt: challenge.salt,
+      code_hash: challenge.codeHash,
+      expires_at: new Date(challenge.expiresAt).toISOString(),
+      attempts: challenge.attempts
+    }]);
+  }
+  db.emailOtpChallenges = db.emailOtpChallenges || {};
+  db.emailOtpChallenges[email] = challenge;
+  saveDb();
+}
+
+async function getEmailOtpChallenge(db, email) {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const rows = await requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}&select=email,salt,code_hash,expires_at,attempts`, "GET");
+    const row = rows?.[0];
+    return row ? { salt: row.salt, codeHash: row.code_hash, expiresAt: Date.parse(row.expires_at), attempts: row.attempts } : null;
+  }
+  return db.emailOtpChallenges?.[email] || null;
+}
+
+async function updateEmailOtpChallenge(db, email, challenge) {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}`, "PATCH", {
+      attempts: challenge.attempts,
+      expires_at: new Date(challenge.expiresAt).toISOString()
+    });
+  }
+  db.emailOtpChallenges[email] = challenge;
+  saveDb();
+}
+
+async function consumeSupabaseEmailOtp(email, salt, codeHash) {
+  const result = await requestSupabaseOtp("rpc/verify_email_otp", "POST", {
+    input_email: email,
+    input_salt: salt,
+    input_code_hash: codeHash
+  });
+  return Array.isArray(result) ? result[0] : result;
+}
+
+async function deleteEmailOtpChallenge(db, email) {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return requestSupabaseOtp(`email_otp_challenges?email=eq.${encodeURIComponent(email)}`, "DELETE");
+  }
+  if (db.emailOtpChallenges) delete db.emailOtpChallenges[email];
+  saveDb();
 }
 
 function requireAuth(req, res, allowedRoles = []) {
@@ -803,66 +895,115 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ===============================================================
-  // 1. AUTH & OTP ENDPOINTS
+  // 1. AUTH & EMAIL OTP ENDPOINTS
   // ===============================================================
 
-  // Generate / Send OTP (Rate limited: 5 OTP / hour per phone)
-  if (pathname === "/api/auth/otp/send" && req.method === "POST") {
+  if (pathname === "/api/auth/email-otp/send" && req.method === "POST") {
     try {
-      const phone = String((await parseJsonBody(req)).phone || "").replace(/\D/g, "");
-      if (!/^\d{10}$/.test(phone)) {
-        return sendJson(res, 400, { error: "Valid 10-digit mobile number required" });
+      const email = String((await parseJsonBody(req)).email || "").trim().toLowerCase();
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return sendJson(res, 400, { error: "Enter a valid email address." });
       }
-      const otpLimit = checkRateLimit(`otp-send:${clientIp}:${phone}`, 5, 3600000);
-      if (!otpLimit.allowed) {
-        return sendJson(res, 429, { error: "OTP Limit: Max 5 OTPs per hour allowed for this number." });
+      const ipLimit = checkRateLimit(`email-otp-send:${clientIp}:${email}`, 5, 3600000);
+      const addressLimit = checkRateLimit(`email-otp-address:${email}`, 5, 3600000);
+      if (!ipLimit.allowed || !addressLimit.allowed) {
+        return sendJson(res, 429, { error: "Too many verification emails requested. Try again later." });
       }
-      await twilioVerifyRequest("Verifications", { To: `+91${phone}`, Channel: process.env.TWILIO_VERIFY_CHANNEL || "sms" });
-      return sendJson(res, 200, { success: true, phone, message: `Verification code sent to +91 ${phone}.` });
-    } catch (e) {
-      return sendJson(res, 400, { error: e.message });
+      const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
+      if (!isDemoEmail) {
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const salt = crypto.randomBytes(16).toString("hex");
+        const challenge = {
+          salt,
+          codeHash: crypto.createHash("sha256").update(`${salt}:${otp}`).digest("hex"),
+          expiresAt: Date.now() + 10 * 60 * 1000,
+          attempts: 0
+        };
+        await saveEmailOtpChallenge(db, email, challenge);
+        try {
+          await sendEmailOtp(email, otp);
+        } catch (error) {
+          await deleteEmailOtpChallenge(db, email);
+          throw error;
+        }
+      }
+      return sendJson(res, 200, {
+        success: true,
+        email,
+        message: isDemoEmail ? "Local demo OTP: 123456." : "Verification code sent to your email. It expires in 10 minutes."
+      });
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
     }
   }
 
-  // Verify OTP & Login
-  if (pathname === "/api/auth/otp/verify" && req.method === "POST") {
+  if (pathname === "/api/auth/email-otp/verify" && req.method === "POST") {
     try {
       const payload = await parseJsonBody(req);
-      const phone = String(payload.phone || "").replace(/\D/g, "");
+      const email = String(payload.email || "").trim().toLowerCase();
       const otp = String(payload.otp || "").trim();
       const name = String(payload.name || "").trim().slice(0, 100);
-      if (!/^\d{10}$/.test(phone) || !/^\d{4,8}$/.test(otp)) return sendJson(res, 400, { error: "Enter a valid mobile number and verification code." });
-      const otpLimit = checkRateLimit(`otp-check:${clientIp}:${phone}`, 10, 3600000);
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) {
+        return sendJson(res, 400, { error: "Enter a valid email address and six-digit code." });
+      }
+      const otpLimit = checkRateLimit(`email-otp-check:${clientIp}:${email}`, 10, 3600000);
       if (!otpLimit.allowed) return sendJson(res, 429, { error: "Too many verification attempts. Try again later." });
-      const verified = await twilioVerifyRequest("VerificationCheck", { To: `+91${phone}`, Code: otp });
-      if (verified.status !== "approved") return sendJson(res, 401, { error: "The verification code is invalid or expired." });
+      const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
+      let verified = isDemoEmail && safeSecretEqual(otp, DEMO_ACCOUNTS.patient.otp);
+      if (isDemoEmail && !verified) return sendJson(res, 401, { error: "The demo verification code is incorrect." });
+      if (!isDemoEmail) {
+        const challenge = await getEmailOtpChallenge(db, email);
+        if (!challenge || Date.now() > challenge.expiresAt) {
+          if (challenge) await deleteEmailOtpChallenge(db, email);
+          return sendJson(res, 401, { error: "The verification code has expired. Request a new one." });
+        }
+        const submittedHash = crypto.createHash("sha256").update(`${challenge.salt}:${otp}`).digest();
+        const expectedHash = Buffer.from(challenge.codeHash, "hex");
+        const matches = expectedHash.length === submittedHash.length && crypto.timingSafeEqual(expectedHash, submittedHash);
+        if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+          const status = await consumeSupabaseEmailOtp(email, challenge.salt, submittedHash.toString("hex"));
+          if (status === "locked") return sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." });
+          if (status === "expired" || status === "missing") return sendJson(res, 401, { error: "The verification code has expired or was already used. Request a new one." });
+          if (status !== "verified") return sendJson(res, 401, { error: "The verification code is incorrect." });
+          verified = true;
+        } else {
+          if (challenge.attempts >= 5) {
+            await deleteEmailOtpChallenge(db, email);
+            return sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." });
+          }
+          verified = matches;
+          if (!verified) {
+            challenge.attempts += 1;
+            await updateEmailOtpChallenge(db, email, challenge);
+            return sendJson(res, 401, { error: "The verification code is incorrect." });
+          }
+          await deleteEmailOtpChallenge(db, email);
+        }
+      }
 
-      // Check or create patient
-      let patient = db.patients.find((p) => p.phone === phone);
+      let patient = db.patients.find((item) => String(item.email || "").toLowerCase() === email);
       if (!patient) {
-        const newId = `CW-${Math.floor(1000 + Math.random() * 9000)}`;
         patient = {
-          id: newId,
-          name: name || "Verified Patient",
-          phone,
+          id: `CW-${crypto.randomInt(1000, 10000)}`,
+          name: (isDemoEmail ? DEMO_ACCOUNTS.patient.name : name) || "Verified Patient",
+          email,
+          phone: "",
           age: 30,
           gender: "Not specified",
           role: "patient",
           familyMembers: []
         };
         db.patients.push(patient);
-        saveDb();
+      } else if (name && (!patient.name || patient.name === "Verified Patient")) {
+        patient.name = name;
       }
+      saveDb();
 
-      const token = createJwt({ role: "patient", patientId: patient.id, phone: patient.phone, name: patient.name });
+      const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
       setSessionCookie(req, res, token);
-      return sendJson(res, 200, {
-        success: true,
-        token,
-        patient
-      });
-    } catch (e) {
-      return sendJson(res, 400, { error: e.message });
+      return sendJson(res, 200, { success: true, token, patient });
+    } catch (error) {
+      return sendJson(res, 400, { error: error.message });
     }
   }
 
@@ -873,13 +1014,18 @@ const server = http.createServer(async (req, res) => {
       const loginName = String(username || doctorId || "").trim().toLowerCase();
       const loginLimit = checkRateLimit(`doctor-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
       if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
+      const submittedPassword = String(password || pin || "");
+      const isDemoDoctor = DEMO_AUTH_ENABLED
+        && loginName === DEMO_ACCOUNTS.doctor.username
+        && safeSecretEqual(submittedPassword, DEMO_ACCOUNTS.doctor.password);
       const account = (db.staffAccounts || []).find((item) => item.role === "doctor" && String(item.username || "").toLowerCase() === loginName && item.active !== false);
-      if (!account || !verifyPassword(String(password || pin || ""), account.salt, account.passwordHash)) {
+      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash)) && !isDemoDoctor) {
         return sendJson(res, 401, { error: "Invalid staff credentials." });
       }
-      const doctor = db.doctors.find((item) => item.id === account.doctorId);
+      const doctorIdForLogin = isDemoDoctor ? DEMO_ACCOUNTS.doctor.doctorId : account.doctorId;
+      const doctor = db.doctors.find((item) => item.id === doctorIdForLogin);
       if (!doctor) return sendJson(res, 403, { error: "This doctor account is not linked to an active doctor profile." });
-      const token = createJwt({ role: "doctor", doctorId: doctor.id, name: doctor.name, staffId: account.id });
+      const token = createJwt({ role: "doctor", doctorId: doctor.id, name: doctor.name, staffId: account?.id || "local-demo-doctor" });
       setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
@@ -898,16 +1044,21 @@ const server = http.createServer(async (req, res) => {
       const loginName = String(username || "").trim().toLowerCase();
       const loginLimit = checkRateLimit(`reception-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
       if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
+      const submittedPassword = String(password || pin || "");
+      const isDemoReceptionist = DEMO_AUTH_ENABLED
+        && loginName === DEMO_ACCOUNTS.receptionist.username
+        && safeSecretEqual(submittedPassword, DEMO_ACCOUNTS.receptionist.password);
       const account = (db.staffAccounts || []).find((item) => item.role === "receptionist" && String(item.username || "").toLowerCase() === loginName && item.active !== false);
-      if (!account || !verifyPassword(String(password || pin || ""), account.salt, account.passwordHash)) {
+      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash)) && !isDemoReceptionist) {
         return sendJson(res, 401, { error: "Invalid staff credentials." });
       }
-      const token = createJwt({ role: "receptionist", name: account.name, staffId: account.id });
+      const receptionistName = isDemoReceptionist ? DEMO_ACCOUNTS.receptionist.name : account.name;
+      const token = createJwt({ role: "receptionist", name: receptionistName, staffId: account?.id || "local-demo-receptionist" });
       setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
         token,
-        receptionist: { name: account.name, role: "receptionist" }
+        receptionist: { name: receptionistName, role: "receptionist" }
       });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -921,7 +1072,10 @@ const server = http.createServer(async (req, res) => {
       const loginName = String(adminId || "").trim();
       const loginLimit = checkRateLimit(`admin-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
       if (!loginLimit.allowed) return sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
-      const allowed = safeSecretEqual(loginName, process.env.ADMIN_USERNAME) && safeSecretEqual(password, process.env.ADMIN_PASSWORD);
+      const isDemoAdmin = DEMO_AUTH_ENABLED
+        && safeSecretEqual(loginName, DEMO_ACCOUNTS.admin.username)
+        && safeSecretEqual(password, DEMO_ACCOUNTS.admin.password);
+      const allowed = (safeSecretEqual(loginName, process.env.ADMIN_USERNAME) && safeSecretEqual(password, process.env.ADMIN_PASSWORD)) || isDemoAdmin;
       if (!allowed) return sendJson(res, 401, { error: "Invalid administrator credentials." });
       const token = createJwt({ role: "admin", name: "CareWell Clinic Administrator" });
       setSessionCookie(req, res, token);
@@ -1047,12 +1201,13 @@ const server = http.createServer(async (req, res) => {
       const payload = await parseJsonBody(req);
       const claims = requireAuth(req, res, ["patient"]);
       if (!claims) return;
-      const { doctorId, date, slot, patientName, patientPhone, age, gender, problem, paymentMode, visitType, whatsappConsent, abhaId } = payload;
+      const { doctorId, date, slot, patientName, patientEmail, patientPhone, age, gender, problem, paymentMode, visitType, whatsappConsent, abhaId } = payload;
+      const normalizedEmail = String(patientEmail || "").trim().toLowerCase();
 
-      if (!doctorId || !date || !slot || !patientName || !patientPhone) {
-        return sendJson(res, 400, { error: "Doctor, date, slot, name, and a 10-digit phone number are all required." });
+      if (!doctorId || !date || !slot || !patientName || !patientPhone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return sendJson(res, 400, { error: "Doctor, date, slot, name, email, and contact phone are required." });
       }
-      if (claims.phone !== String(patientPhone).replace(/\D/g, "")) return sendJson(res, 403, { error: "Verify the same phone number used for this appointment." });
+      if (claims.email !== normalizedEmail) return sendJson(res, 403, { error: "Verify the same email address used for this appointment." });
       if (whatsappConsent !== true) return sendJson(res, 400, { error: "Please consent to receive booking and clinic updates on WhatsApp." });
       const normalizedAbha = String(abhaId || "").replace(/\s/g, "");
       if (normalizedAbha && !/^\d{14}$/.test(normalizedAbha)) return sendJson(res, 400, { error: "ABHA ID must contain 14 digits." });
@@ -1073,8 +1228,10 @@ const server = http.createServer(async (req, res) => {
       }
 
       // Generate Patient ID & Increment Token
-      let patient = db.patients.find((p) => p.phone === patientPhone);
-      const patientId = patient ? patient.id : `CW-${Math.floor(1000 + Math.random() * 9000)}`;
+      let patient = db.patients.find((p) => String(p.email || "").toLowerCase() === normalizedEmail);
+      if (!patient) return sendJson(res, 401, { error: "Sign in again with your verified email before booking." });
+      if (patient && !patient.phone) patient.phone = String(patientPhone).replace(/\D/g, "");
+      const patientId = patient.id;
 
       // Calculate next token for this doctor on this date
       const daysAppointments = db.appointments.filter((a) => a.doctorId === doctorId && a.date === date);
@@ -1088,6 +1245,7 @@ const server = http.createServer(async (req, res) => {
         id: bookingId,
         tokenNo,
         patientName,
+        patientEmail: normalizedEmail,
         patientPhone,
         patientId,
         doctorId,
@@ -1161,7 +1319,7 @@ const server = http.createServer(async (req, res) => {
     const aptId = pathname.split("/")[3];
     const apt = db.appointments.find((a) => a.id === aptId);
     if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
-    if (claims.role === "patient" && apt.patientPhone !== claims.phone) return sendJson(res, 403, { error: "You can only cancel your own appointment." });
+    if (claims.role === "patient" && apt.patientEmail !== claims.email) return sendJson(res, 403, { error: "You can only cancel your own appointment." });
 
     apt.status = "cancelled";
     saveDb();
@@ -1183,7 +1341,7 @@ const server = http.createServer(async (req, res) => {
       const { newDate, newSlot } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => a.id === aptId);
       if (!apt) return sendJson(res, 404, { error: "Appointment not found." });
-      if (claims.role === "patient" && apt.patientPhone !== claims.phone) return sendJson(res, 403, { error: "You can only reschedule your own appointment." });
+      if (claims.role === "patient" && apt.patientEmail !== claims.email) return sendJson(res, 403, { error: "You can only reschedule your own appointment." });
 
       // Check slot availability
       const clash = db.appointments.find(
@@ -1268,20 +1426,24 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/patient/") && pathname.endsWith("/portal") && req.method === "GET") {
     const claims = requireAuth(req, res, ["patient", "doctor", "admin"]);
     if (!claims) return;
-    const phone = pathname.split("/")[2];
-    // BOLA: patients may only fetch their own record
-    if (claims.role === "patient" && claims.phone !== phone) {
-      return sendJson(res, 403, { error: "Forbidden: Cannot view another patient's record." });
+    const identifier = decodeURIComponent(pathname.split("/")[2] || "");
+    const isPatient = claims.role === "patient";
+    if (isPatient && identifier.toLowerCase() !== String(claims.email || "").toLowerCase()) {
+      return sendJson(res, 403, { error: "Forbidden: You can only view your own patient record." });
     }
-    const patient = db.patients.find((p) => p.phone === phone);
+    const patient = isPatient
+      ? db.patients.find((item) => item.id === claims.patientId && String(item.email || "").toLowerCase() === String(claims.email || "").toLowerCase())
+      : db.patients.find((item) => item.phone === identifier);
     if (!patient) {
       return sendJson(res, 404, { error: "Patient record not found." });
     }
-    if (claims.role === "doctor" && !db.appointments.some((appointment) => appointment.doctorId === claims.doctorId && appointment.patientPhone === phone)) {
+    if (claims.role === "doctor" && !db.appointments.some((appointment) => appointment.doctorId === claims.doctorId && appointment.patientPhone === identifier)) {
       return sendJson(res, 403, { error: "This patient is not assigned to your care." });
     }
 
-    const patientApts = db.appointments.filter((a) => a.patientPhone === phone);
+    const patientApts = isPatient
+      ? db.appointments.filter((appointment) => appointment.patientEmail === claims.email)
+      : db.appointments.filter((appointment) => appointment.patientPhone === identifier);
     const ownedPatientIds = new Set([patient.id, ...(patient.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
     const patientRx = db.prescriptions.filter((r) => ownedPatientIds.has(r.patientId));
     const patientReports = db.reports.filter((rep) => ownedPatientIds.has(rep.patientId));
@@ -1300,10 +1462,9 @@ const server = http.createServer(async (req, res) => {
     try {
       const claims = requireAuth(req, res, ["patient"]);
       if (!claims) return;
-      const phone = pathname.split("/")[2];
-      if (claims.phone !== phone) return sendJson(res, 403, { error: "You can only manage your own family profile." });
+      const patientId = claims.patientId;
       const { name, relation, age } = await parseJsonBody(req);
-      const patient = db.patients.find((p) => p.phone === phone);
+      const patient = db.patients.find((p) => p.id === patientId && String(p.email || "").toLowerCase() === String(claims.email || "").toLowerCase());
       if (!patient) return sendJson(res, 404, { error: "Patient not found." });
 
       if ((patient.familyMembers || []).length >= 4) {
@@ -1315,7 +1476,7 @@ const server = http.createServer(async (req, res) => {
         name,
         relation,
         age: Number(age) || 30,
-        phone
+        phone: patient.phone || ""
       };
 
       patient.familyMembers = patient.familyMembers || [];
@@ -1464,7 +1625,7 @@ const server = http.createServer(async (req, res) => {
     const report = db.reports.find((item) => item.id === reportId);
     if (!report || !report.filePath || !fs.existsSync(report.filePath)) return sendJson(res, 404, { error: "Report file not found." });
     if (claims.role === "patient") {
-      const patient = db.patients.find((item) => item.phone === claims.phone);
+      const patient = db.patients.find((item) => item.id === claims.patientId && String(item.email || "").toLowerCase() === String(claims.email || "").toLowerCase());
       const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
       if (!ownedIds.has(report.patientId)) return sendJson(res, 403, { error: "You cannot view another patient’s report." });
     }
@@ -1487,7 +1648,7 @@ const server = http.createServer(async (req, res) => {
     const rx = db.prescriptions.find((item) => item.id === rxId);
     if (!rx) return sendJson(res, 404, { error: "Prescription not found." });
     if (claims.role === "patient") {
-      const patient = db.patients.find((item) => item.phone === claims.phone);
+      const patient = db.patients.find((item) => item.id === claims.patientId && String(item.email || "").toLowerCase() === String(claims.email || "").toLowerCase());
       const ownedIds = new Set([patient?.id, ...(patient?.familyMembers || []).flatMap((member) => [member.id, member.patientId])]);
       if (!ownedIds.has(rx.patientId)) return sendJson(res, 403, { error: "You cannot view another patient's prescription." });
     }

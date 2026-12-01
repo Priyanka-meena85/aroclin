@@ -11,8 +11,8 @@
   <title>CareWell Clinic · Patient Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=mobile-nav-20261130">
   <script>if(localStorage.getItem("carewell_dark_mode")==="true"){document.documentElement.classList.add("dark-mode");}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -24,7 +24,7 @@
             mint: "#F0F7FF"
           },
           fontFamily: {
-            sans: ["Inter", "system-ui", "sans-serif"],
+            sans: ["Fraunces", "Georgia", "serif"],
             display: ["Fraunces", "Georgia", "serif"]
           }
         }
@@ -71,22 +71,22 @@
         <span class="icon icon-shield"></span>
       </span>
       <h2 class="font-display text-2xl font-bold text-slate-900">Patient Portal Login</h2>
-      <p class="text-xs text-slate-500 mt-1">Enter your registered mobile number to log in with an OTP.</p>
+      <p class="text-xs text-slate-500 mt-1">Enter your email address to receive a secure sign-in code.</p>
 
       <form id="form-patient-login" class="mt-6 space-y-4 text-left text-xs">
         <div>
-          <label for="patient-login-phone" class="font-semibold text-slate-700 block mb-1">Mobile Number (10 Digits) or ABHA ID</label>
-          <input id="patient-login-phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="Enter your registered mobile number" maxlength="10" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+          <label for="patient-login-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
+          <input id="patient-login-email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="patient-login-otp" class="font-semibold text-slate-700">Verification code</label>
-            <button type="button" id="btn-send-patient-otp" class="text-[11px] font-bold text-tealbrand hover:underline">Send OTP</button>
+            <button type="button" id="btn-send-patient-otp" class="text-[11px] font-bold text-tealbrand hover:underline">Send code</button>
           </div>
-          <input id="patient-login-otp" type="password" autocomplete="one-time-code" placeholder="Enter 4-digit OTP" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+          <input id="patient-login-otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter six-digit code" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
-          Verify OTP & Open Portal
+          Verify Email & Open Portal
         </button>
         <div class="pt-3 text-center border-t border-slate-100">
           <p class="text-[11px] text-slate-500">New to the clinic?
@@ -270,7 +270,7 @@
   </main>
 
   <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
-    CareWell Clinic · Patient Health Portal · Protected by Phone + OTP
+    CareWell Clinic · Patient Health Portal · Protected by email verification
   </footer>
 
   <!-- Toast Notification -->

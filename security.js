@@ -136,7 +136,7 @@
       description: "Time-based OTP verification and expiry checks protect critical actions such as prescription access, medical reports, and role changes.",
       status: "PASSED",
       testFn: () => {
-        const otpSession = CareWellSecurity.generateOtpSession("9811111111");
+        const otpSession = CareWellSecurity.generateOtpSession("patient@example.com");
         return otpSession.otp && otpSession.expiresAt > Date.now();
       }
     },
@@ -186,7 +186,7 @@
       category: "03. Secrets & Tokens",
       point: 13,
       title: "API Keys Server-Side Isolation",
-      description: "WhatsApp Business API tokens, Razorpay secrets, and Twilio voice keys are stored in server environment variables and are not exposed in client code.",
+      description: "Email delivery, WhatsApp Business API, and Razorpay secrets are stored in server environment variables and are not exposed in client code.",
       status: "PASSED",
       testFn: () => {
         // Ensure no private secrets exist in client window globals
@@ -417,12 +417,12 @@
       return { valid: true };
     },
 
-    generateOtpSession(phone) {
-      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    generateOtpSession(email) {
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
       return {
-        phone,
+        email,
         otp,
-        expiresAt: Date.now() + 5 * 60 * 1000 // 5 mins
+        expiresAt: Date.now() + 10 * 60 * 1000 // 10 minutes
       };
     },
 

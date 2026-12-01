@@ -13,8 +13,8 @@
   <meta name="description" content="CareWell Clinic, Camp, Pune. Book a General Consultation, Cardiology, Dermatology, Orthopedics, Gynecology, or Pediatrics slot.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,650;1,9..144,560&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,650;1,9..144,560&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=mobile-nav-20261130">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -25,7 +25,7 @@
             mint: "#F0F7FF"
           },
           fontFamily: {
-            sans: ["Inter", "system-ui", "sans-serif"],
+            sans: ["Fraunces", "Georgia", "serif"],
             display: ["Fraunces", "Georgia", "serif"]
           }
         }
@@ -716,13 +716,17 @@
             <!-- STEP 2: Patient Details -->
             <div id="booking-step-2" class="space-y-4 hidden">
               <div class="rounded-2xl border border-sky-100 bg-sky-50 p-3 text-xs text-slate-600">
-                <span class="font-bold text-tealbrand">Returning patient?</span> Your name and age will fill in automatically when you enter your phone number.
+                <span class="font-bold text-tealbrand">Returning patient?</span> Use your email for secure sign-in; your phone is used only for clinic contact and WhatsApp updates.
               </div>
               <div>
                 <label class="text-sm font-semibold text-slate-800" for="patient-name">Patient name</label>
                 <input id="patient-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="For example: Ritu Sharma">
               </div>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="text-sm font-semibold text-slate-800" for="patient-email">Email address</label>
+                  <input id="patient-email" name="email" type="email" autocomplete="email" maxlength="254" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="you@example.com">
+                </div>
                 <div>
                   <label class="text-sm font-semibold text-slate-800" for="patient-phone">Phone</label>
                   <input id="patient-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 px-3 text-base outline-none" placeholder="10 digit mobile">
@@ -760,15 +764,15 @@
               </div>
             </div>
 
-            <!-- STEP 3: OTP + Payment + Confirm -->
+            <!-- STEP 3: Email OTP + Payment + Confirm -->
             <div id="booking-step-3" class="space-y-4 hidden">
               <div id="booking-summary-preview" class="rounded-2xl border border-sky-200 bg-mint/60 p-4 text-xs space-y-1.5"></div>
               <div class="rounded-2xl border border-tealbrand/30 bg-sky-50 p-4">
-                <p class="text-xs font-bold text-tealbrand mb-1">Verify Phone Number (OTP)</p>
-                <p class="text-[11px] text-slate-500 mb-2">Enter the one-time code sent to your mobile number.</p>
+                <p class="text-xs font-bold text-tealbrand mb-1">Verify Email Address</p>
+                <p class="text-[11px] text-slate-500 mb-2">Enter the six-digit code sent to your email address.</p>
                 <div class="flex gap-2">
-                  <input id="booking-otp-input" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Verification code" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
-                  <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send OTP</button>
+                  <input id="booking-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit code" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
+                  <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send code</button>
                 </div>
                 <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-tealbrand hidden">OTP verified! Proceed to confirm.</p>
               </div>
