@@ -1,11 +1,11 @@
-const CACHE_NAME = "carewell-pwa-v12";
+const CACHE_NAME = "carewell-pwa-v13";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/login.html",
   "/tv.html",
   "/review.html",
-  "/styles.css?v=mobile-accessibility-20261201-4",
+  "/styles.css?v=aroclin-header-mobile-20261201-1",
   "/data.js",
   "/api.js",
   "/automations.js",

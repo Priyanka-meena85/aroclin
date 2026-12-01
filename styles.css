@@ -1391,12 +1391,12 @@ html.dark-mode hr.formal-divider {
 
 @media (max-width: 767px) {
   #site-header-inner {
-    height: auto;
+    height: 4rem;
     min-height: 4rem;
     padding-top: 0.45rem;
     padding-bottom: 0.45rem;
-    flex-wrap: wrap;
-    row-gap: 0.35rem;
+    flex-wrap: nowrap;
+    column-gap: 0.35rem;
   }
 
   #site-header-inner > a:first-child {
@@ -1404,18 +1404,23 @@ html.dark-mode hr.formal-divider {
     min-width: 0;
   }
 
+  #brand-logo-image {
+    width: clamp(5.5rem, 29vw, 7.625rem);
+    height: 2.5rem;
+  }
+
   #brand-copy {
     overflow-wrap: anywhere;
   }
 
   #site-header-actions {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
     min-width: 0;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
   }
 
   #site-header-actions > button,
@@ -1441,6 +1446,32 @@ html.dark-mode hr.formal-divider {
 
   #navbar-auth-slot > div {
     gap: 0.25rem;
+  }
+
+  #site-header {
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+}
+
+@media (max-width: 380px) {
+  #site-header-inner {
+    column-gap: 0.25rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  #brand-logo-image {
+    width: clamp(5rem, 25vw, 5.75rem);
+  }
+
+  #site-header-actions {
+    gap: 0.2rem;
+  }
+}
+
+@media (max-width: 350px) {
+  #navbar-auth-slot > div > button[aria-label="Logout"] {
+    display: none;
   }
 }
 
