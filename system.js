@@ -3359,7 +3359,6 @@
     if (isAuto && qState.current >= qState.yourToken) return;
     qState.current += 1;
     sWriteJson("carewell_queue_state", qState);
-    window.CareWellApi?.syncQueue({ doctorId: qState.doctorId, currentToken: qState.current }).catch(() => {});
 
     const desk = sReadJson("carewell_owner_desk", {
       totalBookings: 14,

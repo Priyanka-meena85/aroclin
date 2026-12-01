@@ -28,6 +28,7 @@ const {
   getOrCreateFirebasePatient,
   saveFirebasePatientMapping
 } = require("./firebase-patient");
+const { isDemoAuthEnabled, isDemoPreviewDeployment } = require("./demo-auth");
 
 // Zero-dependency .env loader
 (function loadEnvFile() {
@@ -72,15 +73,16 @@ const PORT = process.env.PORT || 3000;
 const SEED_DB_FILE = path.join(__dirname, "clinic_db.json");
 const DB_FILE = process.env.VERCEL ? path.join("/tmp", "clinic_db.json") : SEED_DB_FILE;
 const REPORT_UPLOAD_DIR = process.env.VERCEL ? path.join("/tmp", "carewell-reports") : path.join(__dirname, "uploads", "reports");
-const JWT_SECRET = process.env.JWT_SECRET || ((process.env.NODE_ENV === "production" || process.env.VERCEL)
+const CONFIGURED_JWT_SECRET = process.env.JWT_SECRET || ((process.env.NODE_ENV === "production" || process.env.VERCEL)
   ? ""
   : crypto.createHash("sha256").update(__dirname + "_CareWell_Development_Only").digest("hex"));
+if (!CONFIGURED_JWT_SECRET) throw new Error("JWT_SECRET must be configured with a long random value in hosted environments.");
+const DEMO_PREVIEW_DEPLOYMENT = process.env.DEMO_AUTH_ENABLED === "true" && isDemoPreviewDeployment(process.env);
+const JWT_SECRET = DEMO_PREVIEW_DEPLOYMENT
+  ? crypto.createHmac("sha256", CONFIGURED_JWT_SECRET).update("aroclin-demo-preview:demo").digest("hex")
+  : CONFIGURED_JWT_SECRET;
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
-// Demo identities are intentionally available only through `npm run demo` on a local machine.
-// The Vercel guard prevents these credentials from working in any hosted deployment.
-const DEMO_AUTH_ENABLED = process.env.NODE_ENV === "development"
-  && process.env.DEMO_AUTH_ENABLED === "true"
-  && !process.env.VERCEL;
+const DEMO_AUTH_ENABLED = isDemoAuthEnabled(process.env);
 const DEMO_ACCOUNTS = Object.freeze({
   patient: { email: "demo.patient@carewell.test", otp: "123456", name: "Demo Patient" },
   doctor: { username: "demo.doctor", password: "DemoDoctor!2026", doctorId: "ananya-rao" },
@@ -94,8 +96,6 @@ const ALLOWED_ORIGINS = new Set(
     .map((o) => o.trim())
     .filter(Boolean)
 );
-if (!JWT_SECRET) throw new Error("JWT_SECRET must be configured with a long random value in hosted environments.");
-
 // In-Memory Rate Limiting & Security Caches
 const rateLimits = new Map();
 const csrfTokens = new Set();
@@ -459,6 +459,9 @@ function loadDb() {
   try {
     if (fs.existsSync(DB_FILE)) {
       clinicDb = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    } else if (DEMO_PREVIEW_DEPLOYMENT) {
+      clinicDb = getInitialDb();
+      saveDb();
     } else if (DB_FILE !== SEED_DB_FILE && fs.existsSync(SEED_DB_FILE)) {
       clinicDb = JSON.parse(fs.readFileSync(SEED_DB_FILE, "utf8"));
       saveDb();
@@ -1141,7 +1144,10 @@ const server = http.createServer(async (req, res) => {
       const isDemoAdmin = DEMO_AUTH_ENABLED
         && safeSecretEqual(loginName, DEMO_ACCOUNTS.admin.username)
         && safeSecretEqual(password, DEMO_ACCOUNTS.admin.password);
-      const allowed = (safeSecretEqual(loginName, process.env.ADMIN_USERNAME) && safeSecretEqual(password, process.env.ADMIN_PASSWORD)) || isDemoAdmin;
+      const isConfiguredAdmin = !DEMO_PREVIEW_DEPLOYMENT
+        && safeSecretEqual(loginName, process.env.ADMIN_USERNAME)
+        && safeSecretEqual(password, process.env.ADMIN_PASSWORD);
+      const allowed = isConfiguredAdmin || isDemoAdmin;
       if (!allowed) return sendJson(res, 401, { error: "Invalid administrator credentials." });
       const token = createJwt({ role: "admin", name: "aroclin Administrator" });
       setSessionCookie(req, res, token);
