@@ -106,7 +106,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="dns-prefetch" href="https://www.clarity.ms">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,650;1,9..144,560&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=aroclin-header-mobile-20261201-1">
+  <link rel="stylesheet" href="styles.css?v=aroclin-responsive-header-logos-20261201-2">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -140,7 +140,7 @@
       </a>
 
       <!-- Clean Patient Navigation Links -->
-      <nav id="desktop-nav" class="hidden items-center gap-x-3 xl:gap-x-5 text-xs font-semibold text-slate-600 lg:flex" aria-label="Primary"></nav>
+      <nav id="desktop-nav" class="hidden items-center gap-x-2 2xl:gap-x-3 text-xs font-semibold text-slate-600 xl:flex" aria-label="Primary"></nav>
 
       <!-- Right Action Toolbar -->
       <div id="site-header-actions" class="flex items-center gap-2 shrink-0">
@@ -153,7 +153,7 @@
         <!-- 24/7 AI Assistant Navbar Trigger (Themed to Brand) -->
         <button type="button" onclick="window.CareWellSystem.openAICallModal()" class="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-bold hover:bg-sky-100 transition shadow-2xs relative" title="24/7 AI Assistant (Voice & Chat)" aria-label="24/7 AI Assistant">
           <span class="icon icon-bot text-tealbrand"></span>
-          <span class="hidden lg:inline">24/7 AI Assistant</span>
+          <span class="hidden 2xl:inline">24/7 AI Assistant</span>
           <span class="pulse-dot-green"></span>
         </button>
 
@@ -161,27 +161,27 @@
         <div id="navbar-auth-slot" class="flex items-center">
           <button type="button" onclick="window.CareWellAuth.openModal('patient', 'login')" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition shadow-2xs" title="Portals Login (Patient, Doctor, Admin)" aria-label="Portals Login">
             <span class="icon icon-user text-slate-600"></span>
-            <span class="hidden sm:inline">Portals</span>
+            <span class="hidden 2xl:inline">Portals</span>
           </button>
         </div>
 
         <!-- Book Appointment Primary CTA -->
-        <button type="button" data-open-booking class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-tealbrand text-white lg:hidden" aria-label="Book an appointment">
+        <button type="button" data-open-booking class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-tealbrand text-white xl:hidden" aria-label="Book an appointment">
           <span class="icon icon-calendar text-white"></span>
         </button>
-        <button type="button" data-open-booking class="hidden h-10 items-center gap-1.5 rounded-full bg-tealbrand px-4 text-xs font-semibold text-white lg:inline-flex shadow-xs hover:bg-[#083D54] transition whitespace-nowrap">
+        <button type="button" data-open-booking class="hidden h-10 items-center gap-1.5 rounded-full bg-tealbrand px-4 text-xs font-semibold text-white 2xl:inline-flex shadow-xs hover:bg-[#083D54] transition whitespace-nowrap">
           <span class="icon icon-calendar text-white"></span>
           <span>Book Appointment</span>
         </button>
 
         <!-- Mobile Navigation Toggle -->
-        <button type="button" id="nav-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 text-tealbrand lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <button type="button" id="nav-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 text-tealbrand xl:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
           <span id="icon-menu" class="inline-flex"><span class="icon icon-menu text-tealbrand"></span></span>
           <span id="icon-close" class="hidden"><span class="icon icon-close text-tealbrand"></span></span>
         </button>
       </div>
     </div>
-    <div id="mobile-menu" class="hidden border-t border-sky-100 bg-white px-4 py-3 lg:hidden"></div>
+    <div id="mobile-menu" class="hidden border-t border-sky-100 bg-white px-4 py-3 xl:hidden"></div>
   </header>
 
   <main id="main">
@@ -939,7 +939,7 @@
   <script src="security.js"></script>
   <script src="automations.js"></script>
   <script src="auth.js?v=mobile-accessibility-20261201"></script>
-  <script src="app.js?v=aroclin-brand-20261201"></script>
+  <script src="app.js?v=aroclin-footer-logo-20261201-1"></script>
   <script src="system.js"></script>
   <script src="pwa.js" defer></script>
 </body>

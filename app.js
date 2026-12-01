@@ -722,12 +722,16 @@ function renderVisit() {
 
 function renderFooter() {
   const { clinic, nav } = CareWellData;
+  const isAroclinBrand = String(clinic.name || "").trim().toLowerCase() === "aroclin";
+  const brandMark = isAroclinBrand
+    ? '<img src="/assets/aroclin-mark.png" alt="" class="h-8 w-8 object-contain" decoding="async">'
+    : '<span class="icon icon-heart text-tealbrand"></span>';
   $("#site-footer").innerHTML = `
     <!-- Top Security & Trust Assurance Banner -->
     <div class="mb-12 pb-8 border-b border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex items-start sm:items-center gap-3.5">
         <span class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-xl shrink-0">
-          
+          <span class="icon icon-shield text-amber-300" aria-hidden="true"></span>
         </span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -754,7 +758,7 @@ function renderFooter() {
       <div class="lg:col-span-2 space-y-4">
         <div class="flex items-center gap-2.5">
           <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-tealbrand shadow-xs">
-            <span class="icon icon-heart text-tealbrand"></span>
+            ${brandMark}
           </span>
           <div>
             <span class="block font-display text-xl font-bold leading-none text-white">${escapeHtml(clinic.name)}</span>
