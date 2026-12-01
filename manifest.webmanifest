@@ -1,7 +1,7 @@
 {
-  "name": "CareWell Clinic · Camp, Pune",
-  "short_name": "CareWell",
-  "description": "CareWell Multi-Speciality Clinic Web App — Appointment Booking, Live OPD Queue, Patient Vault, Doctor Rx, Receptionist & Admin.",
+  "name": "aroclin · Camp, Pune",
+  "short_name": "aroclin",
+  "description": "aroclin Multi-Speciality Clinic Web App — Appointment Booking, Live OPD Queue, Patient Vault, Doctor Rx, Receptionist & Admin.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,10 +22,10 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-app.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "/assets/aroclin-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -33,25 +33,25 @@
       "name": "Patient Portal",
       "short_name": "Patient",
       "url": "/patient",
-      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Doctor Desk",
       "short_name": "Doctor",
       "url": "/doctor",
-      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Receptionist Desk",
       "short_name": "Front Desk",
       "url": "/receptionist",
-      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Waiting Room TV",
       "short_name": "TV Board",
       "url": "/tv",
-      "icons": [{ "src": "/icon-app.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

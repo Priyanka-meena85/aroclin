@@ -1389,8 +1389,8 @@ html.dark-mode hr.formal-divider {
   }
 }
 
-@media (max-width: 520px) {
-  body > header:not(.portal-header-premium) > div:first-child {
+@media (max-width: 767px) {
+  #site-header-inner {
     height: auto;
     min-height: 4rem;
     padding-top: 0.45rem;
@@ -1399,16 +1399,48 @@ html.dark-mode hr.formal-divider {
     row-gap: 0.35rem;
   }
 
-  body > header:not(.portal-header-premium) > div:first-child > a:first-child {
+  #site-header-inner > a:first-child {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  body > header:not(.portal-header-premium) > div:first-child > div:last-child {
+  #brand-copy {
+    overflow-wrap: anywhere;
+  }
+
+  #site-header-actions {
     flex: 1 1 100%;
     width: 100%;
     min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 0.25rem;
+  }
+
+  #site-header-actions > button,
+  #navbar-auth-slot > button,
+  #navbar-auth-slot > div > a,
+  #navbar-auth-slot > div > button {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    flex: 0 0 2.5rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  #navbar-auth-slot {
+    flex: 0 0 auto;
+  }
+
+  #navbar-auth-slot > button > span:last-child,
+  #navbar-auth-slot > div > a > span:last-child {
+    display: none;
+  }
+
+  #navbar-auth-slot > div {
+    gap: 0.25rem;
   }
 }
 
@@ -1743,10 +1775,6 @@ button {
     min-width: 0;
   }
 
-  header button[onclick*="openAICallModal"] {
-    display: none !important;
-  }
-
   #home h1 {
     font-size: clamp(2rem, 9.5vw, 2.6rem);
     overflow-wrap: normal;
@@ -1774,10 +1802,6 @@ button {
 }
 
 @media (max-width: 350px) {
-  header #lang-toggle {
-    display: none !important;
-  }
-
   .mobile-portal-dock {
     gap: 0.2rem;
     padding-left: 0.3rem;

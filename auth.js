@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Unified Role-Based Auth Engine (auth.js)
+ * aroclin - Unified Role-Based Auth Engine (auth.js)
  * Patient verification and administrator-provisioned staff sign-in
  */
 
@@ -160,7 +160,7 @@
               <span class="icon icon-shield text-white"></span>
             </span>
             <div>
-              <h3 class="font-display text-lg font-bold text-slate-900 leading-tight">CareWell Portals Access</h3>
+              <h3 class="font-display text-lg font-bold text-slate-900 leading-tight">aroclin Portals Access</h3>
               <p class="text-[11px] text-slate-500">Patients verify by email; staff accounts are assigned by the clinic administrator.</p>
             </div>
           </div>

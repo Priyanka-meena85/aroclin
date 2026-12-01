@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Production Frontend API Client (api.js)
+ * aroclin - Production Frontend API Client (api.js)
  * Connects frontend UI to /api/* endpoints with CSRF + JWT auth,
  * and gracefully falls back to localStorage if running offline.
  */

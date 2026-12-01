@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Full System Engine (system.js)
+ * aroclin - Full System Engine (system.js)
  * Implements:
  * 1. Live Token / Queue System (No 2-hour wait, live tracking, 15-min WhatsApp alerts)
  * 2. WhatsApp Automation (1-Confirm, 2-Cancel, Auto-booking chat, Reminders, Outbox)
@@ -296,7 +296,7 @@
               <span class="icon icon-shield text-tealbrand"></span>
               <span>Zero Wait-Time Guarantee</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Benefits of the CareWell smart queue:</p>
+            <p class="text-xs text-slate-500 mt-1">Benefits of the aroclin smart queue:</p>
 
             <div class="mt-4 space-y-2.5 text-xs text-slate-600">
               <div class="flex items-start gap-2">
@@ -426,7 +426,7 @@
             </div>
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="font-semibold text-sm leading-tight">CareWell Clinic</span>
+                <span class="font-semibold text-sm leading-tight">aroclin</span>
                 <span class="text-amber-300 text-xs" title="Official WhatsApp Verified"></span>
               </div>
               <p class="text-[11px] text-sky-100">WhatsApp Automated OPD Bot · Online</p>
@@ -455,7 +455,7 @@
                       <span class="typing-dot"></span>
                       <span class="typing-dot"></span>
                       <span class="typing-dot"></span>
-                      <span class="text-xs text-slate-400 ml-1.5 font-medium">CareWell is typing...</span>
+                      <span class="text-xs text-slate-400 ml-1.5 font-medium">aroclin is typing...</span>
                     </div>
                   `
                       : `
@@ -580,7 +580,7 @@
     });
 
     $s("#btn-wa-test-followup")?.addEventListener("click", () => {
-      sendAutomatedWhatsApp("9811111111", "Suresh Sharma", "Hello Suresh! It has been six months since your blood pressure checkup. Visit CareWell for a doctor follow-up.", "Follow-up Reminder");
+      sendAutomatedWhatsApp("9811111111", "Suresh Sharma", "Hello Suresh! It has been six months since your blood pressure checkup. Visit aroclin for a doctor follow-up.", "Follow-up Reminder");
       renderWhatsAppPanel();
       sShowToast("6-Mahine Follow-up reminder broadcast bhej diya gaya!");
     });
@@ -686,7 +686,7 @@
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: "CareWell Clinic: We received your message. For appointments, reply '1' to confirm, '2' to cancel, or 'Book' to make a new appointment."
+          text: "aroclin: We received your message. For appointments, reply '1' to confirm, '2' to cancel, or 'Book' to make a new appointment."
         });
       }
 
@@ -819,7 +819,7 @@
                 <div class="w-20 h-20 rounded-full bg-tealbrand/30 border-2 border-sky-200 mx-auto flex items-center justify-center call-pulse">
                   <span class="icon icon-mic text-amber-300"></span>
                 </div>
-                <h4 id="call-patient-name" class="font-display text-xl mt-4">CareWell AI Agent</h4>
+                <h4 id="call-patient-name" class="font-display text-xl mt-4">aroclin AI Agent</h4>
                 <p id="call-status-subtitle" class="text-xs text-amber-300 mt-1">Smart Hinglish Healthcare Voice Engine</p>
               </div>
             </div>
@@ -962,10 +962,10 @@
 
       transcriptBox.innerHTML = `
         <div class="text-left space-y-2">
-          <p><strong class="text-tealbrand">AI Voice:</strong> "Hello ${sEscapeHtml(call.name)}! This is CareWell Clinic’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?"</p>
+          <p><strong class="text-tealbrand">AI Voice:</strong> "Hello ${sEscapeHtml(call.name)}! This is aroclin’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?"</p>
         </div>
       `;
-      speakVoice(`Hello ${call.name}! This is CareWell Clinic’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?`);
+      speakVoice(`Hello ${call.name}! This is aroclin’s AI assistant. We missed your call. Would you like to book an appointment with Dr. Ananya Rao?`);
 
       // Render interactive patient response choices
       controlsBox.innerHTML = `
@@ -1055,7 +1055,7 @@
           const match = allCalls.find((c) => c.id === call.id);
           if (match) match.status = "Recovered";
           sWriteJson("carewell_calls", allCalls);
-          sendAutomatedWhatsApp(call.phone, call.name, "CareWell Clinic Timings: Mon-Sat 9AM-1PM & 4PM-7PM. Consultation ₹500.", "Clinic Info");
+          sendAutomatedWhatsApp(call.phone, call.name, "aroclin Timings: Mon-Sat 9AM-1PM & 4PM-7PM. Consultation ₹500.", "Clinic Info");
           sShowToast("Enquiry resolved & details sent via WhatsApp!");
           renderCallsPanel();
         });
@@ -1413,7 +1413,7 @@
                 <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-tealbrand border-2 border-white"></span>
                 <span class="text-xs font-mono font-semibold text-tealbrand">${sEscapeHtml(v.date)}</span>
                 <h5 class="text-sm font-semibold text-slate-900 mt-0.5">${sEscapeHtml(v.label)}</h5>
-                <p class="text-xs text-slate-500 mt-0.5">CareWell OPD · Doctor consultation & diagnostic checkup completed.</p>
+                <p class="text-xs text-slate-500 mt-0.5">aroclin OPD · Doctor consultation & diagnostic checkup completed.</p>
               </div>
             `
               )
@@ -1428,7 +1428,7 @@
         <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-[#0B4F6C] to-slate-900 text-white shadow-xl">
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
             <div>
-              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">CareWell Digital Health ID</p>
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">aroclin Digital Health ID</p>
               <h4 class="font-display text-2xl font-bold mt-0.5">${sEscapeHtml(member.name)}</h4>
             </div>
             <span class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold font-display text-lg">
@@ -1488,7 +1488,7 @@
         <div class="bg-mint border-b border-sky-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-tealbrand"></span>
-            <span class="font-display text-base font-bold text-slate-900">CareWell Clinic Admin & Doctor Desk</span>
+            <span class="font-display text-base font-bold text-slate-900">aroclin Admin & Doctor Desk</span>
           </div>
 
           <div class="flex flex-wrap gap-1">
@@ -1972,7 +1972,7 @@
         <div class="max-w-md mx-auto p-6 rounded-3xl bg-gradient-to-br from-tealbrand via-[#0B4F6C] to-slate-900 text-white shadow-xl">
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
             <div>
-              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">CareWell Digital Health ID</p>
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">aroclin Digital Health ID</p>
               <h4 class="font-display text-2xl font-bold mt-0.5">${sEscapeHtml(member.name)}</h4>
             </div>
             <span class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold font-display text-lg">
@@ -2080,7 +2080,7 @@
         <div class="p-6 sm:p-8" id="printable-rx">
           <div class="flex items-start justify-between border-b-2 border-tealbrand pb-4">
             <div>
-              <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Clinic</h3>
+              <h3 class="font-display text-2xl font-bold text-tealbrand">aroclin</h3>
               <p class="text-xs text-slate-500">214, MG Road, Camp, Pune · OPD Monday-Saturday</p>
             </div>
             <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
@@ -2163,7 +2163,7 @@
               </span>
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="font-display text-base sm:text-lg font-bold text-white">CareWell 24/7 Clinic AI Receptionist</h3>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-white">aroclin 24/7 Clinic AI Receptionist</h3>
                   <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-mint0/20 border border-sky-200 text-amber-300 font-bold uppercase tracking-wider hidden sm:inline-block">
                     24/7 Night Care Active
                   </span>
@@ -2213,9 +2213,9 @@
                 <span class="icon icon-bot icon-xs text-white"></span>
               </span>
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
-                <p class="font-semibold text-amber-300">Hello! I’m CareWell Clinic’s 24/7 AI receptionist.</p>
+                <p class="font-semibold text-amber-300">Hello! I’m aroclin’s 24/7 AI receptionist.</p>
                 <p>Ask about clinic hours, doctors, fees, token status, or emergencies. Tap the microphone to speak, or type your question.</p>
-                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Hello! I’m CareWell Clinic’s 24/7 AI receptionist. Ask me about clinic hours, doctors, fees, token status, or emergencies.">
+                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Hello! I’m aroclin’s 24/7 AI receptionist. Ask me about clinic hours, doctors, fees, token status, or emergencies.">
                   <span class="icon icon-volume icon-xs"></span> Play audio
                 </button>
               </div>
@@ -2500,8 +2500,8 @@
           const hr = new Date().getHours();
           const isNight = hr >= 20 || hr < 8;
           return {
-            text: `${isNight ? "The clinic is currently closed, but CareWell’s 24/7 AI receptionist is available." : "Yes, our 24/7 AI receptionist is available."} It can answer calls and messages at any time:<br>1. It records your concern and doctor preference.<br>2. For emergencies, it connects you to the on-call doctor at <strong>+91 98765 43210</strong>.<br>3. For routine OPD, it can request the first priority token at <strong>9:00 AM</strong>.<br><br>Would you like help requesting a morning appointment?`,
-            speech: `CareWell’s 24/7 AI receptionist can answer calls and messages, connect emergencies to the on-call doctor, and help request a morning appointment.`
+            text: `${isNight ? "The clinic is currently closed, but aroclin’s 24/7 AI receptionist is available." : "Yes, our 24/7 AI receptionist is available."} It can answer calls and messages at any time:<br>1. It records your concern and doctor preference.<br>2. For emergencies, it connects you to the on-call doctor at <strong>+91 98765 43210</strong>.<br>3. For routine OPD, it can request the first priority token at <strong>9:00 AM</strong>.<br><br>Would you like help requesting a morning appointment?`,
+            speech: `aroclin’s 24/7 AI receptionist can answer calls and messages, connect emergencies to the on-call doctor, and help request a morning appointment.`
           };
         }
 
@@ -2588,7 +2588,7 @@
         // 7. Clinic Timing & Sunday
         if (q.includes("timing") || q.includes("time") || q.includes("open") || q.includes("khulta") || q.includes("khuli") || q.includes("sunday") || q.includes("hours") || q.includes("band")) {
           return {
-            text: "<strong>CareWell Clinic hours:</strong><br>• <strong>Monday–Saturday:</strong> 9:00 AM–1:00 PM and 4:00 PM–7:00 PM<br>• <strong>Sunday:</strong> Routine OPD is closed. The emergency on-call doctor and AI receptionist are available 24/7.",
+            text: "<strong>aroclin hours:</strong><br>• <strong>Monday–Saturday:</strong> 9:00 AM–1:00 PM and 4:00 PM–7:00 PM<br>• <strong>Sunday:</strong> Routine OPD is closed. The emergency on-call doctor and AI receptionist are available 24/7.",
             speech: "The clinic is open Monday to Saturday, 9 AM to 1 PM and 4 PM to 7 PM. Routine OPD is closed on Sunday."
           };
         }
@@ -2597,8 +2597,8 @@
         if (q.includes("address") || q.includes("location") || q.includes("kahan") || q.includes("pune") || q.includes("camp") || q.includes("bhiwadi") || q.includes("jaipur") || q.includes("branch") || q.includes("map")) {
           const branches = (CareWellData?.clinic?.branches || []).map((b) => `• <strong>${sEscapeHtml(b.label)}:</strong> ${sEscapeHtml(b.address)}`).join("<br>");
           return {
-            text: `<strong>CareWell Clinic locations:</strong><br>${branches || "214, MG Road, Camp, Pune 411001"}<br>Open the <em>Timings &amp; Map</em> section on the home page for Google Maps directions.`,
-            speech: "CareWell Clinic has locations in Camp, Pune, Bhiwadi, and Jaipur. The main branch is at 214 MG Road, Camp, Pune."
+            text: `<strong>aroclin locations:</strong><br>${branches || "214, MG Road, Camp, Pune 411001"}<br>Open the <em>Timings &amp; Map</em> section on the home page for Google Maps directions.`,
+            speech: "aroclin has locations in Camp, Pune, Bhiwadi, and Jaipur. The main branch is at 214 MG Road, Camp, Pune."
           };
         }
 
@@ -2621,20 +2621,20 @@
         // 11. Conversational Greetings & Thanks
         if (/^(hi|hello|hey|namaste|namaskar|hii|hola|good morning|good afternoon|good evening|good night)\b/i.test(q)) {
           return {
-            text: "Hello! I’m CareWell Clinic’s 24/7 receptionist. How can I help today? Ask about doctor hours or fees, check the live token, or book an appointment here.",
-            speech: "Hello! I’m CareWell Clinic’s receptionist. How can I help you today?"
+            text: "Hello! I’m aroclin’s 24/7 receptionist. How can I help today? Ask about doctor hours or fees, check the live token, or book an appointment here.",
+            speech: "Hello! I’m aroclin’s receptionist. How can I help you today?"
           };
         }
         if (q.includes("thank") || q.includes("shukriya") || q.includes("dhanyavaad") || q === "ok" || q === "okay" || q === "bye") {
           return {
-            text: "You’re welcome! Contact CareWell Clinic by message or phone whenever you need us. Our AI receptionist is available 24/7.",
+            text: "You’re welcome! Contact aroclin by message or phone whenever you need us. Our AI receptionist is available 24/7.",
             speech: "You’re welcome. Contact us whenever you need help."
           };
         }
 
         // 12. Natural Human-Like Receptionist Fallback
         return {
-          text: `I understand you said, “${sEscapeHtml(text)}.” I’m CareWell Clinic’s 24/7 AI receptionist. I can help you:<br>1. <strong>Book a doctor appointment</strong> — tell me your concern or doctor’s name.<br>2. Find <strong>fees, hours, or clinic locations</strong>.<br>3. Check a <strong>live OPD token</strong> or an existing booking.`,
+          text: `I understand you said, “${sEscapeHtml(text)}.” I’m aroclin’s 24/7 AI receptionist. I can help you:<br>1. <strong>Book a doctor appointment</strong> — tell me your concern or doctor’s name.<br>2. Find <strong>fees, hours, or clinic locations</strong>.<br>3. Check a <strong>live OPD token</strong> or an existing booking.`,
           speech: "I can help you book an appointment, find fees or clinic hours, or check a live token."
         };
       };
@@ -2677,7 +2677,7 @@
                       <span class="icon icon-volume icon-xs"></span> Play audio
                     </button>`
                   : ""}
-                <span class="text-[9px] text-slate-400 block mt-1">CareWell AI · 24/7 Verified</span>
+                <span class="text-[9px] text-slate-400 block mt-1">aroclin AI · 24/7 Verified</span>
               </div>
             </div>
           `;
@@ -2849,7 +2849,7 @@
       if (initialQuestion) {
         handleUserQuery(initialQuestion);
       } else {
-        speakVoice("Hello! I’m CareWell Clinic’s 24/7 AI voice assistant. Ask me about doctor appointments or clinic hours.");
+        speakVoice("Hello! I’m aroclin’s 24/7 AI voice assistant. Ask me about doctor appointments or clinic hours.");
       }
     },
 
@@ -2913,7 +2913,7 @@
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
-                  <h4 class="font-bold text-sm text-white">CareWell Clinic Bot</h4>
+                  <h4 class="font-bold text-sm text-white">aroclin Bot</h4>
                   <span class="icon icon-check text-amber-300"></span>
                 </div>
                 <p class="text-[11px] text-sky-200">Official WhatsApp Business Account · Online</p>
@@ -2929,7 +2929,7 @@
             <!-- Message 1 from Bot -->
             <div class="flex justify-start animate-in fade-in">
               <div class="chat-bubble-bot p-3.5 shadow-xs max-w-[85%] text-slate-800">
-                <p class="font-semibold text-[#075E54] mb-1">CareWell Clinic Automated System</p>
+                <p class="font-semibold text-[#075E54] mb-1">aroclin Automated System</p>
                 <p>Hello <strong>${sEscapeHtml(name)}</strong>!</p>
                 <p class="mt-1">Your <strong>${sEscapeHtml(service)}</strong> appointment for <strong>${sEscapeHtml(slot)}</strong> is on hold.</p>
                 <p class="mt-2 text-slate-600 bg-mint p-2 rounded-lg border border-sky-100 font-medium">
@@ -3000,7 +3000,7 @@
           `;
 
           if (actionBox) {
-            const waText = encodeURIComponent(`Hello CareWell Clinic! Please confirm my ${service} appointment for ${slot}. Name: ${name}, Phone: ${phone}.`);
+            const waText = encodeURIComponent(`Hello aroclin! Please confirm my ${service} appointment for ${slot}. Name: ${name}, Phone: ${phone}.`);
             const waNum = (CareWellData?.clinic?.whatsapp || "9876543210").replace(/\D/g, "");
             actionBox.innerHTML = `
               <div class="flex flex-wrap gap-2 w-full">
@@ -3130,7 +3130,7 @@
         });
 
         closeModalHtml();
-        sShowToast(`Doctor ${name} added to CareWell!`);
+        sShowToast(`Doctor ${name} added to aroclin!`);
         if (typeof fillDoctorSelect === "function") fillDoctorSelect("");
         if (typeof renderDoctors === "function") renderDoctors();
         renderAdminPanel();
@@ -3298,7 +3298,7 @@
       const followups = sReadJson("carewell_followups", CareWellData.records?.followups || []);
       const f = followups.find((item) => item.id === fId);
       if (f) {
-        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Reminder");
+        sendAutomatedWhatsApp(f.phone, f.patient, `aroclin reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Reminder");
         sShowToast(`Follow-up reminder sent to ${f.patient}!`);
         renderWhatsAppPanel();
       }
@@ -3307,7 +3307,7 @@
     sendAllFollowups() {
       const followups = sReadJson("carewell_followups", CareWellData.records?.followups || []);
       followups.forEach((f) => {
-        sendAutomatedWhatsApp(f.phone, f.patient, `CareWell reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Broadcast");
+        sendAutomatedWhatsApp(f.phone, f.patient, `aroclin reminder: Hello ${f.patient}, your ${f.reason} follow-up is due. Reply to book an appointment.`, "Follow-up Broadcast");
       });
       sShowToast(`${followups.length} Follow-up reminders sent via WhatsApp!`);
       renderWhatsAppPanel();
@@ -3336,7 +3336,7 @@
     },
 
     triggerBroadcast(label) {
-      sendAutomatedWhatsApp("9811111111", "All Patients", `Broadcast: Kal CareWell Clinic OPD 9:00 AM se open hai. Apne token ke sath samay par pahuchein.`, label);
+      sendAutomatedWhatsApp("9811111111", "All Patients", `Broadcast: Kal aroclin OPD 9:00 AM se open hai. Apne token ke sath samay par pahuchein.`, label);
       sShowToast(`Broadcast sent to ${label}!`);
       renderWhatsAppPanel();
     },

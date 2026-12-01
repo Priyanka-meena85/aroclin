@@ -1,6 +1,6 @@
-# CareWell Clinic
+# aroclin
 
-> CareWell Clinic is a multi-speciality clinic in Camp, Pune. It provides general and specialist consultations, appointment booking, a live OPD queue, digital prescriptions, lab reports and video consultations.
+> aroclin is a multi-speciality clinic in Camp, Pune. It provides general and specialist consultations, appointment booking, a live OPD queue, digital prescriptions, lab reports and video consultations.
 
 - [Public website](https://clinic-demo-self-xi.vercel.app/)
 - [Patient portal](https://clinic-demo-self-xi.vercel.app/login?role=patient)
@@ -17,7 +17,7 @@
 
 ## Clinic details
 
-- Name: CareWell Clinic
+- Name: aroclin
 - Location: 214, MG Road, Camp, Pune 411001
 - Telephone: +91 98765 43210
 - Hours: Monday-Saturday, 9:00 AM-1:00 PM and 4:00 PM-8:00 PM

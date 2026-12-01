@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - 20-Point Healthcare & Clinic Security Engine (security.js)
+ * aroclin - 20-Point Healthcare & Clinic Security Engine (security.js)
  * Implements and verifies all 20 security points across:
  * 01. Injection & Input (5 Points)
  * 02. Auth & Access (6 Points)
@@ -215,7 +215,7 @@
       testFn: () => {
         return !CareWellSecurity.validatePasswordStrength("12345").valid &&
                !CareWellSecurity.validatePasswordStrength("admin").valid &&
-               CareWellSecurity.validatePasswordStrength("CareWell@Doctor2026").valid;
+               CareWellSecurity.validatePasswordStrength("aroclin@Doctor2026").valid;
       }
     },
 

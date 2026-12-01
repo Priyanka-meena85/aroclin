@@ -37,7 +37,7 @@
       const url = URL.createObjectURL(record.blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = record.name || "carewell-report.pdf";
+      link.download = record.name || "aroclin-report.pdf";
       link.click();
       URL.revokeObjectURL(url);
     }

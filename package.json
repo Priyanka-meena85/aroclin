@@ -1,7 +1,7 @@
 {
   "name": "carewell-clinic-fullstack",
   "version": "1.0.0",
-  "description": "CareWell Multi-Speciality Clinic - Full-Stack Production Application",
+  "description": "aroclin Multi-Speciality Clinic - Full-Stack Production Application",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

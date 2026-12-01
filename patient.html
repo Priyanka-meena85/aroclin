@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0B4F6C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/icon-app.svg">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B4F6C'/><path d='M16 9v14M9 16h14' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
-  <title>CareWell Clinic · Patient Portal</title>
+  <link rel="apple-touch-icon" href="/assets/aroclin-mark.png">
+  <link rel="icon" type="image/png" href="/assets/aroclin-mark.png">
+  <title>aroclin · Patient Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -38,11 +38,9 @@
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2.5" title="Back to Patient Website">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-sky-200/30 text-sky-200 shadow-xs">
-            <span class="icon icon-user"></span>
-          </span>
+          <img src="/assets/aroclin-mark.png" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-0.5">
           <div>
-            <span class="block font-display text-lg leading-none text-white font-bold">CareWell Patient Portal</span>
+            <span class="block font-display text-lg leading-none text-white font-bold">aroclin Patient Portal</span>
             <span class="block text-[11px] text-sky-200 font-medium">Digital Health Records, Rx &amp; Family Vault</span>
           </div>
         </a>
@@ -189,7 +187,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">CareWell Package Wallet</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">aroclin Package Wallet</span>
             <p id="patient-wallet-bal" class="font-display text-xl font-bold text-slate-900 mt-0.5">₹2,000</p>
             <span class="text-[11px] text-tealbrand font-medium">5 Visits · 10% Off Active</span>
           </div>
@@ -198,7 +196,7 @@
         <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Refer &amp; Earn ₹100 Off</span>
-            <p class="font-mono text-sm font-bold text-slate-900 mt-1">CAREWELL-100</p>
+            <p class="font-mono text-sm font-bold text-slate-900 mt-1">AROCLIN-100</p>
             <span class="text-[11px] text-slate-500">Refer a friend and you both save ₹100</span>
           </div>
           <button type="button" onclick="window.CareWellPatient.copyReferral()" class="px-3 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 shrink-0">Share</button>
@@ -270,7 +268,7 @@
   </main>
 
   <footer class="bg-white border-t border-sky-100 py-4 text-center text-xs text-slate-500">
-    CareWell Clinic · Patient Health Portal · Protected by email verification
+    aroclin · Patient Health Portal · Protected by email verification
   </footer>
 
   <!-- Toast Notification -->

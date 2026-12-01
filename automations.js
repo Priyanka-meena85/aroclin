@@ -54,7 +54,7 @@
       patient: appointment.patientName || appointment.name,
       kind: "Visit Feedback",
       appointmentId: appointment.id,
-      text: `Thank you for visiting CareWell Clinic. We welcome your honest feedback. Leave a Google review or send private feedback here: ${new URL("/review", location.origin).href}`,
+      text: `Thank you for visiting aroclin. We welcome your honest feedback. Leave a Google review or send private feedback here: ${new URL("/review", location.origin).href}`,
       dueAt: Date.now() + delayMs
     });
   }
@@ -78,7 +78,7 @@
         patient,
         kind: "Follow-up Reminder",
         followupId: id,
-        text: `CareWell Clinic reminder: your follow-up for ${reason} is due on ${dueDate}. Reply to book an appointment.`,
+        text: `aroclin reminder: your follow-up for ${reason} is due on ${dueDate}. Reply to book an appointment.`,
         dueAt: Math.max(Date.now(), remindAt)
       });
       const saved = read(OUTBOX_KEY, []);

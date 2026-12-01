@@ -15,13 +15,13 @@
     const bar = document.createElement("div");
     bar.id = "carewell-pwa-install-bar";
     bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "Install CareWell Web App");
+    bar.setAttribute("aria-label", "Install aroclin Web App");
     bar.className =
       "fixed bottom-24 left-3 right-3 sm:right-auto sm:bottom-5 sm:left-6 z-50 flex items-center justify-between gap-2.5 rounded-2xl bg-[#0B4F6C] text-white px-3.5 py-2.5 shadow-xl border border-sky-300/30 text-xs";
     bar.innerHTML = `
-      <img src="/icon-app.svg" alt="" class="w-7 h-7 rounded-lg shrink-0">
+      <img src="/icon-192.png" alt="" class="w-7 h-7 rounded-lg shrink-0">
       <div class="leading-tight">
-        <strong class="block font-semibold">CareWell Web App</strong>
+        <strong class="block font-semibold">aroclin Web App</strong>
         <span class="text-[11px] text-sky-200">Install for 1-tap offline access</span>
       </div>
       <button type="button" id="carewell-pwa-install-btn" class="ml-1 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition">Install</button>

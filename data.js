@@ -1,11 +1,11 @@
-/* CareWell Clinic demo content.
+/* aroclin demo content.
    TODO: Supabase — replace this file with tables (clinic_settings, doctors,
    services, faqs, testimonials) and load them in app.js. */
 
 const CareWellData = {
   clinic: {
-    name: "CareWell Clinic",
-    shortName: "CareWell",
+    name: "aroclin",
+    shortName: "aroclin",
     city: "Camp, Pune",
     address: "214, MG Road, Camp, Pune 411001",
     phone: "9876543210",

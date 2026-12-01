@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Full-Stack Production Server & REST API (server.js)
+ * aroclin - Full-Stack Production Server & REST API (server.js)
  * Implements complete backend for real clinic operations:
  * - Phase 1: Real Database (Patients, Doctors, Appointments, Prescriptions, Reports, Slots Lock)
  * - Phase 2: Booking Flow with OTP verification and slot reservation
@@ -552,9 +552,9 @@ async function sendEmailOtp(email, otp) {
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Your CareWell Clinic sign-in code",
-      text: `Your CareWell Clinic verification code is ${otp}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
-      html: `<p>Your CareWell Clinic sign-in code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${otp}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`
+      subject: "Your aroclin sign-in code",
+      text: `Your aroclin verification code is ${otp}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+      html: `<p>Your aroclin sign-in code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${otp}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`
     }),
     signal: AbortSignal.timeout(15000)
   });
@@ -635,12 +635,12 @@ function createPrescriptionPdf(rx, clinic) {
     : String(rx.medicines || "");
   const labs = Array.isArray(rx.labTests) ? rx.labTests.join(", ") : String(rx.labTests || "None");
   const rawLines = [
-    "CAREWELL MULTI-SPECIALITY CLINIC",
+    "AROCLIN MULTI-SPECIALITY CLINIC",
     "214 MG Road, Camp, Pune 411001 | Phone: +91 20 2634 8800",
     "",
     `PRESCRIPTION | ${rx.date || new Date().toISOString().slice(0, 10)}`,
     `Patient: ${rx.patientName || "Patient"} (${rx.patientId || ""})`,
-    `Doctor: ${rx.doctorName || (doctor && doctor.name) || "CareWell Physician"}`,
+    `Doctor: ${rx.doctorName || (doctor && doctor.name) || "aroclin Physician"}`,
     `Qualification: ${(doctor && doctor.qualifications) || "MBBS, MD"}`,
     "",
     `Diagnosis: ${rx.diagnosis || "General Consultation"}`,
@@ -653,7 +653,7 @@ function createPrescriptionPdf(rx, clinic) {
     `Advice: ${rx.notes || "None"}`,
     `Follow-up: ${rx.followupDate || "As advised by your doctor"}`,
     "",
-    `Digital prescription issued by ${rx.doctorName || (doctor && doctor.name) || "CareWell Physician"}.`,
+    `Digital prescription issued by ${rx.doctorName || (doctor && doctor.name) || "aroclin Physician"}.`,
     `Registration number: ${(doctor && doctor.regNo) || "See clinic records"}`
   ];
   const lines = [];
@@ -806,7 +806,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/llms.txt" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
-    res.end(`# CareWell Clinic\n\n> CareWell is a multi-speciality clinic in Camp, Pune, providing general and specialist consultations, appointment booking, live OPD queue information, digital prescriptions and lab reports.\n\n- [Public website](${siteUrl}/)\n- [Patient portal login](${siteUrl}/login?role=patient)\n- [Privacy policy](${siteUrl}/privacy)\n- [Terms](${siteUrl}/terms)\n\n## Main topics\n- General physician, cardiology, dermatology, pediatrics, orthopedics, gynecology and dental care\n- In-clinic and video consultations\n- Appointment booking and token/queue status\n- Digital prescriptions and family health records\n- Camp, Pune clinic location\n\n## Clinic details\n- Name: CareWell Clinic\n- Location: 214, MG Road, Camp, Pune 411001\n- Telephone: +91 98765 43210\n- Hours: Monday-Saturday, 9:00 AM-1:00 PM and 4:00 PM-8:00 PM\n`);
+    res.end(`# aroclin\n\n> aroclin is a multi-speciality clinic in Camp, Pune, providing general and specialist consultations, appointment booking, live OPD queue information, digital prescriptions and lab reports.\n\n- [Public website](${siteUrl}/)\n- [Patient portal login](${siteUrl}/login?role=patient)\n- [Privacy policy](${siteUrl}/privacy)\n- [Terms](${siteUrl}/terms)\n\n## Main topics\n- General physician, cardiology, dermatology, pediatrics, orthopedics, gynecology and dental care\n- In-clinic and video consultations\n- Appointment booking and token/queue status\n- Digital prescriptions and family health records\n- Camp, Pune clinic location\n\n## Clinic details\n- Name: aroclin\n- Location: 214, MG Road, Camp, Pune 411001\n- Telephone: +91 98765 43210\n- Hours: Monday-Saturday, 9:00 AM-1:00 PM and 4:00 PM-8:00 PM\n`);
     return;
   }
 
@@ -814,7 +814,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === "/api/health" && req.method === "GET") {
     return sendJson(res, 200, {
       status: "ok",
-      service: "CareWell Clinic API",
+      service: "aroclin API",
       timestamp: new Date().toISOString(),
       doctors: (db.doctors || []).length,
       appointments: (db.appointments || []).length
@@ -1143,7 +1143,7 @@ const server = http.createServer(async (req, res) => {
         && safeSecretEqual(password, DEMO_ACCOUNTS.admin.password);
       const allowed = (safeSecretEqual(loginName, process.env.ADMIN_USERNAME) && safeSecretEqual(password, process.env.ADMIN_PASSWORD)) || isDemoAdmin;
       if (!allowed) return sendJson(res, 401, { error: "Invalid administrator credentials." });
-      const token = createJwt({ role: "admin", name: "CareWell Clinic Administrator" });
+      const token = createJwt({ role: "admin", name: "aroclin Administrator" });
       setSessionCookie(req, res, token);
       return sendJson(res, 200, {
         success: true,
@@ -1304,7 +1304,7 @@ const server = http.createServer(async (req, res) => {
       const tokenNo = daysAppointments.length + 1;
       const bookingId = `CW-${Math.floor(2000 + Math.random() * 8000)}`;
       const videoRoomUrl = visitType === "Video Consult"
-        ? `https://${process.env.JITSI_DOMAIN || "meet.jit.si"}/${encodeURIComponent(`CareWell-${bookingId}-${crypto.randomBytes(12).toString("hex")}`)}`
+        ? `https://${process.env.JITSI_DOMAIN || "meet.jit.si"}/${encodeURIComponent(`aroclin-${bookingId}-${crypto.randomBytes(12).toString("hex")}`)}`
         : "";
 
       const newAppointment = {
@@ -1352,8 +1352,8 @@ const server = http.createServer(async (req, res) => {
 
       db.scheduledMessages = db.scheduledMessages || [];
       const bookingMessage = videoRoomUrl
-        ? `CareWell Clinic: your video consultation is confirmed for ${date} at ${slot}. Join securely using this link: ${videoRoomUrl}`
-        : `CareWell Clinic: your appointment with ${doctor.name} is confirmed for ${date} at ${slot}. Your token number is ${tokenNo}.`;
+        ? `aroclin: your video consultation is confirmed for ${date} at ${slot}. Join securely using this link: ${videoRoomUrl}`
+        : `aroclin: your appointment with ${doctor.name} is confirmed for ${date} at ${slot}. Your token number is ${tokenNo}.`;
       db.scheduledMessages.unshift({
         id: `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
         phone: String(patientPhone).replace(/\D/g, ""),
@@ -1615,7 +1615,7 @@ const server = http.createServer(async (req, res) => {
         patientId,
         patientName,
         doctorId,
-        doctorName: doctor ? doctor.name : "CareWell Physician",
+        doctorName: doctor ? doctor.name : "aroclin Physician",
         date: new Date().toISOString().split("T")[0],
         diagnosis: diagnosis || "General Consultation",
         vitals: vitals || { bp: "120/80 mmHg", pulse: "72 bpm" },
@@ -1722,7 +1722,7 @@ const server = http.createServer(async (req, res) => {
     const pdf = createPrescriptionPdf(rx, db);
     res.writeHead(200, {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="carewell-${rx.id}.pdf"`,
+      "Content-Disposition": `attachment; filename="aroclin-${rx.id}.pdf"`,
       "Content-Length": pdf.length,
       "X-Content-Type-Options": "nosniff"
     });
@@ -1833,7 +1833,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           status: apt.status,
-          reply: `CareWell Clinic Bot: Reply "1" to confirm or "2" to cancel.`
+          reply: `aroclin Bot: Reply "1" to confirm or "2" to cancel.`
         });
       }
     } catch (e) {
@@ -1870,7 +1870,7 @@ const server = http.createServer(async (req, res) => {
         patientId,
         patientName: patientName || "Patient",
         rxId,
-        doctor: doctor || "CareWell Physician",
+        doctor: doctor || "aroclin Physician",
         status: "Preparing at In-House Pharmacy",
         createdAt: new Date().toISOString()
       };
@@ -1920,7 +1920,7 @@ const server = http.createServer(async (req, res) => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `You are CareWell Clinic's 24/7 Receptionist in Camp, Pune. Answer warmly in Hinglish/English. Patient says: ${message}` }] }]
+            contents: [{ parts: [{ text: `You are aroclin's 24/7 Receptionist in Camp, Pune. Answer warmly in Hinglish/English. Patient says: ${message}` }] }]
           })
         });
         const data = await resp.json();
@@ -2087,7 +2087,7 @@ const server = http.createServer(async (req, res) => {
     if (err) {
       if (err.code === "ENOENT") {
         res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-        res.end("<h1>404 Not Found - CareWell Clinic</h1>");
+        res.end("<h1>404 Not Found - aroclin</h1>");
       } else {
         res.writeHead(500);
         res.end("Internal Server Error");
@@ -2129,7 +2129,7 @@ whatsappWorker.unref();
 if (require.main === module) {
   processScheduledWhatsApp().catch((error) => console.error("WhatsApp scheduler error:", error.message));
   server.listen(PORT, () => {
-    console.log(`CareWell Secure Real Clinic Server running on http://localhost:${PORT}`);
+    console.log(`aroclin Secure Real Clinic Server running on http://localhost:${PORT}`);
     console.log(`20-Point Security Compliance: ALL 20 CHECKPOINTS ACTIVE`);
   });
 }

@@ -1,4 +1,4 @@
-/* CareWell Clinic behaviour. Content lives in data.js. */
+/* aroclin behaviour. Content lives in data.js. */
 
 const STORAGE_KEYS = {
   appointments: "carewell_appointments",
@@ -253,9 +253,18 @@ function renderNav() {
     </div>`;
 }
 
+function updateHeaderBrand(name) {
+  const cleanName = String(name || "").trim();
+  const brandName = $("#brand-name");
+  if (brandName) brandName.textContent = cleanName;
+  const useAroclinLogo = cleanName.toLowerCase() === "aroclin";
+  $("#brand-logo-image")?.classList.toggle("hidden", !useAroclinLogo);
+  $("#brand-copy")?.classList.toggle("hidden", useAroclinLogo);
+}
+
 function renderHero() {
   const { hero, clinic } = CareWellData;
-  $("#brand-name").textContent = clinic.shortName;
+  updateHeaderBrand(clinic.shortName);
   $("#hero-kicker").textContent = hero.kicker;
   $("#hero-title").textContent = hero.title;
   $("#hero-emphasis").textContent = hero.titleEmphasis;
@@ -266,7 +275,7 @@ function renderHero() {
   $("#hero-call").href = `tel:+91${clinic.phone}`;
   const heroWa = $("#hero-whatsapp");
   if (heroWa) {
-    heroWa.href = whatsappUrl("Hello, I would like to book an OPD appointment slot at CareWell Clinic.");
+    heroWa.href = whatsappUrl("Hello, I would like to book an OPD appointment slot at aroclin.");
   }
 
   const fees = CareWellData.doctors.map((doctor) => doctor.fee);
@@ -589,7 +598,7 @@ document.querySelectorAll("[data-faq-cat]").forEach((btn) => {
 function bookingShareText(row) {
   const doctor = doctorById(row.doctorId);
   return [
-    `CareWell Clinic booking ${row.bookingId || row.token}`,
+    `aroclin booking ${row.bookingId || row.token}`,
     `Token No. ${row.tokenNo || ""}`,
     `Patient: ${row.patientName}`,
     `Doctor: ${doctor ? doctor.name : row.doctorId}`,
@@ -620,13 +629,13 @@ function downloadCalendar(row) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//CareWell Clinic//Demo//EN",
+    "PRODID:-//aroclin//Demo//EN",
     "BEGIN:VEVENT",
     `UID:${row.id}@carewell.example`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    `SUMMARY:CareWell Clinic - ${doctor ? doctor.name : "Appointment"}`,
+    `SUMMARY:aroclin - ${doctor ? doctor.name : "Appointment"}`,
     `LOCATION:${CareWellData.clinic.address}`,
     `DESCRIPTION:${bookingShareText(row).replace(/\n/g, "\\n")}`,
     "END:VEVENT",
@@ -706,8 +715,8 @@ function renderVisit() {
   $("#visit-call").href = tel;
   $("#emergency-call").href = tel;
   $("#emergency-float").href = tel;
-  $("#visit-whatsapp").href = whatsappUrl("Hello, I would like to know more about CareWell Clinic's OPD hours.");
-  $("#wa-float").href = whatsappUrl("Hello, I would like to get in touch with CareWell Clinic.");
+  $("#visit-whatsapp").href = whatsappUrl("Hello, I would like to know more about aroclin's OPD hours.");
+  $("#wa-float").href = whatsappUrl("Hello, I would like to get in touch with aroclin.");
   $("#visit-maps").href = clinic.mapsUrl;
 }
 
@@ -837,7 +846,7 @@ function renderFooter() {
     <!-- Bottom Legal & Compliance Sub-Bar -->
     <div class="mt-12 pt-6 border-t border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] text-amber-300/80">
       <div class="space-y-1">
-        <p>© 2026 CareWell Healthcare & Multi-Speciality Clinic Systems. All rights reserved.</p>
+        <p>© 2026 aroclin Healthcare & Multi-Speciality Clinic Systems. All rights reserved.</p>
         <p class="text-tealbrand">Medical Disclaimer: Clinical records, vitals and digital prescriptions are strictly encrypted under patient-only access controls.</p>
       </div>
       <div class="flex flex-wrap items-center gap-4 text-sky-200">
@@ -851,7 +860,7 @@ function renderFooter() {
         <span>·</span>
         <a href="/refund" class="hover:text-white transition">Refund Policy</a>
         <span>·</span>
-        <a href="${whatsappUrl("Hello, I need support with the CareWell Clinic website.")}" target="_blank" rel="noopener" class="text-amber-300 hover:text-white transition font-semibold">Patient Support</a>
+        <a href="${whatsappUrl("Hello, I need support with the aroclin website.")}" target="_blank" rel="noopener" class="text-amber-300 hover:text-white transition font-semibold">Patient Support</a>
         <span>·</span>
         <a href="/login" class="hover:text-white transition">Staff Portals</a>
       </div>
@@ -998,7 +1007,7 @@ function showBookingSuccess(row) {
     </div>`).join("");
   const waBox = $("#success-wa-preview");
   if (waBox) {
-    const clinicLabel = ($("#brand-name")?.textContent || "CareWell Clinic").trim();
+    const clinicLabel = ($("#brand-name")?.textContent || "aroclin").trim();
     const docLabel = doctor ? doctor.name : "Doctor";
     waBox.innerHTML = `
       <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1610,7 +1619,7 @@ function bindEvents() {
     const row = state.lastBooking;
     const doctor = doctorById(row.doctorId);
     const body = bookingShareText(row);
-    window.location.href = `mailto:${CareWellData.clinic.email}?subject=${encodeURIComponent(`CareWell confirmation ${row.bookingId || row.token}`)}&body=${encodeURIComponent(`${body}\n\nDoctor: ${doctor ? doctor.name : ""}\n`)}`;
+    window.location.href = `mailto:${CareWellData.clinic.email}?subject=${encodeURIComponent(`aroclin confirmation ${row.bookingId || row.token}`)}&body=${encodeURIComponent(`${body}\n\nDoctor: ${doctor ? doctor.name : ""}\n`)}`;
   });
   $("#success-whatsapp").addEventListener("click", () => {
     if (!state.lastBooking) return;
@@ -1676,7 +1685,7 @@ function bindEvents() {
         searchEl.value = q;
         searchEl.dispatchEvent(new Event("input", { bubbles: true }));
       }
-      showToast(q ? `Recommended: ${label} specialists filtered below` : "Showing all CareWell doctors");
+      showToast(q ? `Recommended: ${label} specialists filtered below` : "Showing all aroclin doctors");
     });
   });
 
@@ -1688,8 +1697,7 @@ function bindEvents() {
       $("#demo-clinic-name")?.focus();
       return;
     }
-    const brandEl = $("#brand-name");
-    if (brandEl) brandEl.textContent = clean;
+    updateHeaderBrand(clean);
     document.title = `${clean} · Camp, Pune`;
     const kickerEl = $("#hero-kicker");
     if (kickerEl) kickerEl.textContent = `${clean} · OPD Monday to Saturday`;
@@ -1698,8 +1706,7 @@ function bindEvents() {
   };
   const savedClinicName = localStorage.getItem("carewell_whitelabel_name");
   if (savedClinicName) {
-    const brandEl = $("#brand-name");
-    if (brandEl) brandEl.textContent = savedClinicName;
+    updateHeaderBrand(savedClinicName);
     document.title = `${savedClinicName} · Camp, Pune`;
     const inputEl = $("#demo-clinic-name");
     if (inputEl) inputEl.value = savedClinicName;

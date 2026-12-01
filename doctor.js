@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Doctor OPD Workspace Engine (doctor.js)
+ * aroclin - Doctor OPD Workspace Engine (doctor.js)
  */
 
 (function () {
@@ -673,7 +673,7 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
             <div class="border-b-2 border-tealbrand pb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Multi-Speciality Clinic</h3>
+                <h3 class="font-display text-2xl font-bold text-tealbrand">aroclin Multi-Speciality Clinic</h3>
                 <p class="text-xs text-slate-500">214, MG Road, Camp, Pune 411001 · Ph: +91 20 2634 8800</p>
               </div>
               <div class="text-right text-xs">
@@ -714,7 +714,7 @@
             <div class="mt-6 pt-4 border-t border-slate-200 flex items-end justify-between">
               <div class="text-[11px] text-slate-500">
                 <p>Digitally signed OPD Prescription</p>
-                <p class="font-mono">Verified via CareWell Clinical Desk</p>
+                <p class="font-mono">Verified via aroclin Clinical Desk</p>
               </div>
               <div class="text-right">
                 <p class="font-display italic text-xl text-tealbrand font-bold border-b border-slate-400 px-3 pb-0.5">${escapeHtml(doctor.name)}</p>

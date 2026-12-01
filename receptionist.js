@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Receptionist Front Desk Engine (receptionist.js)
+ * aroclin - Receptionist Front Desk Engine (receptionist.js)
  */
 (function () {
   "use strict";
@@ -59,7 +59,7 @@
         localStorage.setItem("carewell_receptionist_auth", "true");
         localStorage.setItem("carewell_staff_name", result.receptionist.name);
         showWorkspace();
-        showToast("Welcome to CareWell Front Desk!");
+        showToast("Welcome to aroclin Front Desk!");
       } catch (error) { showToast(error.message); }
     });
 
@@ -474,8 +474,8 @@
       const queueUrl = `${window.location.origin}/#queue`;
       const preferredHindi = localStorage.getItem("carewell_lang_v2") === "hi";
       const msg = preferredHindi
-        ? `Namaste ${row.patientName}, aapka CareWell token #${row.tokenNo || "—"} active hai. Live queue yahan dekhein: ${queueUrl}`
-        : `Hello ${row.patientName}, your CareWell token #${row.tokenNo || "—"} is active. Track the live queue here: ${queueUrl}`;
+        ? `Namaste ${row.patientName}, aapka aroclin token #${row.tokenNo || "—"} active hai. Live queue yahan dekhein: ${queueUrl}`
+        : `Hello ${row.patientName}, your aroclin token #${row.tokenNo || "—"} is active. Track the live queue here: ${queueUrl}`;
       const outbox = readJson("carewell_outbox", []);
       outbox.unshift({
         id: `out-q-${Date.now()}`,
@@ -507,7 +507,7 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
-                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Consultation Receipt</h3>
+                <h3 class="font-display text-xl font-bold text-tealbrand">aroclin · Consultation Receipt</h3>
                 <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001</p>
                 <p class="text-[10px] text-slate-500 mt-0.5">+91 98765 43210</p>
               </div>

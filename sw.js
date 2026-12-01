@@ -1,24 +1,25 @@
-const CACHE_NAME = "carewell-pwa-v8";
+const CACHE_NAME = "carewell-pwa-v12";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/login.html",
   "/tv.html",
   "/review.html",
-  "/styles.css",
+  "/styles.css?v=mobile-accessibility-20261201-4",
   "/data.js",
   "/api.js",
   "/automations.js",
   "/file-store.js",
-  "/app.js",
+  "/app.js?v=aroclin-brand-20261201",
   "/auth.js",
   "/security.js",
   "/system.js",
   "/pwa.js",
   "/manifest.webmanifest",
+  "/assets/aroclin-logo.png",
+  "/assets/aroclin-mark.png",
   "/icon-192.png",
   "/icon-512.png",
-  "/icon-app.svg"
 ];
 
 self.addEventListener("install", (event) => {

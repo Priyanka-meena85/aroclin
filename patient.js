@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Patient Portal Engine (patient.js)
+ * aroclin - Patient Portal Engine (patient.js)
  */
 
 (function () {
@@ -312,7 +312,7 @@
               <i data-lucide="calendar" class="w-6 h-6"></i>
             </span>
             <p class="font-bold text-slate-900 text-sm">No active appointments</p>
-            <p class="text-xs text-slate-500 mt-1">Choose a doctor and book an appointment on the CareWell website.</p>
+            <p class="text-xs text-slate-500 mt-1">Choose a doctor and book an appointment on the aroclin website.</p>
             <a href="/#doctors" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
               Find a doctor and book →
             </a>
@@ -518,7 +518,7 @@
                     <span class="font-bold text-sm text-slate-900">${escapeHtml(v.label)}</span>
                     <span class="text-xs text-slate-500 font-mono">${escapeHtml(v.date)}</span>
                   </div>
-                  <p class="text-xs text-slate-600 mt-1">CareWell Clinic OPD · Dr. Consultation & Advice completed.</p>
+                  <p class="text-xs text-slate-600 mt-1">aroclin OPD · Dr. Consultation & Advice completed.</p>
                 </div>
               </div>
             `).join("")}
@@ -536,7 +536,7 @@
           <div class="flex items-center justify-between pb-4 border-b border-white/20">
             <div class="flex items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold">CW</span>
-              <span class="font-display font-bold text-lg tracking-wide">CareWell Clinic</span>
+              <span class="font-display font-bold text-lg tracking-wide">aroclin</span>
             </div>
             <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-mint text-slate-900">
               Digital Health ID
@@ -620,9 +620,9 @@
     },
 
     copyReferral() {
-      const msg = "Book an appointment at CareWell Clinic, Camp, Pune and get ₹100 off. Use code: CAREWELL-100";
+      const msg = "Book an appointment at aroclin, Camp, Pune and get ₹100 off. Use code: AROCLIN-100";
       if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-      showToast("Referral code CAREWELL-100 copied! Share on WhatsApp.");
+      showToast("Referral code AROCLIN-100 copied! Share on WhatsApp.");
     },
 
     rateDoctorVisit(id) {
@@ -708,7 +708,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ patientId: member.patientId, patientName: member.name, rxId, doctor: doctorName })
       }).catch(() => {});
-      showToast("Medicines ordered from CareWell In-House Pharmacy!");
+      showToast("Medicines ordered from aroclin In-House Pharmacy!");
     },
 
     deleteMyData() {
@@ -732,7 +732,7 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
             <div class="border-b-2 border-tealbrand pb-3 flex justify-between items-start">
               <div>
-                <h3 class="font-display text-xl font-bold text-tealbrand">CareWell Clinic · Tax Invoice</h3>
+                <h3 class="font-display text-xl font-bold text-tealbrand">aroclin · Tax Invoice</h3>
                 <p class="text-[11px] text-slate-500">214, MG Road, Camp, Pune 411001 · Clinic contact: +91 98765 43210</p>
               </div>
               <span class="font-mono text-xs font-bold text-slate-700">${escapeHtml(app.bookingId || app.token)}</span>
@@ -759,7 +759,7 @@
         name: reportName,
         type: "Diagnostic Report",
         date: new Date().toISOString().split("T")[0],
-        note: "Verified by CareWell Pathologist"
+        note: "Verified by aroclin Pathologist"
       };
       if (rep.pdfUrl && window.CareWellApi) {
         try {
@@ -786,7 +786,7 @@
           <div id="printable-rx" class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg p-6 sm:p-8">
             <div class="border-b-2 border-tealbrand pb-4 flex items-start justify-between">
               <div>
-                <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Diagnostic Lab</h3>
+                <h3 class="font-display text-2xl font-bold text-tealbrand">aroclin Diagnostic Lab</h3>
                 <p class="text-xs text-slate-500">214, MG Road, Camp, Pune 411001 · NABH Certified</p>
               </div>
               <span class="px-2.5 py-1 rounded-full bg-mint text-tealbrand text-[10px] font-bold border border-sky-200">Verified Lab</span>
@@ -838,7 +838,7 @@
             <div class="border-b-2 border-tealbrand pb-4 flex items-start justify-between">
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="font-display text-2xl font-bold text-tealbrand">CareWell Clinic</h3>
+                  <h3 class="font-display text-2xl font-bold text-tealbrand">aroclin</h3>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-mint text-tealbrand border border-sky-200">
                     BOLA Protected
                   </span>
@@ -873,10 +873,10 @@
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="text-[10px] text-slate-400">Encrypted PHI Record · HIPAA Verified</p>
-                <p class="text-xs font-semibold text-tealbrand">CareWell Digital Health Records</p>
+                <p class="text-xs font-semibold text-tealbrand">aroclin Digital Health Records</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="window.CareWellPatient.orderMedicines('${escapeHtml(rx.id)}', '${escapeHtml(rx.doctor || "CareWell Physician")}')" class="px-3.5 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand text-xs font-semibold hover:bg-mint">
+                <button type="button" onclick="window.CareWellPatient.orderMedicines('${escapeHtml(rx.id)}', '${escapeHtml(rx.doctor || "aroclin Physician")}')" class="px-3.5 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand text-xs font-semibold hover:bg-mint">
                   Order Medicines
                 </button>
                 <button type="button" onclick="window.CareWellPatient.downloadPrescriptionPdf('${escapeHtml(rx.id)}')" class="px-3.5 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">
@@ -897,7 +897,7 @@
       const rx = readJson("carewell_prescriptions", []).find((item) => item.id === rxId);
       if (rx?.pdfUrl && window.CareWellApi) {
         try {
-          await window.CareWellApi.downloadReportFile(rx.pdfUrl, `carewell-${rx.id}.pdf`);
+          await window.CareWellApi.downloadReportFile(rx.pdfUrl, `aroclin-${rx.id}.pdf`);
           showToast("Prescription PDF downloaded.");
         } catch (error) {
           showToast(error.message || "Could not download the prescription PDF.");

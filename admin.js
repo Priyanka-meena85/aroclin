@@ -1,5 +1,5 @@
 /**
- * CareWell Clinic - Admin & Reception Desk Portal Engine (admin.js)
+ * aroclin - Admin & Reception Desk Portal Engine (admin.js)
  */
 
 (function () {
@@ -957,7 +957,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
             <div>
               <h3 class="font-display text-2xl font-bold text-slate-900">Doctor Payout Ledger (70 / 30 Split)</h3>
-              <p class="text-xs text-slate-500">Per-doctor consultation revenue, 70% doctor payout, and 30% CareWell clinic share</p>
+              <p class="text-xs text-slate-500">Per-doctor consultation revenue, 70% doctor payout, and 30% aroclin clinic share</p>
             </div>
             <button type="button" onclick="window.CareWellAdmin.exportPayoutsCsv()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs">
               Export Payout Ledger CSV
@@ -1188,7 +1188,7 @@
           patient: a.patientName,
           kind: "Appointment Reminder",
           appointmentId: a.id,
-          text: `CareWell Clinic appointment reminder: your visit is scheduled for ${a.date} at ${a.slot}. Token number: ${a.tokenNo || "to be confirmed"}.`,
+          text: `aroclin appointment reminder: your visit is scheduled for ${a.date} at ${a.slot}. Token number: ${a.tokenNo || "to be confirmed"}.`,
           dueAt: Date.now()
         });
         showToast(`Reminder queued for ${a.patientName}. Delivery depends on the WhatsApp provider setup.`);
@@ -1488,7 +1488,7 @@
             phone: patient?.phone || "",
             patient: patient?.name || "Patient",
             kind: "Lab Report Ready",
-            text: `CareWell Clinic: Your ${name} report is now available in your Patient Portal. Sign in to view or download the PDF.`,
+            text: `aroclin: Your ${name} report is now available in your Patient Portal. Sign in to view or download the PDF.`,
             dueAt: Date.now()
           });
         }
@@ -1594,7 +1594,7 @@
         phone: "All Camp Leads",
         patient: "Camp Invite",
         kind: "Health Camp",
-        text: `${title.trim()} — Register at CareWell Clinic, Camp, Pune. Limited to 100 places.`,
+        text: `${title.trim()} — Register at aroclin, Camp, Pune. Limited to 100 places.`,
         status: "Broadcast Sent",
         createdAt: new Date().toISOString()
       });
@@ -1627,7 +1627,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `carewell-appointments-${new Date().toISOString().split("T")[0]}.csv`;
+      link.download = `aroclin-appointments-${new Date().toISOString().split("T")[0]}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -1652,7 +1652,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `carewell-doctor-payouts-${new Date().toISOString().split("T")[0]}.csv`;
+      link.download = `aroclin-doctor-payouts-${new Date().toISOString().split("T")[0]}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
