@@ -3,10 +3,7 @@
 
   const OUTBOX_KEY = "carewell_outbox";
   const FOLLOWUP_KEY = "carewell_followups";
-  const read = (key, fallback) => {
-    try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch (e) { return fallback; }
-  };
-  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const { readJson: read, writeJson: write } = window.CareWellCore;
 
   function enqueueWhatsApp({ phone, patient, kind, text, dueAt = Date.now(), appointmentId = "", followupId = "" }) {
     const outbox = read(OUTBOX_KEY, []);

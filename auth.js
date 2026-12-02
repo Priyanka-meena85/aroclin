@@ -9,40 +9,7 @@
   const $ = (sel, parent = document) => parent.querySelector(sel);
   const $$ = (sel, parent = document) => parent.querySelectorAll(sel);
 
-  function escapeHtml(val) {
-    return String(val ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function readJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function writeJson(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
-  }
-
-  function showToast(msg) {
-    let toast = $("#toast");
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "toast";
-      toast.className = "fixed left-4 right-4 top-20 z-[70] hidden rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg sm:left-auto sm:right-6 sm:w-80";
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.classList.remove("hidden");
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3000);
-  }
+  const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
 
   // Same post-login steps the patient portal expects as before; only called after the server issued a session.
   function finishPatientSignIn(patient) {
@@ -52,12 +19,6 @@
     writeJson("carewell_active_patient_user", patient);
     showToast("Signed in. Opening your Patient Portal...");
     window.location.href = "/patient";
-  }
-
-  function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
   }
 
   // Initialize only non-sensitive public clinic profile data. Authentication is server-side.

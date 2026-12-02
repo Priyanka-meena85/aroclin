@@ -15,22 +15,7 @@
   <link rel="stylesheet" href="styles.css?v=mobile-accessibility-20261201-2">
   <script>if(localStorage.getItem("carewell_dark_mode")==="true"){document.documentElement.classList.add("dark-mode");}</script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            tealbrand: "#0B4F6C",
-            mint: "#F0F7FF"
-          },
-          fontFamily: {
-            sans: ["Fraunces", "Georgia", "serif"],
-            display: ["Fraunces", "Georgia", "serif"]
-          }
-        }
-      }
-    };
-  </script>
+  <script src="/js/tailwind-config.js"></script>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
   <!-- Premium Top Navigation Bar -->
@@ -133,6 +118,7 @@
   </footer>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/core.js"></script>
   <script src="data.js"></script>
   <script src="api.js?v=google-auth-20261202"></script>
   <script src="auth.js?v=google-auth-20261202"></script>

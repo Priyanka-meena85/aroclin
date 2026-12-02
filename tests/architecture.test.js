@@ -1,0 +1,88 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clinic-arch-test-"));
+const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "clinic_db.json"), "utf8"));
+seed.patients[0].email = "riya@example.test";
+fs.writeFileSync(path.join(tmpDir, "db.json"), JSON.stringify(seed));
+
+process.env.CLINIC_DB_FILE = path.join(tmpDir, "db.json");
+process.env.JWT_SECRET = "arch-test-secret-".padEnd(64, "z");
+process.env.NODE_ENV = "test";
+process.env.DEMO_AUTH_ENABLED = "false";
+
+const { server, createJwt, isPublicStaticFile, checkRateLimit } = require("../server");
+
+let baseUrl;
+test.before(async () => {
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+test.after(() => {
+  server.close();
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("static asset allowlist blocks server internals under src/ while serving shared client js/", async () => {
+  assert.equal(isPublicStaticFile("src/server/config.js"), false);
+  assert.equal(isPublicStaticFile("src/server/routes/auth.js"), false);
+  assert.equal(isPublicStaticFile("clinic_db.json"), false);
+  assert.equal(isPublicStaticFile("vercel.json"), false);
+  assert.equal(isPublicStaticFile("js/core.js"), true);
+  assert.equal(isPublicStaticFile("js/tailwind-config.js"), true);
+
+  const blocked = await fetch(`${baseUrl}/src/server/config.js`);
+  assert.equal(blocked.status, 403);
+
+  const allowedCore = await fetch(`${baseUrl}/js/core.js`);
+  assert.equal(allowedCore.status, 200);
+
+  const allowedTailwind = await fetch(`${baseUrl}/js/tailwind-config.js`);
+  assert.equal(allowedTailwind.status, 200);
+});
+
+test("modularized public, doctor, queue, and prescription family routes work cleanly", async () => {
+  const health = await fetch(`${baseUrl}/api/health`);
+  assert.equal(health.status, 200);
+  const healthJson = await health.json();
+  assert.equal(healthJson.status, "ok");
+
+  const favicon = await fetch(`${baseUrl}/favicon.ico`);
+  assert.equal(favicon.status, 200);
+  const svg = await favicon.text();
+  assert.ok(svg.includes("#0B4F6C"), "favicon should use brand navy #0B4F6C");
+
+  const doctors = await fetch(`${baseUrl}/api/doctors`);
+  assert.equal(doctors.status, 200);
+  const doctorList = await doctors.json();
+  assert.ok(Array.isArray(doctorList) && doctorList.length >= 1);
+
+  const queueSync = await fetch(`${baseUrl}/api/queue-sync`);
+  assert.equal(queueSync.status, 200);
+
+  // Patient CW-2048 owns family member CW-1980's prescription rx-2
+  const parentToken = createJwt({ role: "patient", email: "riya@example.test", patientId: "CW-2048" });
+  const rxRes = await fetch(`${baseUrl}/api/prescriptions/rx-2`, {
+    headers: { Authorization: `Bearer ${parentToken}` }
+  });
+  assert.equal(rxRes.status, 200);
+  const rxJson = await rxRes.json();
+  assert.equal(rxJson.id, "rx-2");
+
+  const csrf = await fetch(`${baseUrl}/api/csrf-token`);
+  assert.equal(csrf.status, 200);
+  const csrfJson = await csrf.json();
+  assert.ok(typeof csrfJson.csrfToken === "string" && csrfJson.csrfToken.length >= 32);
+});
+
+test("rate limiter throttles after exceeding maxRequests", () => {
+  const key = `arch-ratelimit-${Date.now()}`;
+  assert.equal(checkRateLimit(key, 2, 60000).allowed, true);
+  assert.equal(checkRateLimit(key, 2, 60000).allowed, true);
+  assert.equal(checkRateLimit(key, 2, 60000).allowed, false);
+});

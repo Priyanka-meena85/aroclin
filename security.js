@@ -537,8 +537,8 @@
           <!-- Audit Modal Header -->
           <div class="flex items-start justify-between border-b border-sky-100 pb-5">
             <div class="flex items-center gap-3">
-              <span class="w-12 h-12 rounded-2xl bg-mint text-tealbrand flex items-center justify-center font-bold text-xl border border-sky-200">
-                🛡️
+              <span class="w-12 h-12 rounded-2xl bg-mint text-tealbrand flex items-center justify-center font-bold border border-sky-200">
+                <span class="icon icon-shield icon-lg" aria-hidden="true"></span>
               </span>
               <div>
                 <div class="flex items-center gap-2">
@@ -599,11 +599,11 @@
 
           <!-- Bottom Verification Footer -->
           <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs text-emerald-800 font-medium">
+            <div class="flex items-center gap-2 text-xs text-tealbrand font-medium">
               <i data-lucide="check-check" class="w-4 h-4 text-tealbrand"></i>
               <span>All 20 Automated Tests Passed · Zero Critical Vulnerabilities</span>
             </div>
-            <button type="button" onclick="window.CareWellSecurity.verifyLiveAll()" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-bold text-xs hover:bg-teal-700 transition shadow-xs flex items-center justify-center gap-1.5">
+            <button type="button" onclick="window.CareWellSecurity.verifyLiveAll()" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-bold text-xs hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Re-run Live Security Test</span>
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             </button>
@@ -617,7 +617,7 @@
         const root = document.createElement("div");
         root.id = "sec-modal-container";
         root.className = "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in";
-        root.innerHTML = `<div class="bg-white rounded-3xl border border-emerald-100 shadow-2xl max-w-2xl w-full">${modalHtml}</div>`;
+        root.innerHTML = `<div class="bg-white rounded-3xl border border-sky-100 shadow-2xl max-w-2xl w-full">${modalHtml}</div>`;
         document.body.appendChild(root);
         $("#modal-close-btn", root)?.addEventListener("click", () => root.remove());
       }

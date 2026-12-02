@@ -8,41 +8,7 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
-  function escapeHtml(val) {
-    return String(val ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function readJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function writeJson(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
-  }
-
-  function showToast(msg) {
-    const toast = $("#toast");
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.remove("hidden");
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3000);
-  }
-
-  function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
-  }
+  const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
 
   let currentTab = "dashboard";
   let isAdminLoggedIn = false;

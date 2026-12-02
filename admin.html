@@ -15,22 +15,7 @@
   <link rel="stylesheet" href="styles.css?v=mobile-accessibility-20261201-2">
   <script>if(localStorage.getItem("carewell_dark_mode")==="true"){document.documentElement.classList.add("dark-mode");}</script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            tealbrand: "#0B4F6C",
-            mint: "#F0F7FF"
-          },
-          fontFamily: {
-            sans: ["Fraunces", "Georgia", "serif"],
-            display: ["Fraunces", "Georgia", "serif"]
-          }
-        }
-      }
-    };
-  </script>
+  <script src="/js/tailwind-config.js"></script>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col has-mobile-dock">
   <!-- Premium Top Navigation Bar -->
@@ -59,8 +44,7 @@
         <button type="button" onclick="document.querySelector('[data-admin-tab=security]')?.click()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-shield"></span> Security Audit
         </button>
-        <button type="button" id="portal-theme-toggle" onclick="(function(b){var d=document.documentElement.classList.toggle('dark-mode');localStorage.setItem('carewell_dark_mode',d?'true':'false');b.textContent=d?'Light':'Dark';})(this)" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition text-xs font-semibold">Dark</button>
-        <script>if(localStorage.getItem("carewell_dark_mode")==="true"){var t=document.getElementById("portal-theme-toggle");if(t)t.textContent="Light";}</script>
+        <button type="button" id="portal-theme-toggle" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition text-xs font-semibold">Dark</button>
         <a href="/" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 transition shadow-xs">Website</a>
         <button id="btn-admin-logout" type="button" class="hidden text-xs bg-amber-500/20 text-amber-100 border border-amber-400/40 hover:bg-amber-500/30 px-3 py-1.5 rounded-xl transition">Logout</button>
       </div>
@@ -182,6 +166,7 @@
   </nav>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/core.js"></script>
   <script src="data.js"></script>
   <script src="api.js"></script>
   <script src="file-store.js"></script>

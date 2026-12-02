@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "functions": {
     "api/index.js": {
-      "includeFiles": "server.js,demo-auth.js,firebase-otp.js,firebase-patient.js,patient.html,patient.js,doctor.html,doctor.js,receptionist.html,receptionist.js,admin.html,admin.js,styles.css,data.js,api.js,auth.js,security.js,automations.js,file-store.js"
+      "includeFiles": "server.js,src/**,js/**,clinic_db.json,demo-auth.js,firebase-otp.js,firebase-patient.js,patient.html,patient.js,doctor.html,doctor.js,receptionist.html,receptionist.js,admin.html,admin.js,styles.css,data.js,api.js,auth.js,security.js,automations.js,file-store.js,pwa.js,sw.js,tv.html,login.html,review.html,privacy.html,refund.html,terms.html"
     }
   },
   "rewrites": [

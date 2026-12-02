@@ -1,25 +1,28 @@
-const CACHE_NAME = "carewell-pwa-v15";
+const CACHE_NAME = "carewell-pwa-v16";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/login.html",
   "/tv.html",
   "/review.html",
-  "/styles.css?v=aroclin-responsive-header-logos-20261201-2",
+  "/styles.css",
+  "/js/core.js",
+  "/js/tailwind-config.js",
   "/data.js",
   "/api.js",
   "/automations.js",
   "/file-store.js",
-  "/app.js?v=aroclin-footer-logo-20261201-1",
+  "/app.js",
   "/auth.js",
   "/security.js",
   "/system.js",
+  "/smooth-scroll.js",
   "/pwa.js",
   "/manifest.webmanifest",
   "/assets/aroclin-logo.png",
   "/assets/aroclin-mark.png",
   "/icon-192.png",
-  "/icon-512.png",
+  "/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -52,7 +55,11 @@ self.addEventListener("fetch", (event) => {
     "/admin", "/admin.html", "/admin.js"
   ]);
   if (privatePortalPaths.has(reqUrl.pathname)) {
-    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => new Response("Sign in is required while online to access this portal.", { status: 503 })));
+    event.respondWith(
+      fetch(request, { cache: "no-store" }).catch(
+        () => new Response("Sign in is required while online to access this portal.", { status: 503 })
+      )
+    );
     return;
   }
 
@@ -79,14 +86,14 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("/index.html")))
+        .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match("/index.html")))
     );
     return;
   }
 
-  // Stale-while-revalidate for static CSS/JS/assets
+  // Stale-while-revalidate for static CSS/JS/assets (ignoreSearch matches ?v=... URLs cleanly offline)
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(request)
         .then((response) => {
           if (response && response.status === 200) {

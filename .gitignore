@@ -7,3 +7,6 @@ uploads/reports/
 *.log
 
 /generated/prisma
+
+# Separate local tool repository, not part of this app
+agyp/

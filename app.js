@@ -22,20 +22,7 @@ const state = {
 
 const $ = (selector) => document.querySelector(selector);
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function toISODate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
+const { escapeHtml, toISODate, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
 
 function addDays(iso, days) {
   const date = new Date(`${iso}T00:00:00`);
@@ -126,21 +113,7 @@ function nextOpenDate(fromIso) {
   return fromIso;
 }
 
-/* TODO: Supabase — replace these helpers with a client query against
-   public.appointments (id, patient_name, phone, doctor_id, date, slot,
-   reason, visit_type, status, token, created_at). */
-function readJson(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (error) {
-    return fallback;
-  }
-}
-
-function writeJson(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
+/* Appointments & enquiries local fallback cache helpers live in CareWellCore. */
 
 function getAppointments() {
   const rows = readJson(STORAGE_KEYS.appointments, []);
@@ -214,18 +187,6 @@ function phoneDigits(value) {
 
 function validPhone(value) {
   return /^\d{10}$/.test(value);
-}
-
-function showToast(message) {
-  const toast = $("#toast");
-  toast.textContent = message;
-  toast.classList.remove("hidden");
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3200);
-}
-
-function refreshIcons() {
-  if (window.lucide) window.lucide.createIcons();
 }
 
 function renderNav() {
@@ -436,7 +397,7 @@ function renderDoctors() {
         <div class="flex items-start gap-3">
           <div class="relative">
             ${doctorPortraitSvg(doctor)}
-            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-mint0" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Available today" : "Next available tomorrow"}"></span>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${availToday ? "bg-tealbrand" : "bg-amber-400"} border-2 border-white" title="${availToday ? "Available today" : "Next available tomorrow"}"></span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -736,7 +697,7 @@ function renderFooter() {
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h4 class="font-display text-lg font-bold text-white">20-Point Security & Medical Privacy Shield</h4>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-mint0 text-slate-950 uppercase tracking-wider">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wider">
               20/20 PASSED (100%)
             </span>
           </div>
@@ -1330,7 +1291,7 @@ function goBookingStep(step) {
     const dot = $("#step-dot-" + n);
     if (!dot) return;
     if (n < step) {
-      dot.className = "h-8 w-8 rounded-full bg-mint0 text-white flex items-center justify-center text-xs font-bold";
+      dot.className = "h-8 w-8 rounded-full bg-tealbrand text-white flex items-center justify-center text-xs font-bold";
       dot.textContent = n < step ? "✓" : String(n);
     } else if (n === step) {
       dot.className = "h-8 w-8 rounded-full bg-tealbrand text-white flex items-center justify-center text-xs font-bold shadow-sm";
