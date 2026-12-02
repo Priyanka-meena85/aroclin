@@ -118,8 +118,8 @@
         .then((cfg) => {
           const fc = cfg?.firebaseConfig || {};
           const missing = [];
-          if (!fc.apiKey) missing.push("FIREBASE_API_KEY");
-          if (!fc.appId) missing.push("FIREBASE_APP_ID");
+          if (!fc.apiKey || !/^AIza[0-9A-Za-z_-]{20,}$/.test(fc.apiKey)) missing.push("FIREBASE_API_KEY (AIza...)");
+          if (!fc.appId || !fc.appId.includes(":web:")) missing.push("FIREBASE_APP_ID");
           if (!fc.projectId) missing.push("FIREBASE_PROJECT_ID");
           authRuntimeConfig = {
             loaded: true,
