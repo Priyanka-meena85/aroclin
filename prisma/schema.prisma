@@ -1,15 +1,21 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Prisma schema for the aroclin clinic app.
+//
+// The whole clinic state (patients, staff accounts, doctors, appointments, queues, ...) is kept
+// as one JSON document in a single row. The server table is also created automatically at
+// runtime (see src/server/store.js), so no manual migration step is needed on deploy.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+}
+
+model ClinicState {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("clinic_state")
 }

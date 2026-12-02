@@ -159,6 +159,7 @@
   }
 
   function renderAuthTabs(isSignup, label) {
+    if (/^admin/i.test(label)) return "";
     const tabClass = (active) => `h-9 rounded-xl transition ${active ? "bg-white text-tealbrand shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
     return `
       <div class="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-xs font-semibold mb-4" role="tablist" aria-label="${escapeHtml(label)}">
@@ -186,6 +187,8 @@
         </div>`;
     }
     const doctors = readJson("carewell_doctors_db", CareWellData?.doctors || []);
+    // Admin accounts are created from the Admin portal, so the public form has no admin sign-up.
+    if (role === "admin" && tab === "signup") tab = "login";
 
     return `
       <div class="auth-box bg-white rounded-3xl border border-sky-100 shadow-2xl overflow-y-auto max-h-[90vh] max-w-lg w-full mx-auto">

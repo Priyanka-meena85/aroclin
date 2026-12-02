@@ -1,7 +1,7 @@
 "use strict";
 
 const { WHATSAPP_API_VERSION } = require("./config");
-const { loadDb, saveDb } = require("./db");
+const { acquireDb, saveDb } = require("./db");
 
 async function sendEmailOtp(email, otp) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -36,8 +36,11 @@ async function processScheduledWhatsApp() {
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
   if (!token || !phoneNumberId || !templateName || processScheduledWhatsApp.running) return false;
   processScheduledWhatsApp.running = true;
+  let releaseDb = async () => {};
   try {
-    const db = loadDb();
+    const lease = await acquireDb();
+    const db = lease.db;
+    releaseDb = lease.release;
     const now = Date.now();
     const due = (db.scheduledMessages || [])
       .filter((message) => message.status === "Scheduled" && new Date(message.dueAt).getTime() <= now)
@@ -84,6 +87,7 @@ async function processScheduledWhatsApp() {
     }
   } finally {
     processScheduledWhatsApp.running = false;
+    await releaseDb();
   }
   return true;
 }

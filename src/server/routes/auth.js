@@ -227,7 +227,15 @@ async function handleAuthRoutes(ctx) {
             sendJson(res, 409, { error: "This email is already linked to another sign-in method. Please use that method to log in." });
             return true;
           }
-          if (!patient.firebaseUid) patient.firebaseUid = decoded.uid;
+          if (!patient.firebaseUid) {
+            patient.firebaseUid = decoded.uid;
+            // Email/password sign-up never verified the email. Now that Google has proven who
+            // owns it, drop any password set before this point so a pre-registered attacker
+            // password cannot be used to enter the real owner's account.
+            delete patient.passwordHash;
+            delete patient.hash;
+            delete patient.salt;
+          }
           if (profileName && (!patient.name || patient.name === "Verified Patient")) {
             patient.name = profileName;
           }
@@ -405,6 +413,11 @@ async function handleAuthRoutes(ctx) {
       const isAdminCaller = claims?.role === "admin";
       const configuredInvite = String(process.env.CLINIC_INVITE_CODE || "").trim();
       const hasValidInvite = Boolean(configuredInvite && safeSecretEqual(inviteCode, configuredInvite));
+      // Admin accounts can only be created by an existing administrator, never by invite code.
+      if (role === "admin" && !isAdminCaller) {
+        sendJson(res, 403, { error: "Admin accounts can only be created by a signed-in administrator from the Admin portal." });
+        return true;
+      }
       if (!DEMO_AUTH_ENABLED && !isAdminCaller && !hasValidInvite) {
         sendJson(res, 403, { error: "A valid Clinic Invite Code (or Admin session) is required to register staff accounts." });
         return true;
@@ -423,6 +436,12 @@ async function handleAuthRoutes(ctx) {
           linkedDoctor = db.doctors.find((d) => d.id === requestedDocId);
           if (!linkedDoctor) {
             sendJson(res, 404, { error: "Selected doctor profile was not found." });
+            return true;
+          }
+          const alreadyClaimed = db.staffAccounts.some((acc) => acc.role === "doctor" && acc.doctorId === linkedDoctor.id)
+            || (DEMO_AUTH_ENABLED && linkedDoctor.id === DEMO_ACCOUNTS.doctor.doctorId);
+          if (alreadyClaimed) {
+            sendJson(res, 409, { error: "That doctor profile already has a login. Ask the clinic administrator for access." });
             return true;
           }
         } else {

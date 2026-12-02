@@ -8,11 +8,15 @@
     "dev": "node server.js",
     "demo": "node scripts/start-demo.js",
     "check": "node scripts/check-syntax.js",
-    "test": "node --test"
+    "test": "node --test",
+    "postinstall": "prisma generate"
   },
   "private": true,
   "dependencies": {
-    "firebase-admin": "^14.5.1"
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "firebase-admin": "^14.5.1",
+    "pg": "^8.23.1"
   },
   "repository": {
     "type": "git",
@@ -27,7 +31,8 @@
   },
   "homepage": "https://github.com/Priyanka-meena85/clinic-demo#readme",
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "prisma": "7.10.1"
   },
   "allowScripts": {
     "@firebase/util@1.15.3": true,

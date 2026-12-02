@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { DB_FILE, SEED_DB_FILE, DEMO_PREVIEW_DEPLOYMENT } = require("./config");
+const store = require("./store");
 
 function collectUsedIds(clinic) {
   const used = new Set();
@@ -331,7 +332,22 @@ function getInitialDb() {
 
 let clinicDb = null;
 
+// --- Durable storage -------------------------------------------------------------------------
+// With DATABASE_URL set the clinic state lives in PostgreSQL (see store.js). Every request loads
+// the latest state first and its response is held back until changes have been written, because
+// serverless instances do not share memory and may be frozen right after responding.
+let hydrated = false;
+let hydrating = null;
+let dirty = false;
+let inflight = 0;
+let writeChain = Promise.resolve();
+
 function saveDb() {
+  if (store.isEnabled()) {
+    dirty = true;
+    flushDb().catch((e) => console.error("DB Save Error:", e.message));
+    return;
+  }
   try {
     fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
     fs.writeFileSync(DB_FILE, JSON.stringify(clinicDb, null, 2), "utf8");
@@ -340,8 +356,103 @@ function saveDb() {
   }
 }
 
+/** Writes pending changes to the database (no-op in file mode or when nothing changed). */
+function flushDb() {
+  const result = writeChain.then(async () => {
+    if (!store.isEnabled() || !dirty || !hydrated) return;
+    dirty = false;
+    try {
+      await store.saveState(JSON.parse(JSON.stringify(clinicDb)));
+    } catch (error) {
+      dirty = true;
+      throw error;
+    }
+  });
+  writeChain = result.catch(() => {});
+  return result;
+}
+
+function readSeed() {
+  try {
+    if (fs.existsSync(SEED_DB_FILE)) return JSON.parse(fs.readFileSync(SEED_DB_FILE, "utf8"));
+  } catch (_) {
+    // fall through to the built-in seed
+  }
+  return getInitialDb();
+}
+
+// Older data may hold family members without their own patient ID. Only the seeded demo family
+// keeps its fixed IDs; every other member gets a fresh unique ID so it can never inherit another
+// patient's prescriptions or reports. Returns true when something was changed.
+function normalizeDb(db) {
+  const seededFamilyIds = { "fam-1": "CW-1980", "fam-2": "CW-1988", "fam-3": "CW-2210" };
+  let backfilled = false;
+  (db.patients || []).forEach((patient) => {
+    (patient.familyMembers || []).forEach((member) => {
+      if (member.patientId) return;
+      member.patientId = patient.id === "CW-2048" && seededFamilyIds[member.id]
+        ? seededFamilyIds[member.id]
+        : generateUniqueId(db);
+      backfilled = true;
+    });
+  });
+  return backfilled;
+}
+
+async function hydrate() {
+  let data = await store.loadState();
+  let seeded = false;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    data = readSeed();
+    seeded = true;
+  }
+  clinicDb = data;
+  const changed = normalizeDb(clinicDb);
+  hydrated = true;
+  if (seeded || changed) dirty = true;
+}
+
+/**
+ * Borrow the clinic state for one unit of work (an HTTP request or a background job).
+ * Call release() when done: it waits until pending changes are stored. Concurrent users in the
+ * same instance share one in-memory copy; it is re-read from the database once all are done.
+ */
+async function acquireDb() {
+  if (!store.isEnabled()) return { db: loadDb(), release: async () => {} };
+  const reuse = hydrated && inflight > 0;
+  inflight += 1;
+  let released = false;
+  const release = async () => {
+    if (released) return;
+    released = true;
+    try {
+      await flushDb();
+    } finally {
+      inflight -= 1;
+    }
+  };
+  try {
+    if (hydrating) await hydrating;
+    else if (!reuse) {
+      hydrating = hydrate().finally(() => { hydrating = null; });
+      await hydrating;
+    }
+  } catch (error) {
+    released = true;
+    inflight -= 1;
+    throw error;
+  }
+  return { db: clinicDb, release };
+}
+
 function loadDb() {
   if (clinicDb) return clinicDb;
+  if (store.isEnabled()) {
+    // Placeholder until acquireDb() loads the real state from the database; it is never written back.
+    clinicDb = readSeed();
+    normalizeDb(clinicDb);
+    return clinicDb;
+  }
   try {
     if (fs.existsSync(DB_FILE)) {
       clinicDb = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -359,22 +470,18 @@ function loadDb() {
     clinicDb = getInitialDb();
   }
 
-  // Older data files may hold family members without their own patient ID. Only the seeded
-  // demo family keeps its fixed IDs; every other member gets a fresh unique ID so it can never
-  // inherit another patient's prescriptions or reports.
-  const seededFamilyIds = { "fam-1": "CW-1980", "fam-2": "CW-1988", "fam-3": "CW-2210" };
-  let backfilled = false;
-  (clinicDb.patients || []).forEach((patient) => {
-    (patient.familyMembers || []).forEach((member) => {
-      if (member.patientId) return;
-      member.patientId = patient.id === "CW-2048" && seededFamilyIds[member.id]
-        ? seededFamilyIds[member.id]
-        : generateUniqueId(clinicDb);
-      backfilled = true;
-    });
-  });
-  if (backfilled) saveDb();
+  if (normalizeDb(clinicDb)) saveDb();
   return clinicDb;
+}
+
+/** Test helper: forget in-memory state so the next acquireDb() reloads from the store. */
+function resetDbStateForTests() {
+  clinicDb = null;
+  hydrated = false;
+  hydrating = null;
+  dirty = false;
+  inflight = 0;
+  writeChain = Promise.resolve();
 }
 
 /** Resolve all patient IDs (self + family members) belonging to the signed-in patient claims. */
@@ -414,7 +521,10 @@ module.exports = {
   collectUsedIds,
   generateUniqueId,
   getInitialDb,
+  acquireDb,
+  flushDb,
   loadDb,
+  resetDbStateForTests,
   saveDb,
   sanitizePatient,
   getOwnedPatientIds,

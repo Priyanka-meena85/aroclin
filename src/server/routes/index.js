@@ -1,6 +1,6 @@
 "use strict";
 
-const { loadDb } = require("../db");
+const { acquireDb } = require("../db");
 const { applySecurityAndCorsHeaders, sendJson } = require("../http");
 const { checkRateLimit } = require("../security");
 const { serveStaticAsset } = require("../static");
@@ -36,7 +36,16 @@ async function handleHttpRequest(req, res) {
   const pathname = parsedUrl.pathname;
   const searchParams = parsedUrl.searchParams;
   const clientIp = req.socket?.remoteAddress || "127.0.0.1";
-  const db = loadDb();
+  const { db, release } = await acquireDb();
+  // Hold the response until database writes are done (serverless may freeze after responding).
+  const originalEnd = res.end.bind(res);
+  res.end = (...args) => {
+    release()
+      .catch((error) => console.error("DB persist error:", error.message))
+      .then(() => originalEnd(...args));
+    return res;
+  };
+  res.once("close", () => { release().catch(() => {}); });
 
   applySecurityAndCorsHeaders(req, res);
   if (req.method === "OPTIONS") {
