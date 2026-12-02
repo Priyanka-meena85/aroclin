@@ -810,7 +810,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-XSS-Protection", "1; mode=block");
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://www.gstatic.com https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://maps.google.com https://www.google.com; img-src 'self' data: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com https://www.clarity.ms https://b.clarity.ms https://www.google-analytics.com;");
+  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://www.gstatic.com https://apis.google.com https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://maps.google.com https://www.google.com https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com https://www.clarity.ms https://b.clarity.ms https://www.google-analytics.com;");
 
   // CORS Policy (Strict Allowlist)
   const reqOrigin = req.headers.origin;
@@ -1082,15 +1082,19 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/auth/firebase/session" && req.method === "POST") {
     try {
-      const { firebaseIdToken } = await parseJsonBody(req);
+      const { firebaseIdToken, profile } = await parseJsonBody(req);
       if (typeof firebaseIdToken !== "string" || firebaseIdToken.length < 20 || firebaseIdToken.length > 10000) {
         return sendJson(res, 400, { error: "A valid Firebase ID token is required." });
       }
-      const { auth, firestore } = getFirebaseServices();
+      const { auth, firestore, fieldValue } = getFirebaseServices();
       const decoded = await auth.verifyIdToken(firebaseIdToken, true);
       const email = normalizeEmail(decoded.email);
-      if (!email || decoded.email_verified !== true || decoded.role !== "patient") {
-        return sendJson(res, 403, { error: "Verified patient sign-in is required." });
+      // Patients sign in with the email code (custom token carrying role "patient"), Google,
+      // or their own email and password. Every path requires a verified email address.
+      const signInProvider = decoded.firebase?.sign_in_provider || "";
+      const isPatientSignIn = decoded.role === "patient" || signInProvider === "google.com" || signInProvider === "password";
+      if (!email || decoded.email_verified !== true || !isPatientSignIn) {
+        return sendJson(res, 403, { error: "Verified patient sign-in is required. Please verify your email address first." });
       }
       const mapping = await getFirebasePatientMapping({
         firestore,
@@ -1098,13 +1102,55 @@ const server = http.createServer(async (req, res) => {
         email,
         documentSecret: JWT_SECRET
       });
-      if (!mapping) return sendJson(res, 403, { error: "This Firebase account is not linked to a verified patient record." });
 
-      const patient = db.patients.find((item) => (
-        item.id === mapping.patientId
-        && normalizeEmail(item.email) === email
-      ));
-      if (!patient) return sendJson(res, 403, { error: "The linked patient record could not be verified." });
+      let patient = mapping
+        ? db.patients.find((item) => item.id === mapping.patientId && normalizeEmail(item.email) === email)
+        : null;
+      if (!patient) {
+        // First sign-in for this Firebase account: link it to the patient record with the same
+        // verified email, or create one from the sign-up details.
+        if (decoded.role === "patient") {
+          return sendJson(res, 403, {
+            error: mapping
+              ? "The linked patient record could not be verified."
+              : "This Firebase account is not linked to a verified patient record."
+          });
+        }
+        const details = profile && typeof profile === "object" ? profile : {};
+        const profileName = String(details.name || decoded.name || "").trim().slice(0, 80);
+        const profilePhone = String(details.phone || "").replace(/\D/g, "");
+        const profileAge = Number(details.age);
+        const profileGender = ["Female", "Male", "Other"].includes(details.gender) ? details.gender : "";
+        patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+        if (!patient) {
+          patient = {
+            id: generateUniqueId(db),
+            name: profileName || "Verified Patient",
+            email,
+            phone: /^\d{10}$/.test(profilePhone) ? profilePhone : "",
+            age: Number.isInteger(profileAge) && profileAge > 0 && profileAge <= 120 ? profileAge : 30,
+            gender: profileGender || "Not specified",
+            role: "patient",
+            familyMembers: []
+          };
+          db.patients.push(patient);
+        } else if (profileName && (!patient.name || patient.name === "Verified Patient")) {
+          patient.name = profileName;
+        }
+        try {
+          await saveFirebasePatientMapping({
+            fieldValue,
+            firestore,
+            uid: decoded.uid,
+            email,
+            patientId: patient.id,
+            documentSecret: JWT_SECRET
+          });
+        } catch (mappingError) {
+          return sendJson(res, 409, { error: "This email is already linked to another sign-in method. Please use that method to log in." });
+        }
+        saveDb();
+      }
 
       const token = createJwt({
         role: "patient",
@@ -2236,4 +2282,9 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, checkRateLimit, hashPassword, verifyPassword, createJwt, verifyJwt, loadDb, saveDb, isPublicStaticFile };
+// Test hook: lets the test suite supply fake Firebase services instead of real credentials.
+function setFirebaseServicesForTests(services) {
+  firebaseServices = services;
+}
+
+module.exports = { server, checkRateLimit, hashPassword, verifyPassword, createJwt, verifyJwt, loadDb, saveDb, isPublicStaticFile, setFirebaseServicesForTests };

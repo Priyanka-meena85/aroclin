@@ -51,6 +51,34 @@
     return firebaseAuthPromise;
   }
 
+  const FIREBASE_AUTH_MESSAGES = {
+    "auth/email-already-in-use": "An account with this email already exists. Log in instead, or use Continue with Google.",
+    "auth/invalid-credential": "Incorrect email or password.",
+    "auth/invalid-login-credentials": "Incorrect email or password.",
+    "auth/wrong-password": "Incorrect email or password.",
+    "auth/user-not-found": "Incorrect email or password.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/weak-password": "Choose a stronger password with at least 8 characters.",
+    "auth/missing-password": "Enter your password.",
+    "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
+    "auth/popup-closed-by-user": "Google sign-in was closed before it finished.",
+    "auth/cancelled-popup-request": "Google sign-in was closed before it finished.",
+    "auth/account-exists-with-different-credential": "This email already uses a different sign-in method. Log in with email and password instead.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled for the clinic yet.",
+    "auth/unauthorized-domain": "Sign-in is not allowed on this website address yet.",
+    "auth/network-request-failed": "Network error. Check your connection and try again."
+  };
+
+  function friendlyAuthError(error) {
+    const message = error && FIREBASE_AUTH_MESSAGES[error.code];
+    if (!message) return error;
+    const friendly = new Error(message);
+    friendly.code = error.code;
+    return friendly;
+  }
+
+  const GOOGLE_REDIRECT_FLAG = "carewell_google_redirect";
+
   async function ensureCsrfToken() {
     if (csrfTokenCache) return csrfTokenCache;
     try {
@@ -162,6 +190,87 @@
       } catch (error) {
         await auth.signOut().catch(() => {});
         throw error;
+      }
+    },
+    // Exchanges a signed-in Firebase user for the clinic's patient session.
+    async exchangeFirebaseUser(auth, user, profile) {
+      try {
+        const firebaseIdToken = await user.getIdToken(true);
+        const session = await request("/api/auth/firebase/session", {
+          method: "POST",
+          body: { firebaseIdToken, profile: profile || undefined }
+        });
+        if (session.token) this.setToken(session.token);
+        return session;
+      } catch (error) {
+        await auth.signOut().catch(() => {});
+        throw error;
+      }
+    },
+    async signInWithGoogle() {
+      const auth = await getFirebaseAuth();
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        const credential = await auth.signInWithPopup(provider);
+        return await this.exchangeFirebaseUser(auth, credential.user);
+      } catch (error) {
+        if (error && (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment")) {
+          sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, "1");
+          await auth.signInWithRedirect(provider);
+          return { redirecting: true };
+        }
+        throw friendlyAuthError(error);
+      }
+    },
+    // Finishes a Google sign-in that had to fall back to a full-page redirect.
+    async completeGoogleRedirect() {
+      if (sessionStorage.getItem(GOOGLE_REDIRECT_FLAG) !== "1") return null;
+      sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG);
+      const auth = await getFirebaseAuth();
+      try {
+        const result = await auth.getRedirectResult();
+        if (!result || !result.user) return null;
+        return await this.exchangeFirebaseUser(auth, result.user);
+      } catch (error) {
+        throw friendlyAuthError(error);
+      }
+    },
+    async signUpWithPassword(name, email, password) {
+      const auth = await getFirebaseAuth();
+      try {
+        const credential = await auth.createUserWithEmailAndPassword(email, password);
+        if (name) await credential.user.updateProfile({ displayName: name });
+        await credential.user.sendEmailVerification({ url: `${window.location.origin}/login?role=patient` });
+        return { verificationSent: true };
+      } catch (error) {
+        throw friendlyAuthError(error);
+      } finally {
+        await auth.signOut().catch(() => {});
+      }
+    },
+    async signInWithPassword(email, password, profile) {
+      const auth = await getFirebaseAuth();
+      let credential;
+      try {
+        credential = await auth.signInWithEmailAndPassword(email, password);
+      } catch (error) {
+        throw friendlyAuthError(error);
+      }
+      if (!credential.user.emailVerified) {
+        await credential.user.sendEmailVerification({ url: `${window.location.origin}/login?role=patient` }).catch(() => {});
+        await auth.signOut().catch(() => {});
+        throw new Error("Please verify your email first. We've sent a verification link to your inbox.");
+      }
+      return this.exchangeFirebaseUser(auth, credential.user, profile);
+    },
+    async sendPasswordReset(email) {
+      const auth = await getFirebaseAuth();
+      try {
+        await auth.sendPasswordResetEmail(email, { url: `${window.location.origin}/login?role=patient` });
+      } catch (error) {
+        // Do not reveal whether an account exists for this email.
+        if (error && error.code !== "auth/user-not-found") throw friendlyAuthError(error);
       }
     },
     async sendEmailOtp(email) {
