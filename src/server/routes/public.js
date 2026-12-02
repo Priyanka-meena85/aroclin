@@ -2,6 +2,7 @@
 
 const crypto = require("crypto");
 const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED } = require("../config");
+const { generateReceptionistResponse } = require("../ai-receptionist");
 const { saveDb } = require("../db");
 const { getPublicFirebaseConfig } = require("../firebase");
 const { parseJsonBody, sendJson } = require("../http");
@@ -98,34 +99,25 @@ async function handlePublicRoutes(ctx) {
 
   if (pathname === "/api/ai/chat" && req.method === "POST") {
     try {
-      const chatLimit = checkRateLimit(`ai-chat:${clientIp}`, 10, 60000);
+      const chatLimit = checkRateLimit(`ai-chat:${clientIp}`, 30, 60000);
       if (!chatLimit.allowed) {
         sendJson(res, 429, { error: chatLimit.error });
         return true;
       }
-      const { message: rawMessage } = await parseJsonBody(req, 8 * 1024);
-      const message = typeof rawMessage === "string" ? rawMessage.trim().slice(0, 500) : "";
+      const { message: rawMessage, history, bookingState, queueState } = await parseJsonBody(req, 32 * 1024);
+      const message = typeof rawMessage === "string" ? rawMessage.trim().slice(0, 800) : "";
       if (!message) {
         sendJson(res, 400, { error: "message required" });
         return true;
       }
-      if (process.env.GEMINI_API_KEY && typeof fetch === "function") {
-        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-          signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `You are aroclin's 24/7 Receptionist in Camp, Pune. Answer warmly in Hinglish/English. Patient says: ${message}` }] }]
-          })
-        });
-        const data = await resp.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) {
-          sendJson(res, 200, { success: true, reply, provider: "gemini" });
-          return true;
-        }
-      }
-      sendJson(res, 200, { success: true, provider: "local", reply: null });
+      const aiResult = await generateReceptionistResponse({
+        message,
+        history,
+        bookingState,
+        clientQueueState: queueState,
+        db
+      });
+      sendJson(res, 200, { success: true, ...aiResult });
     } catch (e) {
       sendJson(res, e.statusCode || 500, { error: e.message });
     }

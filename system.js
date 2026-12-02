@@ -571,7 +571,7 @@
     sWriteJson("carewell_wa_chat", chatMessages);
     renderWhatsAppPanel();
 
-    setTimeout(() => {
+    setTimeout(async () => {
       const msgs = sReadJson("carewell_wa_chat", []);
       // Remove typing message
       const filtered = msgs.filter((m) => !m.isTyping);
@@ -641,10 +641,40 @@
           text: "Your latest prescription (Dr. Ananya Rao - 12 Nov) is available in the digital portal:\n• Paracetamol 500mg, ORS\n\nOpen the 'Portal' tab on our website to download the PDF."
         });
       } else {
+        try {
+          const resp = await fetch("/api/ai/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+              message: text,
+              history: filtered.slice(-6).map((m) => ({
+                role: m.sender === "patient" ? "user" : "assistant",
+                text: m.text || ""
+              })),
+              queueState: sReadJson("carewell_queue_state", null)
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const plainReply = String(data?.reply || "")
+              .replace(/<br\s*\/?>/gi, "\n")
+              .replace(/<[^>]*>/g, "")
+              .replace(/\n{3,}/g, "\n\n")
+              .trim();
+            if (plainReply) {
+              filtered.push({ sender: "bot", time: nowTime, text: plainReply });
+              sWriteJson("carewell_wa_chat", filtered);
+              renderWhatsAppPanel();
+              if (typeof updateBookingCountAndLists === "function") updateBookingCountAndLists();
+              return;
+            }
+          }
+        } catch (_) {}
         filtered.push({
           sender: "bot",
           time: nowTime,
-          text: "aroclin: We received your message. For appointments, reply '1' to confirm, '2' to cancel, or 'Book' to make a new appointment."
+          text: "aroclin Care Desk: Tell me your health concern or doctor name to check slots, or reply '1' to confirm / '2' to cancel your booking."
         });
       }
 
@@ -779,9 +809,9 @@
               </span>
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="font-display text-base sm:text-lg font-bold text-white">aroclin 24/7 Clinic AI Receptionist</h3>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-white">aroclin 24/7 Care Desk</h3>
                   <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-sky-200 text-amber-300 font-bold uppercase tracking-wider hidden sm:inline-block">
-                    24/7 Night Care Active
+                    Neha · Online Now
                   </span>
                 </div>
                 <p class="text-[11px] text-tealbrand flex items-center gap-1.5">
@@ -791,7 +821,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button id="modal-voice-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-mint text-amber-300 border border-sky-200 hover:bg-mint transition flex items-center gap-1.5 cursor-pointer">
+              <button id="modal-voice-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-amber-300 border border-white/20 hover:bg-white/20 transition flex items-center gap-1.5 cursor-pointer">
                 <span class="icon icon-volume icon-xs"></span>
                 <span id="modal-audio-text">Audio: ${window.isVoiceAudioEnabled ? "ON" : "OFF"}</span>
               </button>
@@ -829,9 +859,9 @@
                 <span class="icon icon-bot icon-xs text-white"></span>
               </span>
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
-                <p class="font-semibold text-amber-300">Hello! I’m aroclin’s 24/7 AI receptionist.</p>
-                <p>Ask about clinic hours, doctors, fees, token status, or emergencies. Tap the microphone to speak, or type your question.</p>
-                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Hello! I’m aroclin’s 24/7 AI receptionist. Ask me about clinic hours, doctors, fees, token status, or emergencies.">
+                <p class="font-semibold text-amber-300">Hello! I’m Neha, aroclin’s 24/7 front-desk care coordinator.</p>
+                <p>Tell me calmly what’s troubling you or a family member—or ask about doctor availability, fees, reports, or your live OPD token.</p>
+                <button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="Hello! I’m Neha, aroclin’s 24/7 front-desk care coordinator. Tell me how I can help you today.">
                   <span class="icon icon-volume icon-xs"></span> Play audio
                 </button>
               </div>
@@ -921,10 +951,13 @@
         }
       });
 
-      // Conversational 24/7 Clinic Receptionist Brain
+      // Conversational 24/7 Clinic Receptionist Brain + Server NLU/LLM Sync
       const aiSession = {
         stage: "idle", // idle | awaiting_problem | awaiting_slot | awaiting_name | awaiting_phone
-        draft: {}
+        draft: {},
+        history: [],
+        lastRecommendedDoctorId: null,
+        isThinking: false
       };
 
       const findDoctorFromQuery = (q) => {
@@ -995,12 +1028,27 @@
         renderWhatsAppPanel();
         document.dispatchEvent(new Event("carewell:bookings-updated"));
 
+        // Persist the receptionist callback/slot request on the backend desk as well
+        if (/^\d{10}$/.test(String(draft.phone || ""))) {
+          fetch("/api/enquiries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+              name: String(draft.name || "Patient").slice(0, 60),
+              phone: String(draft.phone),
+              message: `AI Receptionist Hold (${bookingId}) for ${doc ? doc.name : "Doctor"} · ${draft.slot || "Next open"} · ${draft.reason || "OPD Consultation"}`.slice(0, 400)
+            })
+          }).catch(() => {});
+        }
+
         aiSession.stage = "idle";
         aiSession.draft = {};
 
         return {
-          text: `Your appointment is confirmed, ${sEscapeHtml(draft.name)}.<br>• <strong>Doctor:</strong> ${sEscapeHtml(doc ? doc.name : "Dr. Ananya Rao")} (${sEscapeHtml(doc ? doc.specialty : "")})<br>• <strong>Time:</strong> ${sEscapeHtml(draft.slot || "Next available")}<br>• <strong>Booking ID:</strong> ${bookingId} · <strong>Token No. ${tokenNo}</strong><br>You’ll receive a WhatsApp confirmation and an alert 15 minutes before your turn. Can I help with anything else?`,
-          speech: `Your appointment with ${doc ? doc.name : "the doctor"} is confirmed. Your token number is ${tokenNo}.`
+          text: `All set, ${sEscapeHtml(draft.name)}—I’ve reserved your slot hold and notified the reception desk.<br>• <strong>Doctor:</strong> ${sEscapeHtml(doc ? doc.name : "Dr. Ananya Rao")} (${sEscapeHtml(doc ? doc.specialty : "")})<br>• <strong>Time:</strong> ${sEscapeHtml(draft.slot || "Next available")}<br>• <strong>Reference ID:</strong> ${bookingId} · <strong>Token No. ${tokenNo}</strong><br>You’ll also get a reminder 15 minutes before your turn. Is there anything else you’d like help with?`,
+          speech: `Your appointment hold with ${doc ? doc.name : "the doctor"} is saved, ${draft.name}. Reference token number ${tokenNo}.`,
+          recommendedDoctorId: doc ? doc.id : null
         };
       };
 
@@ -1032,26 +1080,32 @@
           if (!aiSession.draft.name) {
             aiSession.stage = "awaiting_name";
             return {
-              text: `I’ve noted <strong>${sEscapeHtml(aiSession.draft.slot)}</strong>. Please enter the patient’s <strong>full name</strong>.`,
-              speech: `I’ve noted the time. Please tell me the patient’s full name.`
+              text: `Got it—<strong>${sEscapeHtml(aiSession.draft.slot)}</strong>. Could you tell me the patient’s <strong>full name</strong>?`,
+              speech: `Got it. Could you tell me the patient’s full name?`
             };
           }
         }
 
         if (aiSession.stage === "awaiting_name") {
-          const cleanedName = rawQuery.replace(/^(mera naam|my name is|naam|name is|i am|main)\s+/i, "").replace(/\s+hai$/i, "").trim();
+          const cleanedName = rawQuery
+            .replace(/\b\d{10}\b/g, "")
+            .replace(/^(mera naam|my name is|naam|name is|i am|main)\s+/i, "")
+            .replace(/\s+hai$/i, "")
+            .trim()
+            .replace(/[,;\-–\s]+$/g, "")
+            .trim();
           if (cleanedName.length < 2) {
             return {
-              text: "Please enter the patient’s full name (at least 2 letters).",
-              speech: "Please tell me the patient’s full name."
+              text: "Could you share the patient’s full name so I can write it on the token slip?",
+              speech: "Could you tell me the patient’s full name?"
             };
           }
           aiSession.draft.name = cleanedName;
           if (!aiSession.draft.phone) {
             aiSession.stage = "awaiting_phone";
             return {
-              text: `Thank you, <strong>${sEscapeHtml(cleanedName)}</strong>. Please enter your <strong>10-digit mobile number</strong> to receive your token and WhatsApp confirmation.`,
-              speech: `Thank you, ${cleanedName}. Please tell me your 10-digit mobile number.`
+              text: `Thanks, <strong>${sEscapeHtml(cleanedName)}</strong>! Last step—what <strong>10-digit mobile number</strong> should I send your WhatsApp confirmation to?`,
+              speech: `Thanks, ${cleanedName}. What 10-digit mobile number should I send your confirmation to?`
             };
           }
         }
@@ -1248,19 +1302,39 @@
           };
         }
 
-        // 12. Natural Human-Like Receptionist Fallback
+        // 12. Warm Conversational Receptionist Offline Fallback
         return {
-          text: `I understand you said, “${sEscapeHtml(text)}.” I’m aroclin’s 24/7 AI receptionist. I can help you:<br>1. <strong>Book a doctor appointment</strong> — tell me your concern or doctor’s name.<br>2. Find <strong>fees, hours, or clinic locations</strong>.<br>3. Check a <strong>live OPD token</strong> or an existing booking.`,
-          speech: "I can help you book an appointment, find fees or clinic hours, or check a live token."
+          text: "I’m listening carefully—could you share a little more about what’s bothering you (for instance, symptoms, who needs care, or whether you’re looking for fees, clinic hours, or a booking)? That way I can guide you straight to the right doctor.",
+          speech: "Could you share a little more about what is troubling you or which doctor you need so I can help properly?"
         };
       };
 
       // Function to post message in chat
-      const appendChatMessage = (sender, content, audioText = "") => {
+      const appendChatMessage = (sender, content, audioText = "", meta = {}) => {
         if (!chatContainer) return;
 
         const isUser = sender === "user";
         const isVoiceNote = content.toLowerCase().includes("voice note");
+
+        let actionChipHtml = "";
+        if (!isUser && meta && (meta.action === "offer_booking" || meta.action === "start_booking") && meta.recommendedDoctorId) {
+          const doc = (CareWellData?.doctors || []).find((d) => d.id === meta.recommendedDoctorId);
+          if (doc && aiSession.stage === "idle") {
+            actionChipHtml = `
+              <div class="flex flex-wrap gap-1.5 pt-1.5">
+                <button type="button" class="btn-ai-start-book px-2.5 py-1 rounded-lg bg-tealbrand hover:bg-[#083D54] text-white text-[11px] font-semibold transition cursor-pointer" data-doc-id="${sEscapeHtml(doc.id)}">
+                  Book with ${sEscapeHtml(doc.name)}
+                </button>
+              </div>`;
+          }
+        } else if (!isUser && meta && meta.action === "emergency_call") {
+          actionChipHtml = `
+            <div class="flex flex-wrap gap-1.5 pt-1.5">
+              <a href="tel:+919876543210" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold hover:bg-amber-400 transition">
+                Call Emergency +91 98765 43210
+              </a>
+            </div>`;
+        }
 
         const msgHtml = isUser
           ? `
@@ -1288,12 +1362,13 @@
               </span>
               <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 text-slate-100 max-w-[85%] space-y-1.5">
                 <p class="leading-relaxed">${content}</p>
+                ${actionChipHtml}
                 ${audioText
                   ? `<button type="button" class="btn-replay-speech text-[10px] text-amber-300 hover:underline flex items-center gap-1 pt-1 font-medium cursor-pointer" data-speech="${sEscapeHtml(audioText)}">
                       <span class="icon icon-volume icon-xs"></span> Play audio
                     </button>`
                   : ""}
-                <span class="text-[9px] text-slate-400 block mt-1">aroclin AI · 24/7 Verified</span>
+                <span class="text-[9px] text-slate-400 block mt-1">${sEscapeHtml(meta?.providerLabel || "Neha · Front Desk")}</span>
               </div>
             </div>
           `;
@@ -1308,23 +1383,86 @@
         lastBtn?.addEventListener("click", () => {
           speakVoice(lastBtn.dataset.speech || "");
         });
+
+        // Wire assisted booking chip
+        const newBookBtns = chatContainer.querySelectorAll(".btn-ai-start-book");
+        const lastBookBtn = newBookBtns[newBookBtns.length - 1];
+        lastBookBtn?.addEventListener("click", () => {
+          const docId = lastBookBtn.dataset.docId;
+          const doc = (CareWellData?.doctors || []).find((d) => d.id === docId) || CareWellData?.doctors?.[0];
+          if (!doc) return;
+          const userTurns = aiSession.history.filter((h) => h.role === "user").map((h) => String(h.text || "").trim());
+          const concernTurn = userTurns.find((t) => !/\b(fee|fees|timing|hours|book|slot|yes|haan)\b/i.test(t) && t.length >= 6) || userTurns[0] || "AI Consultation";
+          aiSession.draft = { doctor: doc, reason: concernTurn };
+          aiSession.stage = "awaiting_slot";
+          const promptText = `Let’s reserve your slot with <strong>${sEscapeHtml(doc.name)}</strong> (${sEscapeHtml(doc.specialty)}, ₹${doc.fee}).<br>What day and time works best for you (for example, <em>Tomorrow 10:00 AM</em> or <em>Today 5:00 PM</em>)?`;
+          appendChatMessage("ai", promptText, `Let us book with ${doc.name}. What time works best?`);
+          speakVoice(`Let us book with ${doc.name}. What time works best?`);
+        });
+      };
+
+      const resolveSmartReply = async (queryText) => {
+        const cleanText = String(queryText || "").trim();
+        // Keep active multi-turn slot -> name -> phone flow deterministic and instant
+        if (aiSession.stage !== "idle") {
+          const localRes = getClinicalAnswer(cleanText);
+          return { text: localRes.text, speech: localRes.speech, recommendedDoctorId: localRes.recommendedDoctorId || aiSession.lastRecommendedDoctorId };
+        }
+
+        const queueState = sReadJson("carewell_queue_state", null);
+        try {
+          const resp = await fetch("/api/ai/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+              message: cleanText,
+              history: aiSession.history.slice(-8),
+              bookingState: { doctorId: aiSession.lastRecommendedDoctorId },
+              queueState
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.reply) {
+              return {
+                text: data.reply,
+                speech: data.speech || data.reply,
+                recommendedDoctorId: data.recommendedDoctorId || null,
+                action: data.action || null,
+                providerLabel: "Neha · Front Desk"
+              };
+            }
+          }
+        } catch (_) {
+          // Offline / network fallback handled cleanly below
+        }
+        const fallback = getClinicalAnswer(cleanText);
+        return { text: fallback.text, speech: fallback.speech, providerLabel: "Neha · Front Desk" };
       };
 
       // Handler for user query
-      const handleUserQuery = (queryText) => {
-        if (!queryText || !queryText.trim()) return;
+      const handleUserQuery = async (queryText) => {
+        if (!queryText || !queryText.trim() || aiSession.isThinking) return;
         const q = queryText.trim();
+        aiSession.isThinking = true;
 
         appendChatMessage("user", q);
+        if (statusBadge) statusBadge.textContent = "Neha is typing...";
 
-        if (statusBadge) statusBadge.textContent = "AI is thinking...";
+        const res = await resolveSmartReply(q);
+        aiSession.history.push({ role: "user", text: q });
+        aiSession.history.push({ role: "assistant", text: res.speech || res.text, recommendedDoctorId: res.recommendedDoctorId || null });
+        if (res.recommendedDoctorId) aiSession.lastRecommendedDoctorId = res.recommendedDoctorId;
+        aiSession.isThinking = false;
 
-        setTimeout(() => {
-          const res = getClinicalAnswer(q);
-          appendChatMessage("ai", res.text, res.speech);
-          speakVoice(res.speech);
-          if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
-        }, 350);
+        appendChatMessage("ai", res.text, res.speech, {
+          action: res.action,
+          recommendedDoctorId: res.recommendedDoctorId,
+          providerLabel: res.providerLabel
+        });
+        speakVoice(res.speech);
+        if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
       };
 
       // Voice Queries rotation for fallback Voice Note
@@ -1390,18 +1528,24 @@
         if (micInstruction) micInstruction.textContent = "Processing voice note audio...";
         heroMicBtn?.classList.add("ring-4", "ring-sky-200", "animate-pulse");
 
-        setTimeout(() => {
+        setTimeout(async () => {
           heroMicBtn?.classList.remove("ring-4", "ring-sky-200", "animate-pulse");
-          if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
+          if (statusBadge) statusBadge.textContent = "Neha is listening...";
           if (micInstruction) micInstruction.textContent = "Tap mic to speak or record voice note";
           appendChatMessage("user", `Voice Note (0:04) · "${queryToUse}"`);
-          
-          setTimeout(() => {
-            const res = getClinicalAnswer(queryToUse);
-            appendChatMessage("ai", res.text, res.speech);
-            speakVoice(res.speech);
-          }, 350);
-        }, 600);
+
+          const res = await resolveSmartReply(queryToUse);
+          aiSession.history.push({ role: "user", text: queryToUse });
+          aiSession.history.push({ role: "assistant", text: res.speech || res.text, recommendedDoctorId: res.recommendedDoctorId || null });
+          if (res.recommendedDoctorId) aiSession.lastRecommendedDoctorId = res.recommendedDoctorId;
+          appendChatMessage("ai", res.text, res.speech, {
+            action: res.action,
+            recommendedDoctorId: res.recommendedDoctorId,
+            providerLabel: res.providerLabel
+          });
+          speakVoice(res.speech);
+          if (statusBadge) statusBadge.textContent = "Live Voice Active · Speech & Audio Ready";
+        }, 500);
       }
 
       const toggleListening = () => {
@@ -1465,7 +1609,7 @@
       if (initialQuestion) {
         handleUserQuery(initialQuestion);
       } else {
-        speakVoice("Hello! I’m aroclin’s 24/7 AI voice assistant. Ask me about doctor appointments or clinic hours.");
+        speakVoice("Hello! I’m Neha, aroclin’s 24/7 front-desk care coordinator. Tell me how I can help you today.");
       }
     },
 
@@ -1599,7 +1743,7 @@
 
         if (actionBox) actionBox.innerHTML = `<span class="text-xs text-slate-500 text-center w-full">Bot typing confirmation...</span>`;
 
-        setTimeout(() => {
+        setTimeout(async () => {
           $s("#typing-indicator")?.remove();
           chatBox.innerHTML += `
             <div class="flex justify-start animate-in fade-in">
