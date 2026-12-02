@@ -333,19 +333,22 @@
       const methodToggle = `
         <div class="grid grid-cols-2 gap-1 rounded-xl bg-sky-50 border border-sky-100 p-1 text-[11px] font-semibold mb-4">
           <button type="button" data-pat-method="otp" class="h-8 rounded-lg transition ${useOtp ? "bg-tealbrand text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">Email OTP Code</button>
-          <button type="button" data-pat-method="password" class="h-8 rounded-lg transition ${!useOtp ? "bg-tealbrand text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">Google / Password</button>
+          <button type="button" data-pat-method="password" class="h-8 rounded-lg transition ${!useOtp ? "bg-tealbrand text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">Email &amp; Password</button>
         </div>`;
       const header = `
           ${renderAuthTabs(isSignup, "Patient account")}
-          ${methodToggle}
-          ${useOtp ? "" : `
-          <button id="btn-patient-google" type="button" class="w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2">
+          <button id="btn-patient-google" type="button" class="w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2 ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? "opacity-80" : ""}">
             ${googleIcon}
             <span>${isSignup ? "Sign up with Google" : "Continue with Google"}</span>
           </button>
-          <div class="flex items-center gap-3 my-4 text-[11px] text-slate-400" aria-hidden="true">
+          ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? `
+            <p class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
+              Google Sign-In needs <code>FIREBASE_API_KEY</code> &amp; <code>FIREBASE_APP_ID</code> in server env (Firebase Console → Web App). Use <strong>Email OTP</strong> below anytime.
+            </p>` : ""}
+          <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-400" aria-hidden="true">
             <span class="h-px flex-1 bg-slate-200"></span><span>or</span><span class="h-px flex-1 bg-slate-200"></span>
-          </div>`}`;
+          </div>
+          ${methodToggle}`;
       const status = `<p id="patient-auth-status" class="text-xs text-slate-500" aria-live="polite"></p>`;
 
       if (!isSignup) {

@@ -10,22 +10,9 @@
     "check": "node scripts/check-syntax.js",
     "test": "node --test"
   },
-  "engines": {
-    "node": "24.x"
-  },
   "private": true,
   "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "firebase": "^13.4.0",
-    "firebase-admin": "^14.5.1",
-    "helmet": "^8.3.0",
-    "nodemailer": "^10.6.2",
-    "resend": "^6.41.0",
-    "zod": "^4.6.7"
+    "firebase-admin": "^14.5.1"
   },
   "repository": {
     "type": "git",
@@ -40,14 +27,9 @@
   },
   "homepage": "https://github.com/Priyanka-meena85/clinic-demo#readme",
   "devDependencies": {
-    "nodemon": "^3.1.14",
-    "prisma": "^6.19.3"
+    "nodemon": "^3.1.14"
   },
   "allowScripts": {
-    "@firebase/util@1.15.3": true,
-    "@prisma/client@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
-    "prisma@6.19.3": true,
     "protobufjs@7.6.6": true
   }
 }
