@@ -106,7 +106,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="dns-prefetch" href="https://www.clarity.ms">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,650;1,9..144,560&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=aroclin-responsive-header-logos-20261201-2">
+  <link rel="stylesheet" href="styles.css?v=home-realign-20261202-2">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -427,6 +427,29 @@
       <ol id="step-list" class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3"></ol>
     </section>
 
+    <section id="queue" class="border-t border-sky-100 bg-mint">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <p class="text-sm font-semibold text-tealbrand">Live token</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Where are we in the queue?</h2>
+        <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Leave home only when your token number is near. No more two-hour waits in the waiting room.</p>
+        <div id="queue-panel" class="mt-6"></div>
+      </div>
+    </section>
+
+    <section id="bookings" class="border-y border-sky-100 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-2xl">
+            <p class="text-sm font-semibold text-tealbrand">Your bookings</p>
+            <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Your appointments</h2>
+            <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">View your active appointments, reschedule, or cancel if needed.</p>
+          </div>
+          <button type="button" data-open-booking class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] transition">Book a New Slot</button>
+        </div>
+        <div id="booking-list" class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
+      </div>
+    </section>
+
     <section id="stories" class="bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -470,65 +493,19 @@
       </div>
     </section>
 
-    <section id="bookings" class="border-y border-sky-100 bg-mint">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div class="max-w-2xl">
-            <p class="text-sm font-semibold text-tealbrand">Your bookings</p>
-            <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Your appointments</h2>
-            <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">View your active appointments, reschedule, or cancel if needed.</p>
-          </div>
-          <button type="button" data-open-booking class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-tealbrand px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#083D54] transition">Book a New Slot</button>
-        </div>
-        <div id="booking-list" class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
-      </div>
+    <section id="whatsapp" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <p class="text-sm font-semibold text-tealbrand">WhatsApp automation</p>
+      <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Receive appointment updates automatically</h2>
+      <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Reply "1" on WhatsApp to confirm or "2" to cancel — receive instant confirmation and reminder updates.</p>
+      <div id="wa-panel" class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
     </section>
 
-    <section id="visit" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
-        <div class="lg:col-span-6">
-          <p class="text-sm font-semibold text-tealbrand">Visit</p>
-          <h2 class="mt-2 font-display text-3xl text-slate-950 sm:text-4xl">Where is the clinic?</h2>
-          <p id="visit-address" class="mt-4 text-base leading-7 text-slate-700"></p>
-          <div id="visit-branches" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
-          <dl id="visit-hours" class="mt-5 space-y-2 text-sm text-slate-600"></dl>
-          <div class="mt-4 overflow-hidden rounded-2xl border border-sky-100 bg-slate-100">
-            <iframe title="aroclin Camp Pune Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="h-44 w-full border-0" src="https://maps.google.com/maps?q=214%20MG%20Road%20Camp%20Pune&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
-          </div>
-          <p id="emergency-note" class="mt-5 rounded-2xl bg-mint p-4 text-sm leading-6 text-slate-700"></p>
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a id="emergency-call" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-amber-600 hover:bg-amber-700 px-5 text-sm font-semibold text-white transition">
-              <span class="icon icon-phone"></span>
-              <span>Emergency? Direct Call</span>
-            </a>
-            <a id="visit-call" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-tealbrand px-5 text-sm font-semibold text-white">
-              <span class="icon icon-phone"></span>
-              <span>Call clinic</span>
-            </a>
-            <a id="visit-whatsapp" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
-              <span class="icon icon-message"></span>
-              <span>WhatsApp</span>
-            </a>
-            <a id="visit-maps" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
-              <span class="icon icon-map-pin"></span>
-              <span>Directions</span>
-            </a>
-          </div>
-        </div>
-
-        <form id="visit-form" novalidate class="lg:col-span-6 rounded-2xl border border-sky-100 bg-mint p-6 sm:p-8 shadow-sm">
-          <h3 class="font-display text-2xl text-slate-950">Send Us a Message</h3>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Ask about clinic hours, reports, or departments. Our team will get back to you shortly.</p>
-          <label class="mt-5 block text-sm font-semibold text-slate-800" for="enquiry-name">Name</label>
-          <input id="enquiry-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="Your name">
-          <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-phone">Phone</label>
-          <input id="enquiry-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="10 digit mobile">
-          <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-message">Message</label>
-          <textarea id="enquiry-message" name="message" maxlength="400" rows="4" class="mt-2 w-full rounded-2xl border border-sky-200 bg-white px-3 py-3 text-base outline-none" placeholder="How can we help you?"></textarea>
-          <p id="visit-error" class="mt-3 hidden text-sm font-medium text-red-700" role="alert"></p>
-          <p id="visit-success" class="mt-3 hidden text-sm font-medium text-tealbrand" role="status"></p>
-          <button type="submit" class="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white">Send message</button>
-        </form>
+    <section id="calls" class="bg-mint">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <p class="text-sm font-semibold text-tealbrand">AI calling</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">We’ll follow up if you miss our call</h2>
+        <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">If you miss a call from the clinic, our 24/7 AI assistant can call you back to help confirm your appointment.</p>
+        <div id="call-panel" class="mt-6"></div>
       </div>
     </section>
 
@@ -553,33 +530,8 @@
       </div>
     </section>
 
-    <section id="queue" class="border-t border-sky-100 bg-mint">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <p class="text-sm font-semibold text-tealbrand">Live token</p>
-        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Where are we in the queue?</h2>
-        <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Leave home only when your token number is near. No more two-hour waits in the waiting room.</p>
-        <div id="queue-panel" class="mt-6"></div>
-      </div>
-    </section>
-
-    <section id="whatsapp" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <p class="text-sm font-semibold text-tealbrand">WhatsApp automation</p>
-      <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Receive appointment updates automatically</h2>
-      <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">Reply "1" on WhatsApp to confirm or "2" to cancel — receive instant confirmation and reminder updates.</p>
-      <div id="wa-panel" class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
-    </section>
-
-    <section id="calls" class="bg-mint">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <p class="text-sm font-semibold text-tealbrand">AI calling</p>
-        <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">We’ll follow up if you miss our call</h2>
-        <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">If you miss a call from the clinic, our 24/7 AI assistant can call you back to help confirm your appointment.</p>
-        <div id="call-panel" class="mt-6"></div>
-      </div>
-    </section>
-
     <!-- Pricing Section -->
-    <section id="pricing" class="border-t border-sky-100 bg-white">
+    <section id="pricing" class="border-t border-sky-100 bg-mint">
       <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -681,6 +633,54 @@
         <p class="text-sm font-semibold text-tealbrand">From Clinic Owners</p>
         <h2 class="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Clinics already running on aroclin</h2>
         <div id="owner-stories-grid" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <section id="visit" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
+        <div class="lg:col-span-6">
+          <p class="text-sm font-semibold text-tealbrand">Visit</p>
+          <h2 class="mt-2 font-display text-3xl text-slate-950 sm:text-4xl">Where is the clinic?</h2>
+          <p id="visit-address" class="mt-4 text-base leading-7 text-slate-700"></p>
+          <div id="visit-branches" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+          <dl id="visit-hours" class="mt-5 space-y-2 text-sm text-slate-600"></dl>
+          <div class="mt-4 overflow-hidden rounded-2xl border border-sky-100 bg-slate-100">
+            <iframe title="aroclin Camp Pune Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="h-44 w-full border-0" src="https://maps.google.com/maps?q=214%20MG%20Road%20Camp%20Pune&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+          <p id="emergency-note" class="mt-5 rounded-2xl bg-mint p-4 text-sm leading-6 text-slate-700"></p>
+          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a id="emergency-call" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-amber-600 hover:bg-amber-700 px-5 text-sm font-semibold text-white transition">
+              <span class="icon icon-phone"></span>
+              <span>Emergency? Direct Call</span>
+            </a>
+            <a id="visit-call" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-tealbrand px-5 text-sm font-semibold text-white">
+              <span class="icon icon-phone"></span>
+              <span>Call clinic</span>
+            </a>
+            <a id="visit-whatsapp" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
+              <span class="icon icon-message"></span>
+              <span>WhatsApp</span>
+            </a>
+            <a id="visit-maps" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200 px-5 text-sm font-semibold text-tealbrand">
+              <span class="icon icon-map-pin"></span>
+              <span>Directions</span>
+            </a>
+          </div>
+        </div>
+
+        <form id="visit-form" novalidate class="lg:col-span-6 rounded-2xl border border-sky-100 bg-mint p-6 sm:p-8 shadow-sm">
+          <h3 class="font-display text-2xl text-slate-950">Send Us a Message</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Ask about clinic hours, reports, or departments. Our team will get back to you shortly.</p>
+          <label class="mt-5 block text-sm font-semibold text-slate-800" for="enquiry-name">Name</label>
+          <input id="enquiry-name" name="name" autocomplete="name" maxlength="60" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="Your name">
+          <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-phone">Phone</label>
+          <input id="enquiry-phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" class="mt-2 h-12 w-full rounded-2xl border border-sky-200 bg-white px-3 text-base outline-none" placeholder="10 digit mobile">
+          <label class="mt-4 block text-sm font-semibold text-slate-800" for="enquiry-message">Message</label>
+          <textarea id="enquiry-message" name="message" maxlength="400" rows="4" class="mt-2 w-full rounded-2xl border border-sky-200 bg-white px-3 py-3 text-base outline-none" placeholder="How can we help you?"></textarea>
+          <p id="visit-error" class="mt-3 hidden text-sm font-medium text-red-700" role="alert"></p>
+          <p id="visit-success" class="mt-3 hidden text-sm font-medium text-tealbrand" role="status"></p>
+          <button type="submit" class="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-tealbrand text-sm font-semibold text-white">Send message</button>
+        </form>
       </div>
     </section>
 
@@ -934,13 +934,15 @@
   </div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script src="data.js"></script>
+  <script src="data.js?v=home-realign-20261202"></script>
   <script src="api.js?v=google-auth-20261202"></script>
   <script src="security.js"></script>
   <script src="automations.js"></script>
   <script src="auth.js?v=google-auth-20261202"></script>
-  <script src="app.js?v=aroclin-footer-logo-20261201-1"></script>
+  <script src="app.js?v=home-realign-20261202"></script>
   <script src="system.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="smooth-scroll.js?v=home-realign-20261202" defer></script>
   <script src="pwa.js" defer></script>
 </body>
 </html>

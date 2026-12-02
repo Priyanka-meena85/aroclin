@@ -53,8 +53,8 @@ const CareWellData = {
     { href: "#services", label: "Services" },
     { href: "#doctors", label: "Doctors" },
     { href: "#queue", label: "Live Queue" },
-    { href: "#visit", label: "Timings & Map" },
-    { href: "#bookings", label: "Bookings", count: true }
+    { href: "#bookings", label: "Bookings", count: true },
+    { href: "#visit", label: "Timings & Map" }
   ],
   hero: {
     kicker: "Camp, Pune · Clinic hours: Monday to Saturday",

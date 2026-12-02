@@ -768,11 +768,6 @@ function renderFooter() {
         <p class="text-sky-100/80 text-xs leading-relaxed max-w-sm">
           Camp Pune's premier paperless healthcare facility. Zero waiting room crowds with live queue tracking, digital prescriptions, WhatsApp auto-reminders, and 24/7 AI voice call recovery.
         </p>
-        <div class="pt-2 flex flex-wrap gap-2 text-[10px] font-bold text-sky-200">
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> NABH Quality Protocol</span>
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> ISO 9001:2015</span>
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> HIPAA Compliant</span>
-        </div>
       </div>
 
       <!-- Col 2: Clinical Specialities -->
