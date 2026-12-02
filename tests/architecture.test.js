@@ -136,8 +136,7 @@ test("getPublicFirebaseConfig sanitizes pasted env prefixes and infers projectId
   }
 });
 
-test("Google sign-in and stateless OTP verification still succeed when Firestore API is disabled", async () => {
-  const crypto = require("node:crypto");
+test("Google sign-in and normal patient password signup/login work without Firestore or OTP", async () => {
   const disabledFirestore = {
     collection: () => ({
       doc: () => ({
@@ -198,42 +197,57 @@ test("Google sign-in and stateless OTP verification still succeed when Firestore
     });
     assert.equal(conflictRes.status, 409);
 
-    // 3. Stateless OTP challenge verification succeeds once and blocks wrong code & replay
-    const salt = crypto.randomBytes(16).toString("hex");
-    const otp = "654321";
-    const codeHash = crypto.createHash("sha256").update(`${salt}:${otp}`).digest("hex");
-    const challengeToken = createJwt({
-      purpose: "email_otp",
-      jti: "jti-test-1",
-      email: "otp.fallback@example.test",
-      salt,
-      codeHash,
-      exp: Date.now() + 60000
-    });
-
-    const badOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+    // 3. Normal patient signup creates an account without exposing password hashes and allows immediate login
+    const signupRes = await fetch(`${baseUrl}/api/auth/patient/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "otp.fallback@example.test", otp: "000000", challengeToken })
+      body: JSON.stringify({
+        name: "Priya Verma",
+        email: "priya.verma@example.test",
+        phone: "9876543210",
+        age: 29,
+        gender: "Female",
+        password: "MyClinicPass!2026"
+      })
     });
-    assert.equal(badOtp.status, 401);
+    assert.equal(signupRes.status, 201);
+    const signupJson = await signupRes.json();
+    assert.ok(signupJson.token);
+    assert.equal(signupJson.patient.name, "Priya Verma");
+    assert.equal(signupJson.patient.passwordHash, undefined);
+    assert.equal(signupJson.patient.salt, undefined);
 
-    const okOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+    // Duplicate signup for same email is blocked
+    const dupRes = await fetch(`${baseUrl}/api/auth/patient/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "otp.fallback@example.test", otp, name: "OTP User", challengeToken })
+      body: JSON.stringify({
+        name: "Duplicate",
+        email: "priya.verma@example.test",
+        password: "AnotherPass!2026"
+      })
     });
-    assert.equal(okOtp.status, 200);
-    const okJson = await okOtp.json();
-    assert.ok(okJson.token);
-    assert.equal(okJson.patient.name, "OTP User");
+    assert.equal(dupRes.status, 409);
 
-    const replayOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+    // Wrong password rejected; correct password logs in cleanly
+    const badLogin = await fetch(`${baseUrl}/api/auth/patient/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "otp.fallback@example.test", otp, challengeToken })
+      body: JSON.stringify({ email: "priya.verma@example.test", password: "WrongPassword!" })
     });
-    assert.equal(replayOtp.status, 401);
+    assert.equal(badLogin.status, 401);
+
+    const okLogin = await fetch(`${baseUrl}/api/auth/patient/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "priya.verma@example.test", password: "MyClinicPass!2026" })
+    });
+    assert.equal(okLogin.status, 200);
+    const loginJson = await okLogin.json();
+    assert.ok(loginJson.token);
+    assert.equal(loginJson.patient.email, "priya.verma@example.test");
+    assert.equal(loginJson.patient.passwordHash, undefined);
+    assert.equal(loginJson.patient.salt, undefined);
   } finally {
     setFirebaseServicesForTests(undefined);
   }

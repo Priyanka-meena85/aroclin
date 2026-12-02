@@ -100,7 +100,6 @@
   // Auth Modal & Form Renderer Component
   let currentAuthRole = "patient"; // 'patient' | 'doctor' | 'receptionist' | 'admin'
   let currentAuthTab = "login";    // 'login' | 'signup'
-  let currentPatientMethod = "otp"; // 'otp' | 'password'
   let authRuntimeConfig = {
     loaded: false,
     demoAuthEnabled: false,
@@ -129,9 +128,6 @@
             missingFirebaseVars: missing,
             demoAccounts: cfg?.demoAccounts || null
           };
-          if (authRuntimeConfig.firebaseConfigured && !authRuntimeConfig.demoAuthEnabled) {
-            currentPatientMethod = "password";
-          }
           return authRuntimeConfig;
         })
         .catch(() => {
@@ -201,7 +197,7 @@
             </span>
             <div>
               <h3 class="font-display text-lg font-bold text-slate-900 leading-tight">aroclin Portals Access</h3>
-              <p class="text-[11px] text-slate-500">Patients verify by email; staff accounts are assigned by the clinic administrator.</p>
+              <p class="text-[11px] text-slate-500">Patients sign in with email &amp; password or Google; staff use clinic IDs.</p>
             </div>
           </div>
           <button type="button" id="auth-modal-close" class="h-9 w-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">
@@ -335,12 +331,6 @@
     if (role === "patient") {
       const isSignup = tab === "signup";
       const googleIcon = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
-      const useOtp = currentPatientMethod !== "password";
-      const methodToggle = `
-        <div class="grid grid-cols-2 gap-1 rounded-xl bg-sky-50 border border-sky-100 p-1 text-[11px] font-semibold mb-4">
-          <button type="button" data-pat-method="otp" class="h-8 rounded-lg transition ${useOtp ? "bg-tealbrand text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">Email OTP Code</button>
-          <button type="button" data-pat-method="password" class="h-8 rounded-lg transition ${!useOtp ? "bg-tealbrand text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">Email &amp; Password</button>
-        </div>`;
       const header = `
           ${renderAuthTabs(isSignup, "Patient account")}
           <button id="btn-patient-google" type="button" class="w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2 ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? "opacity-80" : ""}">
@@ -349,40 +339,14 @@
           </button>
           ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? `
             <p class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
-              Google Sign-In needs <code>${escapeHtml((authRuntimeConfig.missingFirebaseVars.length ? authRuntimeConfig.missingFirebaseVars : ["FIREBASE_API_KEY", "FIREBASE_APP_ID", "FIREBASE_PROJECT_ID"]).join(", "))}</code> in server env. Use <strong>Email OTP</strong> below anytime.
+              Google Sign-In needs <code>${escapeHtml((authRuntimeConfig.missingFirebaseVars.length ? authRuntimeConfig.missingFirebaseVars : ["FIREBASE_API_KEY", "FIREBASE_APP_ID", "FIREBASE_PROJECT_ID"]).join(", "))}</code> in server env. Use <strong>Email &amp; Password</strong> below anytime.
             </p>` : ""}
           <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-400" aria-hidden="true">
-            <span class="h-px flex-1 bg-slate-200"></span><span>or</span><span class="h-px flex-1 bg-slate-200"></span>
-          </div>
-          ${methodToggle}`;
+            <span class="h-px flex-1 bg-slate-200"></span><span>or use email &amp; password</span><span class="h-px flex-1 bg-slate-200"></span>
+          </div>`;
       const status = `<p id="patient-auth-status" class="text-xs text-slate-500" aria-live="polite"></p>`;
 
       if (!isSignup) {
-        if (useOtp) {
-          return `
-            ${header}
-            <form id="form-auth-patient-otp" class="space-y-4 text-xs">
-              <div>
-                <label for="otp-pat-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
-                <div class="flex gap-2">
-                  <input id="otp-pat-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required class="h-11 flex-1 min-w-0 px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-                  <button type="button" id="btn-send-auth-otp" class="h-11 shrink-0 px-3.5 rounded-xl border border-sky-200 bg-mint text-tealbrand font-bold hover:bg-sky-100 transition">Send Code</button>
-                </div>
-              </div>
-              <div>
-                <label for="otp-pat-code" class="font-semibold text-slate-700 block mb-1">6-Digit Verification Code</label>
-                <input id="otp-pat-code" type="text" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="123456" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand tracking-widest font-mono">
-              </div>
-              <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
-                <span>Verify &amp; Open Patient Portal</span>
-                <span class="icon icon-arrow-right"></span>
-              </button>
-              ${status}
-            </form>
-            ${renderDemoLoginBox("patient")}
-          `;
-        }
-
         return `
           ${header}
           <form id="form-auth-patient-login" class="space-y-4 text-xs">
@@ -393,12 +357,12 @@
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="in-pat-pwd" class="font-semibold text-slate-700">Password</label>
-                <button id="btn-patient-forgot" type="button" class="text-[11px] font-semibold text-tealbrand hover:underline">Forgot password?</button>
+                <button id="btn-patient-forgot" type="button" class="text-[11px] font-semibold text-tealbrand hover:underline">Need help signing in?</button>
               </div>
-              <input id="in-pat-pwd" type="password" autocomplete="current-password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+              <input id="in-pat-pwd" type="password" autocomplete="current-password" placeholder="Enter your password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5">
-              <span>Log in</span>
+              <span>Log in to Patient Portal</span>
               <span class="icon icon-arrow-right"></span>
             </button>
             ${status}
@@ -406,54 +370,6 @@
           ${renderDemoLoginBox("patient")}
         `;
       } else {
-        if (useOtp) {
-          return `
-            ${header}
-            <form id="form-auth-patient-otp-signup" class="space-y-3 text-xs">
-              <div>
-                <label for="up-otp-name" class="font-semibold text-slate-700 block mb-1">Full name</label>
-                <input id="up-otp-name" type="text" autocomplete="name" maxlength="80" placeholder="For example: Priya Verma" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-              </div>
-              <div>
-                <label for="up-otp-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
-                <div class="flex gap-2">
-                  <input id="up-otp-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required class="h-10 flex-1 min-w-0 px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-                  <button type="button" id="btn-send-signup-otp" class="h-10 shrink-0 px-3 rounded-xl border border-sky-200 bg-mint text-tealbrand font-bold hover:bg-sky-100 transition">Send Code</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label for="up-otp-phone" class="font-semibold text-slate-700 block mb-1">Mobile (10 Digits)</label>
-                  <input id="up-otp-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98XXXXXXXX" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-                </div>
-                <div>
-                  <label for="up-otp-age" class="font-semibold text-slate-700 block mb-1">Age (Years)</label>
-                  <input id="up-otp-age" type="number" min="1" max="110" placeholder="28" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label for="up-otp-gender" class="font-semibold text-slate-700 block mb-1">Gender</label>
-                  <select id="up-otp-gender" class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 bg-white outline-none">
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="up-otp-code" class="font-semibold text-slate-700 block mb-1">6-Digit OTP</label>
-                  <input id="up-otp-code" type="text" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="123456" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand tracking-widest font-mono">
-                </div>
-              </div>
-              <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
-                <span>Create Account &amp; Verify</span>
-                <span class="icon icon-check"></span>
-              </button>
-              ${status}
-            </form>
-          `;
-        }
-        // Patient Sign Up (Firebase Email + Password)
         return `
           ${header}
           <form id="form-auth-patient-signup" class="space-y-3 text-xs">
@@ -486,16 +402,16 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="up-pat-pwd" class="font-semibold text-slate-700 block mb-1">Create password</label>
-                <input id="up-pat-pwd" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-pwd" type="password" autocomplete="new-password" minlength="8" placeholder="Min 8 chars" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
               <div>
                 <label for="up-pat-pwd2" class="font-semibold text-slate-700 block mb-1">Confirm password</label>
-                <input id="up-pat-pwd2" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-pwd2" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">At least 8 characters. We'll email you a link to verify your address before your first login.</p>
+            <p class="text-[11px] text-slate-500">Minimum 8 characters. After creating your account, you can log in anytime using your email and password.</p>
             <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
-              <span>Create account</span>
+              <span>Create Account &amp; Sign In</span>
               <span class="icon icon-check"></span>
             </button>
             ${status}
@@ -604,14 +520,6 @@
       });
     });
 
-    // Patient login method switcher (Email OTP vs Google/Password)
-    $$("[data-pat-method]", container).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentPatientMethod = btn.dataset.patMethod;
-        reRenderContainer(container);
-      });
-    });
-
     // Real 1-Click Server Demo Login (active only when DEMO_AUTH_ENABLED=true)
     $("#btn-auth-demo-login", container)?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
@@ -639,47 +547,11 @@
       }
     });
 
-    // Patient Email OTP send & verify
-    $("#btn-send-auth-otp", container)?.addEventListener("click", async () => {
-      const email = ($("#otp-pat-email", container)?.value || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address first.");
-      try {
-        const result = await window.CareWellApi.sendEmailOtp(email);
-        setPatientStatus(result.message || "Verification code sent to your email.");
-        showToast(result.message || "Verification code sent to your email.");
-      } catch (error) {
-        setPatientStatus(error.message);
-        showToast(error.message);
-      }
-    });
-
-    $("#form-auth-patient-otp", container)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const email = ($("#otp-pat-email", container)?.value || "").trim().toLowerCase();
-      const otp = ($("#otp-pat-code", container)?.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
-      if (!/^\d{6}$/.test(otp)) return showToast("Enter the 6-digit verification code.");
-      setBusy(form, true);
-      setPatientStatus("Verifying code...");
-      try {
-        const result = await window.CareWellApi.verifyEmailOtp(email, otp);
-        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
-        finishPatientSignIn(result.patient);
-      } catch (error) {
-        setPatientStatus(error.message);
-        showToast(error.message);
-      } finally {
-        setBusy(form, false);
-      }
-    });
-
     // Close button
     $("#auth-modal-close", container)?.addEventListener("click", () => {
       window.CareWellAuth.closeModal();
     });
 
-    const PENDING_PROFILE_KEY = "carewell_pending_patient_profile";
     const setPatientStatus = (message) => {
       const status = $("#patient-auth-status", container);
       if (status) status.textContent = message;
@@ -696,6 +568,7 @@
       try {
         const result = await window.CareWellApi.signInWithGoogle();
         if (result && result.redirecting) return;
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         finishPatientSignIn(result.patient);
       } catch (error) {
         setPatientStatus(error.message);
@@ -705,20 +578,19 @@
       }
     });
 
-    // Email + password login. Patient access is granted only after the server verifies the Firebase token.
+    // Patient Email + Password login.
     $("#form-auth-patient-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const email = $("#in-pat-email", container)?.value.trim().toLowerCase() || "";
       const password = $("#in-pat-pwd", container)?.value || "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
-      const pending = readJson(PENDING_PROFILE_KEY, null);
-      const profile = pending && pending.email === email ? pending : null;
+      if (!password) return showToast("Enter your password.");
       setBusy(form, true);
       setPatientStatus("Signing you in...");
       try {
-        const result = await window.CareWellApi.signInWithPassword(email, password, profile);
-        if (profile) localStorage.removeItem(PENDING_PROFILE_KEY);
+        const result = await window.CareWellApi.loginPatient(email, password);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         finishPatientSignIn(result.patient);
       } catch (error) {
         setPatientStatus(error.message);
@@ -728,19 +600,13 @@
       }
     });
 
-    $("#btn-patient-forgot", container)?.addEventListener("click", async () => {
-      const email = $("#in-pat-email", container)?.value.trim().toLowerCase() || "";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter your email address first, then tap Forgot password.");
-      try {
-        await window.CareWellApi.sendPasswordReset(email);
-        setPatientStatus("If an account exists for this email, a password reset link is on its way.");
-      } catch (error) {
-        setPatientStatus(error.message);
-        showToast(error.message);
-      }
+    $("#btn-patient-forgot", container)?.addEventListener("click", () => {
+      const msg = "If you forgot your password, sign in with Google or contact the clinic desk (+91 98765 43210).";
+      setPatientStatus(msg);
+      showToast(msg);
     });
 
-    // Patient Sign Up: the patient sets their own password; the email must be verified before first login.
+    // Patient Sign Up: user sets details + password and logs in immediately.
     $("#form-auth-patient-signup", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
@@ -761,19 +627,20 @@
       setBusy(form, true);
       setPatientStatus("Creating your account...");
       try {
-        await window.CareWellApi.signUpWithPassword(name, email, pwd);
-        writeJson(PENDING_PROFILE_KEY, { email, name, phone, age: Number.isFinite(age) ? age : undefined, gender });
-        currentAuthTab = "login";
-        reRenderContainer(container);
-        const emailInput = $("#in-pat-email", container);
-        if (emailInput) emailInput.value = email;
-        const message = `Account created. We've sent a verification link to ${email}. Verify your email, then log in.`;
-        const status = $("#patient-auth-status", container);
-        if (status) status.textContent = message;
-        showToast(message);
+        const result = await window.CareWellApi.signupPatient({
+          name,
+          email,
+          phone,
+          age: Number.isFinite(age) ? age : 30,
+          gender,
+          password: pwd
+        });
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        finishPatientSignIn(result.patient);
       } catch (error) {
         setPatientStatus(error.message);
         showToast(error.message);
+      } finally {
         setBusy(form, false);
       }
     });
@@ -789,53 +656,6 @@
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         window.location.href = "/doctor";
       } catch (error) { showToast(error.message); }
-    });
-
-    // 4. Patient OTP Sign Up
-    $("#btn-send-signup-otp", container)?.addEventListener("click", async () => {
-      const email = ($("#up-otp-email", container)?.value || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address first.");
-      try {
-        const result = await window.CareWellApi.sendEmailOtp(email);
-        setPatientStatus(result.message || "Verification code sent to your email.");
-        showToast(result.message || "Verification code sent to your email.");
-      } catch (error) {
-        setPatientStatus(error.message);
-        showToast(error.message);
-      }
-    });
-
-    $("#form-auth-patient-otp-signup", container)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const name = $("#up-otp-name", container)?.value.trim() || "";
-      const email = ($("#up-otp-email", container)?.value || "").trim().toLowerCase();
-      const phone = ($("#up-otp-phone", container)?.value || "").replace(/\D/g, "");
-      const age = parseInt($("#up-otp-age", container)?.value || "", 10);
-      const gender = $("#up-otp-gender", container)?.value || "";
-      const otp = ($("#up-otp-code", container)?.value || "").trim();
-
-      if (name.length < 2) return showToast("Please enter your full name.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
-      if (!/^\d{10}$/.test(phone)) return showToast("Please enter a valid 10-digit mobile number.");
-      if (!/^\d{6}$/.test(otp)) return showToast("Enter the 6-digit OTP verification code.");
-
-      setBusy(form, true);
-      setPatientStatus("Creating and verifying your account...");
-      try {
-        const result = await window.CareWellApi.verifyEmailOtp(email, otp, name, {
-          phone,
-          age: Number.isFinite(age) ? age : 30,
-          gender
-        });
-        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
-        finishPatientSignIn(result.patient);
-      } catch (error) {
-        setPatientStatus(error.message);
-        showToast(error.message);
-      } finally {
-        setBusy(form, false);
-      }
     });
 
     // 5. Staff Sign Up (Doctor / Receptionist / Admin)

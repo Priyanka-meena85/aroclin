@@ -70,7 +70,7 @@ const JWT_SECRET = DEMO_PREVIEW_DEPLOYMENT
 
 const DEMO_AUTH_ENABLED = isDemoAuthEnabled(process.env);
 const DEMO_ACCOUNTS = Object.freeze({
-  patient: { email: "demo.patient@carewell.test", otp: "123456", name: "Demo Patient" },
+  patient: { email: "demo.patient@carewell.test", password: "DemoPatient!2026", name: "Demo Patient" },
   doctor: { username: "demo.doctor", password: "DemoDoctor!2026", doctorId: "ananya-rao" },
   receptionist: { username: "demo.reception", password: "DemoDesk!2026", name: "Demo Receptionist" },
   admin: { username: "demo.admin", password: "DemoAdmin!2026" }

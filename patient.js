@@ -34,37 +34,45 @@
   }
 
   function bindAuth() {
-    $("#btn-send-patient-otp")?.addEventListener("click", async () => {
-      const email = ($("#patient-login-email")?.value || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showToast("Enter a valid email address first.");
-        return;
-      }
+    $("#btn-patient-portal-google")?.addEventListener("click", async () => {
       try {
-        const result = await window.CareWellApi.sendEmailOtp(email);
-        showToast(result.message || "Verification code sent to your email.");
-      }
-      catch (error) { showToast(error.message); }
+        const result = await window.CareWellApi.signInWithGoogle();
+        if (result && result.redirecting) return;
+        isPatientLoggedIn = true;
+        activeMemberId = result.patient.id;
+        localStorage.setItem("carewell_patient_auth", "true");
+        localStorage.setItem("carewell_active_patient_member", activeMemberId);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        writeJson("carewell_active_patient_user", result.patient);
+        await syncPatientPortal(result.patient.email);
+        showWorkspace();
+        showToast("Signed in with Google. Welcome to your Patient Portal.");
+      } catch (error) { showToast(error.message); }
     });
 
     $("#form-patient-login")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = ($("#patient-login-email")?.value || "").trim().toLowerCase();
-      const otp = ($("#patient-login-otp")?.value || "").trim();
+      const password = $("#patient-login-password")?.value || "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         showToast("Please enter a valid email address.");
         return;
       }
+      if (!password) {
+        showToast("Please enter your password.");
+        return;
+      }
       try {
-        const result = await window.CareWellApi.verifyEmailOtp(email, otp);
+        const result = await window.CareWellApi.loginPatient(email, password);
         isPatientLoggedIn = true;
         activeMemberId = result.patient.id;
         localStorage.setItem("carewell_patient_auth", "true");
         localStorage.setItem("carewell_active_patient_member", activeMemberId);
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         writeJson("carewell_active_patient_user", result.patient);
         await syncPatientPortal(email);
         showWorkspace();
-        showToast("Email verified. Welcome to your Patient Portal.");
+        showToast("Signed in. Welcome to your Patient Portal.");
       } catch (error) { showToast(error.message); }
     });
 

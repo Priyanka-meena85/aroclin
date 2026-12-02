@@ -6,12 +6,12 @@ Use `http://localhost:3000` and open **Portals** to sign in locally:
 
 | Role | Login | Password / code |
 | --- | --- | --- |
-| Patient | `demo.patient@carewell.test` | `123456` email OTP |
+| Patient | `demo.patient@carewell.test` | `DemoPatient!2026` |
 | Doctor | `demo.doctor` | `DemoDoctor!2026` |
 | Receptionist | `demo.reception` | `DemoDesk!2026` |
 | Admin | `demo.admin` | `DemoAdmin!2026` |
 
-The demo doctor opens the Dr. Ananya Rao profile. The demo email and OTP are accepted by the demo server; other email addresses require configured Resend delivery.
+The demo doctor opens the Dr. Ananya Rao profile. These credentials only work when demo authentication is explicitly enabled.
 
 ## Share a hosted demo with Vercel
 

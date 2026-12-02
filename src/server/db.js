@@ -403,12 +403,20 @@ function isPatientAssignedToDoctor(db, doctorId, targetPatientId) {
   );
 }
 
+/** Strip server-only authentication fields before returning a patient record to clients. */
+function sanitizePatient(patient) {
+  if (!patient || typeof patient !== "object") return patient;
+  const { salt, passwordHash, hash, firebaseUid, ...safe } = patient;
+  return safe;
+}
+
 module.exports = {
   collectUsedIds,
   generateUniqueId,
   getInitialDb,
   loadDb,
   saveDb,
+  sanitizePatient,
   getOwnedPatientIds,
   isPatientAssignedToDoctor
 };

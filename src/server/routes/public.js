@@ -54,7 +54,7 @@ async function handlePublicRoutes(ctx) {
       demoAuthEnabled: DEMO_AUTH_ENABLED,
       staffSignupRequiresInvite: !DEMO_AUTH_ENABLED,
       demoAccounts: DEMO_AUTH_ENABLED ? {
-        patient: { id: DEMO_ACCOUNTS.patient.email, secretLabel: "OTP", secret: DEMO_ACCOUNTS.patient.otp },
+        patient: { id: DEMO_ACCOUNTS.patient.email, secretLabel: "Password", secret: DEMO_ACCOUNTS.patient.password },
         doctor: { id: DEMO_ACCOUNTS.doctor.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.doctor.password },
         receptionist: { id: DEMO_ACCOUNTS.receptionist.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.receptionist.password },
         admin: { id: DEMO_ACCOUNTS.admin.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.admin.password }

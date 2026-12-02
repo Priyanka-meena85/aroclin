@@ -1030,7 +1030,6 @@ function openBooking(doctorId, trigger, rescheduleId) {
   }
   setBookingError("");
   _bookingStep = 1;
-  _otpVerified = false;
   goBookingStep(1);
   renderSlots();
   const modal = $("#booking-modal");
@@ -1132,18 +1131,23 @@ async function submitBooking(event) {
   const existing = state.rescheduleId ? getAppointments().find((item) => item.id === state.rescheduleId) : null;
   let serverAppointment = null;
   if (!existing) {
-    if (!window.CareWellApi) return setBookingError("Secure booking is unavailable. Please refresh and try again.");
-    if (!_otpVerified) {
-      const otp = $("#booking-otp-input")?.value.trim() || "";
-      if (!otp) return setBookingError("Request and enter the verification code sent to your email.");
-      try {
-        await window.CareWellApi.verifyEmailOtp(email, otp, patientName);
-        _otpVerified = true;
-      } catch (error) {
-        return setBookingError(error.message || "Email verification failed. Request a new code and try again.");
-      }
-    }
+    if (!window.CareWellApi) return setBookingError("Booking service is unavailable. Please refresh and try again.");
     try {
+      const session = await window.CareWellApi.getSession().catch(() => null);
+      const isSignedInSameEmail = session?.user?.role === "patient" && String(session.user.email || "").toLowerCase() === email;
+      if (!isSignedInSameEmail) {
+        const pwd = $("#booking-account-password")?.value || "";
+        if (!pwd) return setBookingError("Set a password (new user) or enter your existing password to confirm booking.");
+        if (_bookingAuthMode === "signup") {
+          if (pwd.length < 8) return setBookingError("Password must be at least 8 characters.");
+          const authRes = await window.CareWellApi.signupPatient({ name: patientName, email, phone, age, password: pwd });
+          saveLocalPatientSession(authRes.patient);
+        } else {
+          const authRes = await window.CareWellApi.loginPatient(email, pwd);
+          saveLocalPatientSession(authRes.patient);
+        }
+        refreshBookingAuthCard();
+      }
       const response = await window.CareWellApi.bookAppointment({
         doctorId, date, slot: state.selectedSlot, patientName, patientEmail: email, patientPhone: phone,
         age, problem: reason, paymentMode, visitType, whatsappConsent: consentChecked, abhaId: abhaConsent ? abhaId : ""
@@ -1238,7 +1242,35 @@ function cancelAppointment(id) {
 // BOOKING STEPPER (3-step flow)
 // ============================================================
 let _bookingStep = 1;
-let _otpVerified = false;
+let _bookingAuthMode = "signup";
+
+function saveLocalPatientSession(patient) {
+  if (!patient || !patient.id) return;
+  localStorage.setItem("carewell_patient_auth", "true");
+  localStorage.setItem("carewell_active_patient_member", patient.id);
+  localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+  window.CareWellCore?.writeJson("carewell_active_patient_user", patient);
+  window.CareWellAuth?.renderHeaderAuth?.();
+}
+
+function refreshBookingAuthCard() {
+  const fields = $("#booking-auth-fields");
+  const googleBtn = $("#booking-google-btn");
+  const status = $("#booking-auth-status");
+  if (!fields || !status) return;
+  const email = ($("#patient-email")?.value || "").trim().toLowerCase();
+  const activeUser = window.CareWellCore?.readJson("carewell_active_patient_user", null);
+  const isPat = localStorage.getItem("carewell_patient_auth") === "true" && activeUser && String(activeUser.email || "").toLowerCase() === email;
+  fields.classList.toggle("hidden", Boolean(isPat));
+  googleBtn?.classList.toggle("hidden", Boolean(isPat));
+  if (isPat) {
+    status.textContent = `Signed in as ${email}. Ready to confirm booking.`;
+    status.classList.remove("hidden");
+  } else {
+    status.textContent = "";
+    status.classList.add("hidden");
+  }
+}
 
 function goBookingStep(step) {
   _bookingStep = step;
@@ -1280,6 +1312,7 @@ function goBookingStep(step) {
         <div class="flex justify-between"><span class="text-slate-500">Visit Type:</span><span class="font-semibold">${escapeHtml(visitType)}</span></div>
       `;
     }
+    refreshBookingAuthCard();
   } else {
     nextBtn && nextBtn.classList.remove("hidden");
     submitBtn && submitBtn.classList.add("hidden");
@@ -1335,9 +1368,8 @@ function goBookingStep(step) {
 function bindStepperEvents() {
   const nextBtn = $("#booking-next-btn");
   const prevBtn = $("#booking-prev-btn");
-  const sendOtpBtn = $("#booking-send-otp");
-  const otpInput = $("#booking-otp-input");
-  const otpStatus = $("#booking-otp-status");
+  const googleBtn = $("#booking-google-btn");
+  const pwdInput = $("#booking-account-password");
 
   nextBtn?.addEventListener("click", () => {
     if (_bookingStep === 1) {
@@ -1363,9 +1395,7 @@ function bindStepperEvents() {
       if (reason.length < 3) return showToast(CareWellData.messages.problem);
       $("#patient-phone").value = phone;
       setBookingError("");
-      _otpVerified = false;
-      if (otpStatus) { otpStatus.classList.add("hidden"); otpStatus.textContent = ""; }
-      if (otpInput) otpInput.value = "";
+      if (pwdInput) pwdInput.value = "";
       goBookingStep(3);
     }
   });
@@ -1377,39 +1407,39 @@ function bindStepperEvents() {
     }
   });
 
-  sendOtpBtn?.addEventListener("click", async () => {
-    const email = ($("#patient-email")?.value || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showToast("Please enter a valid email address first.");
-      return;
-    }
-    if (!window.CareWellApi) return setBookingError("Email verification is unavailable. Please refresh and try again.");
-    sendOtpBtn.disabled = true;
-    sendOtpBtn.textContent = "Sending…";
-    try {
-      const result = await window.CareWellApi.sendEmailOtp(email);
-      if (otpStatus) {
-        otpStatus.textContent = result.message || "Verification code sent. Enter it here to continue.";
-        otpStatus.classList.remove("hidden");
-        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-slate-600";
+  document.querySelectorAll("[data-booking-auth-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      _bookingAuthMode = btn.dataset.bookingAuthMode === "login" ? "login" : "signup";
+      document.querySelectorAll("[data-booking-auth-mode]").forEach((b) => {
+        const active = b.dataset.bookingAuthMode === _bookingAuthMode;
+        b.className = `h-8 rounded-lg transition ${active ? "bg-tealbrand text-white" : "text-slate-600 hover:text-slate-900"}`;
+      });
+      if (pwdInput) {
+        pwdInput.placeholder = _bookingAuthMode === "signup" ? "Set a password (min 8 chars)" : "Enter your password";
+        pwdInput.autocomplete = _bookingAuthMode === "signup" ? "new-password" : "current-password";
       }
-    } catch (error) {
-      if (otpStatus) {
-        otpStatus.textContent = error.message;
-        otpStatus.classList.remove("hidden");
-        otpStatus.className = "mt-1.5 text-[11px] font-semibold text-red-600";
-      }
-    } finally {
-      sendOtpBtn.disabled = false;
-      sendOtpBtn.textContent = "Resend code";
-    }
+    });
   });
 
-  otpInput?.addEventListener("input", () => {
-    _otpVerified = false;
+  googleBtn?.addEventListener("click", async () => {
+    if (!window.CareWellApi) return setBookingError("Google sign-in is unavailable.");
+    googleBtn.disabled = true;
+    try {
+      const result = await window.CareWellApi.signInWithGoogle();
+      if (result && result.redirecting) return;
+      if (result?.patient) {
+        saveLocalPatientSession(result.patient);
+        if ($("#patient-email") && result.patient.email) $("#patient-email").value = result.patient.email;
+        if ($("#patient-name") && result.patient.name && result.patient.name !== "Verified Patient") $("#patient-name").value = result.patient.name;
+        refreshBookingAuthCard();
+        showToast("Signed in with Google. Tap Confirm Booking to continue.");
+      }
+    } catch (error) {
+      setBookingError(error.message || "Google sign-in failed.");
+    } finally {
+      googleBtn.disabled = false;
+    }
   });
-  $("#patient-email")?.addEventListener("input", () => { _otpVerified = false; });
-  $("#patient-phone")?.addEventListener("input", () => { _otpVerified = false; });
 }
 
 function bindEvents() {

@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
-const { generateUniqueId, getOwnedPatientIds, saveDb } = require("../db");
+const { generateUniqueId, getOwnedPatientIds, sanitizePatient, saveDb } = require("../db");
 const { parseJsonBody, requireAuth, sendJson } = require("../http");
 const { safeSecretEqual } = require("../security");
 
@@ -40,7 +40,7 @@ async function handlePatientRoutes(ctx) {
     const patientReports = db.reports.filter((rep) => ownedPatientIds.has(rep.patientId));
 
     sendJson(res, 200, {
-      patient,
+      patient: sanitizePatient(patient),
       appointments: patientApts,
       prescriptions: patientRx,
       reports: patientReports,

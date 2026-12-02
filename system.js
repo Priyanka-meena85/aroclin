@@ -4,7 +4,7 @@
  * 1. Live Token / Queue System (No 2-hour wait, live tracking, 15-min WhatsApp alerts)
  * 2. WhatsApp Automation (1-Confirm, 2-Cancel, Auto-booking chat, Reminders, Outbox)
  * 3. AI Calling System (100% Missed Call Recovery, Interactive Voice Agent, Auto-booking)
- * 4. Patient Portal (Email OTP, Family Profiles, Prescriptions PDF, Reports, Visit Timeline)
+ * 4. Patient Portal (Email & Password / Google Auth, Family Profiles, Prescriptions PDF, Reports, Visit Timeline)
  * 5. Admin Dashboard / Clinic Desk (Today's Bookings, No-Show 3%, Appointments Manager, Patients Manager with Add Rx & Upload Report, Doctors Manager, Follow-up System, Reports & Analytics, Slot Control)
  */
 
@@ -1221,7 +1221,7 @@
         // 9. Reports / Prescriptions / Portal
         if (q.includes("report") || q.includes("prescription") || q.includes("rx") || q.includes("dawai") || q.includes("pdf") || q.includes("portal") || q.includes("family")) {
           return {
-            text: "Download your <strong>digital prescriptions</strong> and <strong>lab reports</strong> from the <a href='/patient' class='underline text-amber-300 font-semibold'>Patient Portal</a> using email OTP sign-in.",
+            text: "Download your <strong>digital prescriptions</strong> and <strong>lab reports</strong> from the <a href='/patient' class='underline text-amber-300 font-semibold'>Patient Portal</a> using your email &amp; password or Google sign-in.",
             speech: "You can download digital prescriptions and lab reports from the Patient Portal."
           };
         }

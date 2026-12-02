@@ -1,27 +1,16 @@
 "use strict";
 
 const crypto = require("crypto");
-const {
-  OtpLimitError,
-  clearOtpChallenge,
-  consumeOtpChallenge,
-  issueOtpChallenge,
-  normalizeEmail
-} = require("../../../firebase-otp");
+const { normalizeEmail } = require("../../../firebase-otp");
 const {
   getFirebasePatientMapping,
-  getOrCreateFirebasePatient,
   saveFirebasePatientMapping
 } = require("../../../firebase-patient");
 const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED, DEMO_PREVIEW_DEPLOYMENT, JWT_SECRET } = require("../config");
-const { generateUniqueId, saveDb } = require("../db");
-const { getFirebaseServices, getPublicFirebaseConfig } = require("../firebase");
+const { generateUniqueId, sanitizePatient, saveDb } = require("../db");
+const { getFirebaseServices } = require("../firebase");
 const { clearSessionCookie, getAuthClaims, parseJsonBody, requireAuth, sendJson, setSessionCookie } = require("../http");
-const { sendEmailOtp } = require("../notifications");
-const { checkRateLimit, createJwt, hashPassword, safeSecretEqual, verifyJwt, verifyPassword } = require("../security");
-
-const MAX_CONSUMED_OTP_TOKENS = 5000;
-const consumedOtpTokens = new Set();
+const { checkRateLimit, createJwt, hashPassword, safeSecretEqual, verifyPassword } = require("../security");
 
 function isFirestoreUnavailableError(error) {
   if (!error) return false;
@@ -31,204 +20,140 @@ function isFirestoreUnavailableError(error) {
     || /firestore\.googleapis\.com|Cloud Firestore API|Firebase Admin is not configured|UNAVAILABLE|PERMISSION_DENIED|NOT_FOUND/i.test(msg);
 }
 
-function markOtpTokenConsumed(jti) {
-  if (consumedOtpTokens.size >= MAX_CONSUMED_OTP_TOKENS) {
-    const first = consumedOtpTokens.values().next().value;
-    if (first !== undefined) consumedOtpTokens.delete(first);
-  }
-  consumedOtpTokens.add(jti);
-}
-
-function verifyStatelessOtpToken(challengeToken, email, otp) {
-  if (!challengeToken || typeof challengeToken !== "string") return { status: "missing" };
-  const claims = verifyJwt(challengeToken);
-  if (!claims || claims.purpose !== "email_otp" || claims.email !== email || !claims.jti) {
-    return { status: "missing" };
-  }
-  if (consumedOtpTokens.has(claims.jti)) return { status: "missing" };
-  const expected = crypto.createHash("sha256").update(`${claims.salt}:${otp}`).digest("hex");
-  if (!safeSecretEqual(expected, claims.codeHash)) return { status: "incorrect" };
-  markOtpTokenConsumed(claims.jti);
-  return { status: "verified" };
-}
-
 async function handleAuthRoutes(ctx) {
   const { req, res, pathname, clientIp, db } = ctx;
 
-  if (pathname === "/api/auth/email-otp/send" && req.method === "POST") {
+  if (pathname === "/api/auth/patient/signup" && req.method === "POST") {
     try {
-      const email = normalizeEmail((await parseJsonBody(req)).email);
+      const limit = checkRateLimit(`patient-signup:${clientIp}`, 10, 15 * 60 * 1000);
+      if (!limit.allowed) {
+        sendJson(res, 429, { error: "Too many sign-up attempts. Please try again later." });
+        return true;
+      }
+      const payload = await parseJsonBody(req);
+      const profile = payload.profile && typeof payload.profile === "object" ? payload.profile : {};
+      const email = normalizeEmail(payload.email);
+      const password = String(payload.password || "");
+      const name = String(payload.name || profile.name || "").trim().slice(0, 100);
+      const phoneRaw = String(payload.phone ?? profile.phone ?? "").replace(/\D/g, "");
+      const ageVal = Number(payload.age ?? profile.age);
+      const genderRaw = String(payload.gender ?? profile.gender ?? "");
+      const gender = ["Female", "Male", "Other"].includes(genderRaw) ? genderRaw : "Not specified";
+
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         sendJson(res, 400, { error: "Enter a valid email address." });
         return true;
       }
-      const ipLimit = checkRateLimit(`email-otp-send:${clientIp}:${email}`, 5, 3600000);
-      if (!ipLimit.allowed) {
-        sendJson(res, 429, { error: "Too many verification emails requested. Try again later." });
+      if (name.length < 2) {
+        sendJson(res, 400, { error: "Please enter your full name." });
         return true;
       }
-      const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
-      let challengeToken = "";
-      if (!isDemoEmail) {
-        const otp = String(crypto.randomInt(100000, 1000000));
-        const salt = crypto.randomBytes(16).toString("hex");
-        const codeHash = crypto.createHash("sha256").update(`${salt}:${otp}`).digest("hex");
-        const expiresAt = Date.now() + 10 * 60 * 1000;
-        const challenge = { salt, codeHash, expiresAt };
-
-        let usedFirestore = false;
-        try {
-          const { firestore } = getFirebaseServices();
-          await issueOtpChallenge(firestore, email, challenge, { documentSecret: JWT_SECRET });
-          usedFirestore = true;
-        } catch (err) {
-          if (err instanceof OtpLimitError) throw err;
-          if (!isFirestoreUnavailableError(err)) throw err;
-          challengeToken = createJwt({
-            purpose: "email_otp",
-            jti: crypto.randomBytes(12).toString("hex"),
-            email,
-            salt,
-            codeHash,
-            exp: expiresAt
-          });
-        }
-
-        try {
-          await sendEmailOtp(email, otp);
-        } catch (error) {
-          if (usedFirestore) {
-            const { firestore } = getFirebaseServices();
-            await clearOtpChallenge(firestore, email, salt, { documentSecret: JWT_SECRET }).catch(() => {});
-          }
-          throw error;
-        }
+      if (password.length < 8 || password.length > 128) {
+        sendJson(res, 400, { error: "Password must be between 8 and 128 characters." });
+        return true;
       }
-      sendJson(res, 200, {
-        success: true,
+      if (phoneRaw && !/^\d{10}$/.test(phoneRaw)) {
+        sendJson(res, 400, { error: "Enter a valid 10-digit mobile number." });
+        return true;
+      }
+
+      const existing = db.patients.find((item) => normalizeEmail(item.email) === email);
+      if (existing) {
+        const message = existing.firebaseUid && !existing.passwordHash
+          ? "This email uses Google Sign-In. Tap Continue with Google to log in."
+          : "An account with this email already exists. Please log in instead.";
+        sendJson(res, 409, { error: message });
+        return true;
+      }
+
+      const passwordRecord = hashPassword(password);
+      const patient = {
+        id: generateUniqueId(db),
+        name,
         email,
-        ...(challengeToken ? { challengeToken } : {}),
-        message: isDemoEmail ? "Local demo code is configured for this email." : "Verification code sent to your email. It expires in 10 minutes."
-      });
-    } catch (error) {
-      if (error instanceof OtpLimitError) {
-        sendJson(res, error.statusCode, { error: error.message });
-        return true;
-      }
-      console.error("Email OTP request failed:", error.code || "otp_request_error");
-      if (error.message && error.message.startsWith("Email verification")) {
-        sendJson(res, 502, { error: error.message });
-        return true;
-      }
-      sendJson(res, 503, { error: "Email verification is temporarily unavailable. Please try again later." });
+        phone: phoneRaw || "",
+        age: Number.isInteger(ageVal) && ageVal > 0 && ageVal <= 120 ? ageVal : 30,
+        gender,
+        role: "patient",
+        salt: passwordRecord.salt,
+        passwordHash: passwordRecord.hash,
+        familyMembers: [],
+        createdAt: new Date().toISOString()
+      };
+      db.patients.push(patient);
+      saveDb();
+
+      const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
+      setSessionCookie(req, res, token);
+      sendJson(res, 201, { success: true, token, patient: sanitizePatient(patient) });
+    } catch (e) {
+      sendJson(res, 400, { error: e.message || "Could not create patient account." });
     }
     return true;
   }
 
-  if (pathname === "/api/auth/email-otp/verify" && req.method === "POST") {
+  if (pathname === "/api/auth/patient/login" && req.method === "POST") {
     try {
       const payload = await parseJsonBody(req);
       const email = normalizeEmail(payload.email);
-      const otp = String(payload.otp || "").trim();
-      const name = String(payload.name || "").trim().slice(0, 100);
-      const profile = payload.profile && typeof payload.profile === "object" ? payload.profile : {};
-      const profilePhone = String(profile.phone || "").replace(/\D/g, "");
-      const profileAge = Number(profile.age);
-      const profileGender = ["Female", "Male", "Other"].includes(profile.gender) ? profile.gender : "";
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) {
-        sendJson(res, 400, { error: "Enter a valid email address and six-digit code." });
+      const password = String(payload.password || "");
+      const loginLimit = checkRateLimit(`patient-login:${clientIp}:${email}`, 8, 15 * 60 * 1000);
+      if (!loginLimit.allowed) {
+        sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
         return true;
       }
-      const otpLimit = checkRateLimit(`email-otp-check:${clientIp}:${email}`, 10, 3600000);
-      if (!otpLimit.allowed) {
-        sendJson(res, 429, { error: "Too many verification attempts. Try again later." });
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
+        sendJson(res, 400, { error: "Enter your email address and password." });
         return true;
-      }
-      const isDemoEmail = DEMO_AUTH_ENABLED && email === DEMO_ACCOUNTS.patient.email;
-      if (isDemoEmail && !safeSecretEqual(otp, DEMO_ACCOUNTS.patient.otp)) {
-        sendJson(res, 401, { error: "The demo verification code is incorrect." });
-        return true;
-      }
-      if (!isDemoEmail) {
-        let outcome;
-        if (payload.challengeToken) {
-          outcome = verifyStatelessOtpToken(payload.challengeToken, email, otp);
-        } else {
-          try {
-            const { firestore } = getFirebaseServices();
-            outcome = await consumeOtpChallenge(firestore, email, otp, { documentSecret: JWT_SECRET });
-          } catch (err) {
-            if (isFirestoreUnavailableError(err)) {
-              sendJson(res, 401, { error: "Verification session expired. Tap Send Code again." });
-              return true;
-            }
-            throw err;
-          }
-        }
-        if (outcome.status === "locked") { sendJson(res, 429, { error: "Too many incorrect codes. Request a new verification email." }); return true; }
-        if (outcome.status === "expired") { sendJson(res, 401, { error: "The verification code has expired. Request a new one." }); return true; }
-        if (outcome.status === "missing") { sendJson(res, 401, { error: "The verification code is invalid, expired, or already used. Request a new one." }); return true; }
-        if (outcome.status !== "verified") { sendJson(res, 401, { error: "The verification code is incorrect." }); return true; }
       }
 
-      let patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+      const isDemoPatient = DEMO_AUTH_ENABLED
+        && email === DEMO_ACCOUNTS.patient.email
+        && safeSecretEqual(password, DEMO_ACCOUNTS.patient.password);
+      if (isDemoPatient) {
+        let patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+        if (!patient) {
+          patient = {
+            id: generateUniqueId(db),
+            name: DEMO_ACCOUNTS.patient.name,
+            email,
+            phone: "",
+            age: 30,
+            gender: "Not specified",
+            role: "patient",
+            familyMembers: []
+          };
+          db.patients.push(patient);
+          saveDb();
+        }
+        const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
+        setSessionCookie(req, res, token);
+        sendJson(res, 200, { success: true, token, patient: sanitizePatient(patient) });
+        return true;
+      }
+
+      const patient = db.patients.find((item) => normalizeEmail(item.email) === email);
       if (!patient) {
-        patient = {
-          id: generateUniqueId(db),
-          name: (isDemoEmail ? DEMO_ACCOUNTS.patient.name : name) || "Verified Patient",
-          email,
-          phone: /^\d{10}$/.test(profilePhone) ? profilePhone : "",
-          age: Number.isInteger(profileAge) && profileAge > 0 && profileAge <= 120 ? profileAge : 30,
-          gender: profileGender || "Not specified",
-          role: "patient",
-          familyMembers: []
-        };
-        db.patients.push(patient);
-      } else {
-        if (name && (!patient.name || patient.name === "Verified Patient")) patient.name = name;
-        if (!patient.phone && /^\d{10}$/.test(profilePhone)) patient.phone = profilePhone;
+        sendJson(res, 401, { error: "Invalid email or password." });
+        return true;
       }
-      saveDb();
-
-      const publicFc = getPublicFirebaseConfig();
-      const canIssueFirebaseCustomToken = !isDemoEmail && !payload.challengeToken && /^AIza[0-9A-Za-z_-]{20,}$/.test(publicFc.apiKey) && Boolean(publicFc.appId && publicFc.projectId);
-      if (canIssueFirebaseCustomToken) {
-        try {
-          const { auth, firestore, fieldValue } = getFirebaseServices();
-          if (typeof auth?.getUserByEmail === "function" && typeof auth?.createCustomToken === "function") {
-            const firebaseUser = await getOrCreateFirebasePatient(auth, email, patient.name);
-            try {
-              await saveFirebasePatientMapping({
-                fieldValue,
-                firestore,
-                uid: firebaseUser.uid,
-                email,
-                patientId: patient.id,
-                documentSecret: JWT_SECRET
-              });
-            } catch (mapErr) {
-              if (!isFirestoreUnavailableError(mapErr)) throw mapErr;
-              if (!patient.firebaseUid) {
-                patient.firebaseUid = firebaseUser.uid;
-                saveDb();
-              }
-            }
-            const customToken = await auth.createCustomToken(firebaseUser.uid, { role: "patient" });
-            sendJson(res, 200, { success: true, customToken });
-            return true;
-          }
-        } catch (fbErr) {
-          if (!isFirestoreUnavailableError(fbErr)) throw fbErr;
-        }
+      if (!patient.passwordHash && !patient.hash) {
+        const msg = patient.firebaseUid
+          ? "This email uses Google Sign-In. Tap Continue with Google to log in."
+          : "Invalid email or password.";
+        sendJson(res, 401, { error: msg });
+        return true;
+      }
+      if (!verifyPassword(password, patient.salt, patient.passwordHash || patient.hash)) {
+        sendJson(res, 401, { error: "Invalid email or password." });
+        return true;
       }
 
       const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
       setSessionCookie(req, res, token);
-      sendJson(res, 200, { success: true, token, patient });
-      return true;
-    } catch (error) {
-      console.error("Email OTP verification failed:", error.code || "otp_verify_error");
-      sendJson(res, 503, { error: "We could not complete patient sign-in. Please request a new code and try again." });
+      sendJson(res, 200, { success: true, token, patient: sanitizePatient(patient) });
+    } catch (e) {
+      sendJson(res, 400, { error: e.message || "Could not sign in." });
     }
     return true;
   }
@@ -335,7 +260,7 @@ async function handleAuthRoutes(ctx) {
         name: patient.name
       });
       setSessionCookie(req, res, token);
-      sendJson(res, 200, { success: true, token, patient });
+      sendJson(res, 200, { success: true, token, patient: sanitizePatient(patient) });
     } catch (error) {
       console.error("Firebase patient session exchange failed:", error.code || "firebase_session_error");
       if (error.message && error.message.startsWith("Firebase Admin is not configured")) {
@@ -609,7 +534,7 @@ async function handleAuthRoutes(ctx) {
         }
         const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
         setSessionCookie(req, res, token);
-        sendJson(res, 200, { success: true, role: "patient", token, patient });
+        sendJson(res, 200, { success: true, role: "patient", token, patient: sanitizePatient(patient) });
         return true;
       }
       if (targetRole === "doctor") {

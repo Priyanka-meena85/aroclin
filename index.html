@@ -839,17 +839,22 @@
               </div>
             </div>
 
-            <!-- STEP 3: Email OTP + Payment + Confirm -->
+            <!-- STEP 3: Account + Payment + Confirm -->
             <div id="booking-step-3" class="space-y-4 hidden">
               <div id="booking-summary-preview" class="rounded-2xl border border-sky-200 bg-mint/60 p-4 text-xs space-y-1.5"></div>
-              <div class="rounded-2xl border border-tealbrand/30 bg-sky-50 p-4">
-                <p class="text-xs font-bold text-tealbrand mb-1">Verify Email Address</p>
-                <p class="text-[11px] text-slate-500 mb-2">Enter the six-digit code sent to your email address.</p>
-                <div class="flex gap-2">
-                  <input id="booking-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit code" class="h-10 flex-1 rounded-xl border border-sky-200 bg-white px-3 text-sm font-mono outline-none focus:border-tealbrand">
-                  <button id="booking-send-otp" type="button" class="h-10 shrink-0 rounded-xl bg-tealbrand px-4 text-xs font-bold text-white hover:bg-[#083D54] transition">Send code</button>
+              <div id="booking-auth-card" class="rounded-2xl border border-tealbrand/30 bg-sky-50 p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-bold text-tealbrand">Patient Account</p>
+                  <button id="booking-google-btn" type="button" class="text-[11px] font-semibold text-tealbrand underline hover:text-[#083D54]">Continue with Google</button>
                 </div>
-                <p id="booking-otp-status" class="mt-1.5 text-[11px] font-semibold text-tealbrand hidden">OTP verified! Proceed to confirm.</p>
+                <div id="booking-auth-fields" class="space-y-2.5">
+                  <div class="grid grid-cols-2 gap-1 rounded-xl bg-white border border-sky-200 p-1 text-[11px] font-semibold">
+                    <button type="button" data-booking-auth-mode="signup" class="h-8 rounded-lg bg-tealbrand text-white transition">New account (Set password)</button>
+                    <button type="button" data-booking-auth-mode="login" class="h-8 rounded-lg text-slate-600 hover:text-slate-900 transition">Existing password</button>
+                  </div>
+                  <input id="booking-account-password" type="password" autocomplete="new-password" minlength="8" placeholder="Set a password (min 8 chars)" class="h-10 w-full rounded-xl border border-sky-200 bg-white px-3 text-sm outline-none focus:border-tealbrand">
+                </div>
+                <p id="booking-auth-status" class="text-[11px] font-semibold text-tealbrand hidden"></p>
               </div>
               <fieldset>
                 <legend class="text-sm font-semibold text-slate-800">Payment option</legend>
@@ -920,13 +925,13 @@
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="/js/core.js"></script>
-  <script src="data.js?v=20261202-4"></script>
-  <script src="api.js?v=20261202-4"></script>
-  <script src="security.js?v=20261202-4"></script>
-  <script src="automations.js?v=20261202-4"></script>
-  <script src="auth.js?v=20261202-4"></script>
-  <script src="app.js?v=20261202-4"></script>
-  <script src="system.js?v=20261202-4"></script>
+  <script src="data.js?v=20261202-5"></script>
+  <script src="api.js?v=20261202-5"></script>
+  <script src="security.js?v=20261202-5"></script>
+  <script src="automations.js?v=20261202-5"></script>
+  <script src="auth.js?v=20261202-5"></script>
+  <script src="app.js?v=20261202-5"></script>
+  <script src="system.js?v=20261202-5"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="smooth-scroll.js?v=home-realign-20261202" defer></script>
   <script src="pwa.js" defer></script>

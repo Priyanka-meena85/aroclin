@@ -53,22 +53,28 @@
         <span class="icon icon-shield"></span>
       </span>
       <h2 class="font-display text-2xl font-bold text-slate-900">Patient Portal Login</h2>
-      <p class="text-xs text-slate-500 mt-1">Enter your email address to receive a secure sign-in code.</p>
+      <p class="text-xs text-slate-500 mt-1">Sign in with your email and password or Google account.</p>
 
-      <form id="form-patient-login" class="mt-6 space-y-4 text-left text-xs">
+      <div class="mt-5">
+        <button type="button" id="btn-patient-portal-google" class="w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2">
+          <span>Continue with Google</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-3 my-4 text-[11px] text-slate-400" aria-hidden="true">
+        <span class="h-px flex-1 bg-slate-200"></span><span>or email &amp; password</span><span class="h-px flex-1 bg-slate-200"></span>
+      </div>
+
+      <form id="form-patient-login" class="space-y-4 text-left text-xs">
         <div>
           <label for="patient-login-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
           <input id="patient-login-email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="patient-login-otp" class="font-semibold text-slate-700">Verification code</label>
-            <button type="button" id="btn-send-patient-otp" class="text-[11px] font-bold text-tealbrand hover:underline">Send code</button>
-          </div>
-          <input id="patient-login-otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter six-digit code" required maxlength="6" class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+          <label for="patient-login-password" class="font-semibold text-slate-700 block mb-1">Password</label>
+          <input id="patient-login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
-          Verify Email & Open Portal
+          Log in &amp; Open Portal
         </button>
         <div class="pt-3 text-center border-t border-slate-100">
           <p class="text-[11px] text-slate-500">New to the clinic?
@@ -162,7 +168,7 @@
         </div>
         <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Security Status</span>
-          <strong class="text-base font-display text-tealbrand mt-1 block">BOLA / OTP Protected</strong>
+          <strong class="text-base font-display text-tealbrand mt-1 block">Session Protected</strong>
           <span class="text-[11px] text-tealbrand font-medium">Encrypted PHI Session</span>
         </div>
       </div>
@@ -271,12 +277,12 @@
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="/js/core.js"></script>
-  <script src="data.js"></script>
-  <script src="api.js"></script>
-  <script src="file-store.js"></script>
-  <script src="security.js"></script>
-  <script src="auth.js?v=mobile-accessibility-20261201"></script>
-  <script src="patient.js"></script>
+  <script src="data.js?v=20261202-5"></script>
+  <script src="api.js?v=20261202-5"></script>
+  <script src="file-store.js?v=20261202-5"></script>
+  <script src="security.js?v=20261202-5"></script>
+  <script src="auth.js?v=20261202-5"></script>
+  <script src="patient.js?v=20261202-5"></script>
   <script src="pwa.js" defer></script>
 </body>
 </html>

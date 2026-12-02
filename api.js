@@ -78,31 +78,6 @@
   }
 
   const GOOGLE_REDIRECT_FLAG = "carewell_google_redirect";
-  const OTP_CHALLENGE_PREFIX = "carewell_otp_ch_";
-  const otpChallengeMemory = new Map();
-
-  function saveOtpChallengeToken(email, challengeToken) {
-    const key = String(email || "").trim().toLowerCase();
-    if (!key || !challengeToken) return;
-    otpChallengeMemory.set(key, challengeToken);
-    try { sessionStorage.setItem(OTP_CHALLENGE_PREFIX + key, challengeToken); } catch (_) {}
-  }
-
-  function loadOtpChallengeToken(email) {
-    const key = String(email || "").trim().toLowerCase();
-    if (!key) return "";
-    let token = otpChallengeMemory.get(key) || "";
-    if (!token) {
-      try { token = sessionStorage.getItem(OTP_CHALLENGE_PREFIX + key) || ""; } catch (_) {}
-    }
-    return token;
-  }
-
-  function clearOtpChallengeToken(email) {
-    const key = String(email || "").trim().toLowerCase();
-    otpChallengeMemory.delete(key);
-    try { sessionStorage.removeItem(OTP_CHALLENGE_PREFIX + key); } catch (_) {}
-  }
 
   async function ensureCsrfToken() {
     if (csrfTokenCache) return csrfTokenCache;
@@ -195,33 +170,6 @@
       link.click();
       URL.revokeObjectURL(blobUrl);
     },
-    async verifyEmailOtp(email, otp, name, profile) {
-      const challengeToken = loadOtpChallengeToken(email);
-      const data = await request("/api/auth/email-otp/verify", {
-        method: "POST",
-        body: { email, otp, name, profile, ...(challengeToken ? { challengeToken } : {}) }
-      });
-      clearOtpChallengeToken(email);
-      if (!data.customToken) {
-        if (data.token) this.setToken(data.token);
-        return data;
-      }
-
-      const auth = await getFirebaseAuth();
-      try {
-        const credential = await auth.signInWithCustomToken(data.customToken);
-        const firebaseIdToken = await credential.user.getIdToken(true);
-        const session = await request("/api/auth/firebase/session", {
-          method: "POST",
-          body: { firebaseIdToken }
-        });
-        if (session.token) this.setToken(session.token);
-        return session;
-      } catch (error) {
-        await auth.signOut().catch(() => {});
-        throw error;
-      }
-    },
     // Exchanges a signed-in Firebase user for the clinic's patient session.
     async exchangeFirebaseUser(auth, user, profile) {
       try {
@@ -266,47 +214,21 @@
         throw friendlyAuthError(error);
       }
     },
-    async signUpWithPassword(name, email, password) {
-      const auth = await getFirebaseAuth();
-      try {
-        const credential = await auth.createUserWithEmailAndPassword(email, password);
-        if (name) await credential.user.updateProfile({ displayName: name });
-        await credential.user.sendEmailVerification({ url: `${window.location.origin}/login?role=patient` });
-        return { verificationSent: true };
-      } catch (error) {
-        throw friendlyAuthError(error);
-      } finally {
-        await auth.signOut().catch(() => {});
-      }
-    },
-    async signInWithPassword(email, password, profile) {
-      const auth = await getFirebaseAuth();
-      let credential;
-      try {
-        credential = await auth.signInWithEmailAndPassword(email, password);
-      } catch (error) {
-        throw friendlyAuthError(error);
-      }
-      if (!credential.user.emailVerified) {
-        await credential.user.sendEmailVerification({ url: `${window.location.origin}/login?role=patient` }).catch(() => {});
-        await auth.signOut().catch(() => {});
-        throw new Error("Please verify your email first. We've sent a verification link to your inbox.");
-      }
-      return this.exchangeFirebaseUser(auth, credential.user, profile);
-    },
-    async sendPasswordReset(email) {
-      const auth = await getFirebaseAuth();
-      try {
-        await auth.sendPasswordResetEmail(email, { url: `${window.location.origin}/login?role=patient` });
-      } catch (error) {
-        // Do not reveal whether an account exists for this email.
-        if (error && error.code !== "auth/user-not-found") throw friendlyAuthError(error);
-      }
-    },
-    async sendEmailOtp(email) {
-      const data = await request("/api/auth/email-otp/send", { method: "POST", body: { email } });
-      if (data?.challengeToken) saveOtpChallengeToken(email, data.challengeToken);
+    async signupPatient(payload) {
+      const data = await request("/api/auth/patient/signup", { method: "POST", body: payload });
+      if (data.token) this.setToken(data.token);
       return data;
+    },
+    async loginPatient(email, password) {
+      const data = await request("/api/auth/patient/login", { method: "POST", body: { email, password } });
+      if (data.token) this.setToken(data.token);
+      return data;
+    },
+    async signUpWithPassword(name, email, password, profile) {
+      return this.signupPatient({ name, email, password, ...(profile && typeof profile === "object" ? profile : {}) });
+    },
+    async signInWithPassword(email, password) {
+      return this.loginPatient(email, password);
     },
     async loginReceptionist(username, password) {
       const data = await request("/api/auth/receptionist/login", { method: "POST", body: { username, password } });
