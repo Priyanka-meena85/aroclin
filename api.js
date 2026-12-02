@@ -78,6 +78,31 @@
   }
 
   const GOOGLE_REDIRECT_FLAG = "carewell_google_redirect";
+  const OTP_CHALLENGE_PREFIX = "carewell_otp_ch_";
+  const otpChallengeMemory = new Map();
+
+  function saveOtpChallengeToken(email, challengeToken) {
+    const key = String(email || "").trim().toLowerCase();
+    if (!key || !challengeToken) return;
+    otpChallengeMemory.set(key, challengeToken);
+    try { sessionStorage.setItem(OTP_CHALLENGE_PREFIX + key, challengeToken); } catch (_) {}
+  }
+
+  function loadOtpChallengeToken(email) {
+    const key = String(email || "").trim().toLowerCase();
+    if (!key) return "";
+    let token = otpChallengeMemory.get(key) || "";
+    if (!token) {
+      try { token = sessionStorage.getItem(OTP_CHALLENGE_PREFIX + key) || ""; } catch (_) {}
+    }
+    return token;
+  }
+
+  function clearOtpChallengeToken(email) {
+    const key = String(email || "").trim().toLowerCase();
+    otpChallengeMemory.delete(key);
+    try { sessionStorage.removeItem(OTP_CHALLENGE_PREFIX + key); } catch (_) {}
+  }
 
   async function ensureCsrfToken() {
     if (csrfTokenCache) return csrfTokenCache;
@@ -171,7 +196,12 @@
       URL.revokeObjectURL(blobUrl);
     },
     async verifyEmailOtp(email, otp, name, profile) {
-      const data = await request("/api/auth/email-otp/verify", { method: "POST", body: { email, otp, name, profile } });
+      const challengeToken = loadOtpChallengeToken(email);
+      const data = await request("/api/auth/email-otp/verify", {
+        method: "POST",
+        body: { email, otp, name, profile, ...(challengeToken ? { challengeToken } : {}) }
+      });
+      clearOtpChallengeToken(email);
       if (!data.customToken) {
         if (data.token) this.setToken(data.token);
         return data;
@@ -274,7 +304,9 @@
       }
     },
     async sendEmailOtp(email) {
-      return request("/api/auth/email-otp/send", { method: "POST", body: { email } });
+      const data = await request("/api/auth/email-otp/send", { method: "POST", body: { email } });
+      if (data?.challengeToken) saveOtpChallengeToken(email, data.challengeToken);
+      return data;
     },
     async loginReceptionist(username, password) {
       const data = await request("/api/auth/receptionist/login", { method: "POST", body: { username, password } });

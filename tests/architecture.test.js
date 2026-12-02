@@ -16,7 +16,7 @@ process.env.JWT_SECRET = "arch-test-secret-".padEnd(64, "z");
 process.env.NODE_ENV = "test";
 process.env.DEMO_AUTH_ENABLED = "false";
 
-const { server, createJwt, isPublicStaticFile, checkRateLimit } = require("../server");
+const { server, createJwt, isPublicStaticFile, checkRateLimit, setFirebaseServicesForTests } = require("../server");
 const { getPublicFirebaseConfig } = require("../src/server/firebase");
 
 let baseUrl;
@@ -133,5 +133,108 @@ test("getPublicFirebaseConfig sanitizes pasted env prefixes and infers projectId
     assert.equal(cfg.authDomain, "carewell-9ec02.firebaseapp.com");
   } finally {
     Object.assign(process.env, prev);
+  }
+});
+
+test("Google sign-in and stateless OTP verification still succeed when Firestore API is disabled", async () => {
+  const crypto = require("node:crypto");
+  const disabledFirestore = {
+    collection: () => ({
+      doc: () => ({
+        get: async () => {
+          throw Object.assign(new Error("7 PERMISSION_DENIED: Cloud Firestore API has not been used"), { code: 7 });
+        }
+      })
+    }),
+    runTransaction: async () => {
+      throw Object.assign(new Error("7 PERMISSION_DENIED: Cloud Firestore API has not been used"), { code: 7 });
+    }
+  };
+  setFirebaseServicesForTests({
+    auth: {
+      verifyIdToken: async (tok) => {
+        if (tok === "valid-google-token-disabled-fs-1") {
+          return {
+            uid: "uid-fs-down-1",
+            email: "fs.down@example.test",
+            email_verified: true,
+            name: "Resilient Patient",
+            firebase: { sign_in_provider: "google.com" }
+          };
+        }
+        if (tok === "other-google-token-disabled-fs-2") {
+          return {
+            uid: "uid-fs-down-attacker",
+            email: "fs.down@example.test",
+            email_verified: true,
+            name: "Other Account",
+            firebase: { sign_in_provider: "google.com" }
+          };
+        }
+        throw new Error("bad token");
+      }
+    },
+    firestore: disabledFirestore,
+    fieldValue: { serverTimestamp: () => "ts" }
+  });
+
+  try {
+    // 1. Google sign-in succeeds cleanly despite disabled Firestore
+    const gRes = await fetch(`${baseUrl}/api/auth/firebase/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firebaseIdToken: "valid-google-token-disabled-fs-1" })
+    });
+    assert.equal(gRes.status, 200);
+    const gJson = await gRes.json();
+    assert.equal(gJson.patient.email, "fs.down@example.test");
+    assert.ok(gJson.token);
+
+    // 2. Different UID cannot take over the same email even when Firestore is down
+    const conflictRes = await fetch(`${baseUrl}/api/auth/firebase/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firebaseIdToken: "other-google-token-disabled-fs-2" })
+    });
+    assert.equal(conflictRes.status, 409);
+
+    // 3. Stateless OTP challenge verification succeeds once and blocks wrong code & replay
+    const salt = crypto.randomBytes(16).toString("hex");
+    const otp = "654321";
+    const codeHash = crypto.createHash("sha256").update(`${salt}:${otp}`).digest("hex");
+    const challengeToken = createJwt({
+      purpose: "email_otp",
+      jti: "jti-test-1",
+      email: "otp.fallback@example.test",
+      salt,
+      codeHash,
+      exp: Date.now() + 60000
+    });
+
+    const badOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "otp.fallback@example.test", otp: "000000", challengeToken })
+    });
+    assert.equal(badOtp.status, 401);
+
+    const okOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "otp.fallback@example.test", otp, name: "OTP User", challengeToken })
+    });
+    assert.equal(okOtp.status, 200);
+    const okJson = await okOtp.json();
+    assert.ok(okJson.token);
+    assert.equal(okJson.patient.name, "OTP User");
+
+    const replayOtp = await fetch(`${baseUrl}/api/auth/email-otp/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "otp.fallback@example.test", otp, challengeToken })
+    });
+    assert.equal(replayOtp.status, 401);
+  } finally {
+    setFirebaseServicesForTests(undefined);
   }
 });
