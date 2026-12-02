@@ -86,7 +86,7 @@ async function handlePublicRoutes(ctx) {
       saveDb();
       sendJson(res, 201, { success: true });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -127,7 +127,7 @@ async function handlePublicRoutes(ctx) {
       }
       sendJson(res, 200, { success: true, provider: "local", reply: null });
     } catch (e) {
-      sendJson(res, 500, { error: e.message });
+      sendJson(res, e.statusCode || 500, { error: e.message });
     }
     return true;
   }
@@ -152,7 +152,7 @@ async function handlePublicRoutes(ctx) {
       saveDb();
       sendJson(res, 201, { success: true, enquiry: entry });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -177,7 +177,7 @@ async function handlePublicRoutes(ctx) {
       saveDb();
       sendJson(res, 201, { success: true });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }

@@ -91,7 +91,7 @@ async function handlePatientRoutes(ctx) {
         allMembers: patient.familyMembers
       });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -138,7 +138,7 @@ async function handlePatientRoutes(ctx) {
       saveDb();
       sendJson(res, 201, { success: true, order });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -176,7 +176,7 @@ async function handlePatientRoutes(ctx) {
       saveDb();
       sendJson(res, 200, { success: true, bookingId, amount: apt.paymentAmount, upiRef: razorpay_payment_id, status: "paid", verified: true });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }

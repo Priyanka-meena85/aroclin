@@ -131,8 +131,71 @@ async function handleAdminAndAutomationRoutes(ctx) {
       todayRevenue,
       monthlyRevenue,
       doctorStats,
-      followups: db.followups || []
+      appointments: (db.appointments || []).slice(0, 500),
+      followups: db.followups || [],
+      ops: {
+        inventory: db.inventory || [],
+        shiftRoster: db.shiftRoster || {},
+        healthCamps: db.healthCamps || [],
+        followups: db.followups || []
+      }
     });
+    return true;
+  }
+
+  if (pathname === "/api/admin/ops" && (req.method === "GET" || req.method === "POST")) {
+    const claims = requireAuth(req, res, ["admin", "receptionist"]);
+    if (!claims) return true;
+    if (req.method === "GET") {
+      sendJson(res, 200, {
+        inventory: db.inventory || [],
+        shiftRoster: db.shiftRoster || {},
+        healthCamps: db.healthCamps || [],
+        followups: db.followups || []
+      });
+      return true;
+    }
+    try {
+      const payload = await parseJsonBody(req);
+      if (Array.isArray(payload.inventory)) {
+        db.inventory = payload.inventory.slice(0, 200).map((entry) => {
+          const itemLabel = String(entry?.item || entry?.name || "").trim().slice(0, 100);
+          const qtyVal = Math.max(0, Math.min(100000, Number(entry?.qty ?? entry?.stock) || 0));
+          const minVal = Math.max(0, Math.min(100000, Number(entry?.min ?? entry?.minLevel) || 0));
+          return {
+            id: String(entry?.id || `inv-${Date.now()}`).slice(0, 40),
+            item: itemLabel,
+            category: String(entry?.category || "OPD").trim().slice(0, 40),
+            qty: qtyVal,
+            min: minVal,
+            unit: String(entry?.unit || "units").trim().slice(0, 24)
+          };
+        }).filter((x) => x.item);
+      }
+      if (payload.shiftRoster && typeof payload.shiftRoster === "object" && !Array.isArray(payload.shiftRoster)) {
+        const cleanRoster = {};
+        for (const [k, v] of Object.entries(payload.shiftRoster).slice(0, 120)) {
+          cleanRoster[String(k).slice(0, 60)] = String(v).slice(0, 40);
+        }
+        db.shiftRoster = cleanRoster;
+      }
+      if (Array.isArray(payload.followups)) {
+        db.followups = payload.followups.slice(0, 500);
+      }
+      if (Array.isArray(payload.healthCamps)) {
+        db.healthCamps = payload.healthCamps.slice(0, 100);
+      }
+      saveDb();
+      sendJson(res, 200, {
+        success: true,
+        inventory: db.inventory || [],
+        shiftRoster: db.shiftRoster || {},
+        healthCamps: db.healthCamps || [],
+        followups: db.followups || []
+      });
+    } catch (e) {
+      sendJson(res, e.statusCode || 400, { error: e.message });
+    }
     return true;
   }
 
@@ -217,7 +280,7 @@ async function handleAdminAndAutomationRoutes(ctx) {
       saveDb();
       sendJson(res, 201, { success: true, message: { id: record.id, status: record.status, dueAt: record.dueAt } });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -274,7 +337,7 @@ async function handleAdminAndAutomationRoutes(ctx) {
         });
       }
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }

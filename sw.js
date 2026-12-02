@@ -1,4 +1,4 @@
-const CACHE_NAME = "carewell-pwa-v21";
+const CACHE_NAME = "carewell-pwa-v23";
 const APP_SHELL = [
   "/",
   "/index.html",

@@ -6,13 +6,67 @@
 
   const $ = (sel) => document.querySelector(sel);
 
-  const { escapeHtml, readJson, writeJson, showToast } = window.CareWellCore;
+  const { escapeHtml, clearClientSession, readJson, writeJson, showToast } = window.CareWellCore;
 
   let isRecLoggedIn = false;
   let currentFilter = "all";
 
+  async function hydrateReceptionQueue() {
+    try {
+      const [qRes, apptsData] = await Promise.all([
+        fetch("/api/queue-sync", { credentials: "same-origin", cache: "no-store" }),
+        window.CareWellApi?.getAppointments?.().catch(() => null)
+      ]);
+      if (qRes.ok) {
+        const data = await qRes.json();
+        if (data?.queueState) {
+          const prev = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 1 });
+          writeJson("carewell_queue_state", {
+            ...prev,
+            ...data.queueState,
+            current: Number(data.queueState.currentToken ?? prev.current) || 1
+          });
+        }
+      }
+      if (Array.isArray(apptsData?.appointments)) {
+        writeJson("carewell_appointments", apptsData.appointments.map((a) => ({
+          ...a,
+          bookingId: a.bookingId || a.id,
+          phone: a.phone || a.patientPhone,
+          reason: a.reason || a.problem,
+          triageVitals: a.triageVitals || a.vitals?.bp || ""
+        })));
+      }
+      if (isRecLoggedIn) renderWorkspaceData();
+    } catch (_) {}
+  }
+
   async function initReceptionist() {
     bindAuth();
+    document.addEventListener("click", (ev) => {
+      const uiBtn = ev.target.closest("[data-rec-ui]");
+      if (uiBtn) {
+        const key = uiBtn.dataset.recUi;
+        if (key === "walkin") $("#btn-rec-walkin")?.click();
+        else if (key === "next-queue") $("#btn-rec-next-queue")?.click();
+        else if (key === "emergency") $("#btn-rec-emergency")?.click();
+        return;
+      }
+      const actBtn = ev.target.closest("[data-rec-action]");
+      if (actBtn) {
+        const act = actBtn.dataset.recAction;
+        const id = actBtn.dataset.id || "";
+        if (act === "check-in") window.CareWellReception.checkIn(id);
+        else if (act === "share-queue") window.CareWellReception.shareQueueLink(id);
+        else if (act === "receipt") window.CareWellReception.openReceipt(id);
+        else if (act === "noshow") window.CareWellReception.markNoShow(id);
+        return;
+      }
+      const modal = ev.target.closest("#rec-modal-container");
+      if (!modal) return;
+      if (ev.target.closest("[data-close-rec-modal]")) modal.innerHTML = "";
+      else if (ev.target.closest("[data-print-modal]")) window.print();
+    });
     try {
       const session = await window.CareWellApi.getSession();
       isRecLoggedIn = session?.user?.role === "receptionist";
@@ -28,6 +82,10 @@
       try {
         const result = await window.CareWellApi.loginReceptionist(user, pin);
         isRecLoggedIn = true;
+        localStorage.removeItem("carewell_admin_auth");
+        localStorage.removeItem("carewell_doctor_auth_id");
+        localStorage.removeItem("carewell_patient_auth");
+        localStorage.removeItem("carewell_active_patient_user");
         localStorage.setItem("carewell_receptionist_auth", "true");
         localStorage.setItem("carewell_staff_name", result.receptionist.name);
         showWorkspace();
@@ -38,7 +96,7 @@
     $("#btn-rec-logout")?.addEventListener("click", () => {
       window.CareWellApi.logout().catch(() => {});
       isRecLoggedIn = false;
-      localStorage.removeItem("carewell_receptionist_auth");
+      clearClientSession?.();
       showLogin();
       showToast("Logged out from Receptionist Desk.");
     });
@@ -58,15 +116,21 @@
       });
     });
 
-    $("#btn-rec-qr-sim")?.addEventListener("click", () => {
+    $("#btn-rec-qr-sim")?.addEventListener("click", async () => {
       const appts = readJson("carewell_appointments", []);
       const nextWaiting = appts.find((a) => a.status === "confirmed" || a.status === "booked");
       if (!nextWaiting) {
         showToast("All waiting patients are already checked in!");
         return;
       }
-      nextWaiting.status = "checked-in";
-      nextWaiting.checkedInAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      try {
+        const res = await window.CareWellApi?.updateAppointmentStatus?.(nextWaiting.id, { status: "checked-in" });
+        nextWaiting.status = res?.appointment?.status || "checked-in";
+        nextWaiting.checkedInAt = res?.appointment?.checkedInAt || new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      } catch (_) {
+        nextWaiting.status = "checked-in";
+        nextWaiting.checkedInAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      }
       writeJson("carewell_appointments", appts);
       renderWorkspaceData();
       showToast(`QR Kiosk Check-in: ${nextWaiting.patientName} (#${nextWaiting.tokenNo || nextWaiting.bookingId}) verified!`);
@@ -75,37 +139,84 @@
     $("#btn-rec-walkin")?.addEventListener("click", openWalkinModal);
 
     $("#btn-rec-emergency")?.addEventListener("click", () => {
-      const name = window.prompt("Priority Patient Name (Emergency / Senior Citizen / Pregnant):");
-      if (!name || name.trim().length < 2) return;
-      const category = window.prompt("Priority Type (Emergency / Senior Citizen / Pregnant):", "Emergency") || "Emergency";
-      const appts = readJson("carewell_appointments", []);
-      const today = new Date().toISOString().split("T")[0];
-      const bookingId = `CW-EMG-${String(100 + (Date.now() % 899))}`;
-      appts.unshift({
-        id: `cw-emg-${Date.now()}`,
-        bookingId,
-        tokenNo: "P1",
-        token: bookingId,
-        patientName: name.trim(),
-        phone: "9876543210",
-        doctorId: "ananya-rao",
-        date: today,
-        slot: "IMMEDIATE",
-        visitType: category.trim(),
-        isPriority: true,
-        priorityLabel: category.trim().toUpperCase(),
-        paymentMode: "Pay at Clinic",
-        status: "checked-in",
-        createdAt: new Date().toISOString()
+      const doctors = CareWellData?.doctors || [];
+      const container = $("#rec-modal-container");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div class="bg-white rounded-3xl border border-amber-200 shadow-2xl w-full max-w-md p-6">
+            <div class="flex items-center justify-between border-b border-amber-100 pb-3">
+              <h3 class="font-display text-lg font-bold text-amber-800">Issue Priority Token</h3>
+              <button type="button" data-close-rec-modal class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+            </div>
+            <form id="form-rec-emergency" class="mt-4 space-y-3 text-xs">
+              <div>
+                <label for="rec-emg-name" class="font-semibold text-slate-700 block mb-1">Priority Patient Name</label>
+                <input id="rec-emg-name" type="text" required placeholder="Full patient name" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="rec-emg-cat" class="font-semibold text-slate-700 block mb-1">Priority Category</label>
+                  <select id="rec-emg-cat" class="h-10 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
+                    <option value="Emergency">Emergency</option>
+                    <option value="Senior Citizen">Senior Citizen</option>
+                    <option value="Pregnant">Pregnant</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="rec-emg-phone" class="font-semibold text-slate-700 block mb-1">Mobile (optional)</label>
+                  <input id="rec-emg-phone" type="tel" maxlength="10" placeholder="10-digit mobile" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
+                </div>
+              </div>
+              <div>
+                <label for="rec-emg-doc" class="font-semibold text-slate-700 block mb-1">Consulting Doctor</label>
+                <select id="rec-emg-doc" class="h-10 w-full px-3 rounded-xl border border-sky-200 bg-white outline-none">
+                  ${doctors.map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${escapeHtml(d.specialty)})</option>`).join("")}
+                </select>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-close-rec-modal class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-semibold hover:bg-amber-700">Issue Priority Token</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+      container.querySelectorAll("[data-close-rec-modal]").forEach((b) => {
+        b.addEventListener("click", () => { container.innerHTML = ""; });
       });
-      writeJson("carewell_appointments", appts);
-      renderWorkspaceData();
-      showToast(`RED Priority Token (${category}) issued for ${name.trim()} — moved to top of queue!`);
+      $("#form-rec-emergency")?.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const name = ($("#rec-emg-name")?.value || "").trim();
+        const category = $("#rec-emg-cat")?.value || "Emergency";
+        const phone = ($("#rec-emg-phone")?.value || "").replace(/\D/g, "").slice(0, 10);
+        const doctorId = $("#rec-emg-doc")?.value || "ananya-rao";
+        if (name.length < 2) return showToast("Enter patient name.");
+        try {
+          const res = await window.CareWellApi.createWalkinAppointment({
+            patientName: name,
+            patientPhone: phone,
+            doctorId,
+            isPriority: true,
+            priorityLabel: category,
+            slot: "IMMEDIATE",
+            paymentMode: "Pay at Clinic"
+          });
+          const apt = res.appointment;
+          const appts = readJson("carewell_appointments", []);
+          appts.unshift({ ...apt, bookingId: apt.bookingId || apt.id, phone: apt.patientPhone });
+          writeJson("carewell_appointments", appts);
+          container.innerHTML = "";
+          renderWorkspaceData();
+          showToast(`RED Priority Token (${category}) #${apt.tokenNo} issued for ${name}!`);
+        } catch (err) {
+          showToast(err?.message || "Could not create priority token.");
+        }
+      });
     });
 
     $("#btn-rec-next-queue")?.addEventListener("click", () => {
-      const qs = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12, avgMinsPerPatient: 7.5 });
-      qs.current += 1;
+      const qs = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 1 });
+      qs.current = (Number(qs.current) || 0) + 1;
       writeJson("carewell_queue_state", qs);
       window.CareWellApi?.syncQueue({ doctorId: qs.doctorId, currentToken: qs.current }).catch(() => {});
       if ("speechSynthesis" in window) {
@@ -135,21 +246,22 @@
     $("#rec-workspace-view")?.classList.remove("hidden");
     $("#btn-rec-logout")?.classList.remove("hidden");
     renderWorkspaceData();
+    hydrateReceptionQueue();
   }
 
   function renderWorkspaceData() {
-    const qs = readJson("carewell_queue_state", { current: 8, avgMinsPerPatient: 7.5 });
+    const qs = readJson("carewell_queue_state", { current: 1 });
     const appts = readJson("carewell_appointments", []);
     const waiting = appts.filter((a) => a.status === "confirmed" || a.status === "booked").length;
     const checkedIn = appts.filter((a) => a.status === "checked-in").length;
     const done = appts.filter((a) => a.status === "done").length;
     const noshow = appts.filter((a) => a.status === "noshow").length;
-    const avgWait = Math.max(5, Math.round((waiting + checkedIn) * (qs.avgMinsPerPatient || 7.5)));
+    const activeCount = waiting + checkedIn;
 
-    if ($("#rec-kpi-token")) $("#rec-kpi-token").textContent = `Token ${qs.current}`;
+    if ($("#rec-kpi-token")) $("#rec-kpi-token").textContent = `Token ${Number(qs.current) || 1}`;
     if ($("#rec-kpi-waiting")) $("#rec-kpi-waiting").textContent = String(waiting);
+    if ($("#rec-kpi-wait")) $("#rec-kpi-wait").textContent = activeCount ? `${activeCount} waiting` : "No wait";
     if ($("#rec-kpi-checkedin")) $("#rec-kpi-checkedin").textContent = String(checkedIn);
-    if ($("#rec-kpi-wait")) $("#rec-kpi-wait").textContent = `~${avgWait} min`;
     if ($("#rec-kpi-done")) $("#rec-kpi-done").textContent = `Done / No-Show: ${done} / ${noshow}`;
 
     // OPD Capacity Meter (Max 20 lounge capacity)
@@ -231,17 +343,17 @@
               <span class="text-[10px] font-semibold text-slate-500 uppercase">Vitals:</span>
               <input type="text" data-inline-vitals="${escapeHtml(a.id)}" value="${escapeHtml(a.triageVitals || "")}" placeholder="120/80 · 98.6°F" class="w-32 bg-transparent text-[11px] font-mono text-slate-800 outline-none focus:text-tealbrand">
             </div>
-            <button type="button" onclick="window.CareWellReception.checkIn('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-[11px] font-semibold hover:bg-[#083D54] transition shadow-xs">Check-in</button>
-            <button type="button" onclick="window.CareWellReception.shareQueueLink('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 transition">Share Queue</button>
-            <button type="button" onclick="window.CareWellReception.openReceipt('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-[11px] font-semibold hover:bg-sky-100 transition">Token Slip</button>
-            <button type="button" onclick="window.CareWellReception.markNoShow('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium hover:bg-amber-100 transition">No-Show</button>
+            <button type="button" data-rec-action="check-in" data-id="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white text-[11px] font-semibold hover:bg-[#083D54] transition shadow-xs">Check-in</button>
+            <button type="button" data-rec-action="share-queue" data-id="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 transition">Share Queue</button>
+            <button type="button" data-rec-action="receipt" data-id="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-[11px] font-semibold hover:bg-sky-100 transition">Token Slip</button>
+            <button type="button" data-rec-action="noshow" data-id="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium hover:bg-amber-100 transition">No-Show</button>
           </div>
         </div>
       `;
     }).join("");
 
     wrap.querySelectorAll("[data-inline-vitals]").forEach((inp) => {
-      inp.addEventListener("blur", () => {
+      inp.addEventListener("blur", async () => {
         const id = inp.dataset.inlineVitals;
         const val = inp.value.trim();
         const all = readJson("carewell_appointments", []);
@@ -249,6 +361,9 @@
         if (row && row.triageVitals !== val) {
           row.triageVitals = val;
           writeJson("carewell_appointments", all);
+          try {
+            await window.CareWellApi?.updateAppointmentStatus?.(id, { vitals: { bp: val } });
+          } catch (_) {}
           showToast(`Saved triage vitals for ${row.patientName}`);
         }
       });
@@ -264,7 +379,7 @@
         <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6">
           <div class="flex items-center justify-between border-b border-sky-100 pb-3">
             <h3 class="font-display text-lg font-bold text-slate-900">Issue Walk-in Token</h3>
-            <button type="button" onclick="document.querySelector('#rec-modal-container').innerHTML=''" class="text-slate-400 hover:text-slate-700">✕</button>
+            <button type="button" data-close-rec-modal class="text-slate-400 hover:text-slate-700">✕</button>
           </div>
           <form id="form-rec-walkin" class="mt-4 space-y-3 text-xs">
             <div>
@@ -278,17 +393,17 @@
               </div>
               <div>
                 <label for="rec-wi-vitals" class="font-semibold text-slate-700 block mb-1">Triage BP / Temp</label>
-                <input id="rec-wi-vitals" type="text" placeholder="120/80 · 98.6°F" value="120/80 · 98.6°F" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
+                <input id="rec-wi-vitals" type="text" placeholder="e.g. 120/80 · 98.6°F" value="" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="rec-wi-age" class="font-semibold text-slate-700 block mb-1">Age (yrs)</label>
-                <input id="rec-wi-age" type="number" min="1" max="115" placeholder="32" value="32" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
+                <input id="rec-wi-age" type="number" min="1" max="115" placeholder="e.g. 32" value="" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
               </div>
               <div>
                 <label for="rec-wi-weight" class="font-semibold text-slate-700 block mb-1">Weight (kg)</label>
-                <input id="rec-wi-weight" type="number" min="2" max="250" placeholder="65" value="65" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
+                <input id="rec-wi-weight" type="number" min="2" max="250" placeholder="e.g. 65" value="" class="h-10 w-full px-3 rounded-xl border border-sky-200 outline-none font-mono">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -365,7 +480,7 @@
       checkDupPhone();
     });
 
-    $("#form-rec-walkin")?.addEventListener("submit", (e) => {
+    $("#form-rec-walkin")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = ($("#rec-wi-name")?.value || "").trim();
       const phone = ($("#rec-wi-phone")?.value || "").replace(/\D/g, "").slice(0, 10);
@@ -384,59 +499,75 @@
         showToast(`Duplicate phone detected for ${existingDup.patientName} (Token #${existingDup.tokenNo}). Click again to proceed.`);
         return;
       }
-      const today = new Date().toISOString().split("T")[0];
-      const appts = readJson("carewell_appointments", []);
-      const used = appts.filter((a) => a.doctorId === doctorId && a.date === today && a.status !== "cancelled").map((a) => Number(a.tokenNo) || 0);
-      const tokenNo = Math.max(8, ...used, 0) + 1;
-      const bookingId = `CW-${String(2000 + (Date.now() % 7000)).padStart(4, "0")}`;
-      appts.push({
-        id: `cw-wi-${Date.now()}`,
-        bookingId,
-        tokenNo,
-        token: bookingId,
-        patientName: name,
-        phone,
-        age: age ? Number(age) : 32,
-        weight: weight ? Number(weight) : 65,
-        doctorId,
-        date: today,
-        slot: "Walk-in",
-        visitType: isFreeFollowUp ? "Follow-up (₹0)" : "Walk-in",
-        isFreeFollowUp,
-        triageVitals: weight ? `${vitals} · ${weight}kg` : vitals,
-        checkedInAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-        paymentMode,
-        status: "checked-in",
-        createdAt: new Date().toISOString()
-      });
-      writeJson("carewell_appointments", appts);
-      container.innerHTML = "";
-      renderWorkspaceData();
-      showToast(`Walk-in Token #${tokenNo} (${bookingId}) checked in via ${paymentMode}!`);
+      try {
+        const res = await window.CareWellApi.createWalkinAppointment({
+          patientName: name,
+          patientPhone: phone,
+          age: age ? Number(age) : undefined,
+          doctorId,
+          slot: "Walk-in",
+          paymentMode
+        });
+        const apt = res.appointment;
+        const appts = readJson("carewell_appointments", []);
+        const vitalsStr = weight ? `${vitals ? `${vitals} · ` : ""}${weight}kg` : vitals;
+        if (vitalsStr) {
+          await window.CareWellApi.updateAppointmentStatus(apt.id, { vitals: { bp: vitalsStr } }).catch(() => {});
+        }
+        appts.unshift({
+          ...apt,
+          bookingId: apt.bookingId || apt.id,
+          phone: apt.patientPhone,
+          triageVitals: vitalsStr
+        });
+        writeJson("carewell_appointments", appts);
+        container.innerHTML = "";
+        renderWorkspaceData();
+        showToast(`Walk-in Token #${apt.tokenNo} (${apt.bookingId}) checked in via ${paymentMode}!`);
+      } catch (err) {
+        showToast(err?.message || "Could not issue walk-in token.");
+      }
+    });
+    container.querySelectorAll("[data-close-rec-modal]").forEach((b) => {
+      b.addEventListener("click", () => { container.innerHTML = ""; });
     });
   }
 
   window.CareWellReception = {
-    checkIn(id) {
-      const vitals = window.prompt("Record Triage Vitals (BP · Temp):", "120/80 mmHg · 98.6 °F");
+    async checkIn(id) {
+      const vitalsInp = document.querySelector(`[data-inline-vitals="${CSS.escape(id)}"]`);
+      const vitals = vitalsInp ? vitalsInp.value.trim() : "";
       const appts = readJson("carewell_appointments", []);
       const row = appts.find((a) => a.id === id);
       if (row) {
-        row.status = "checked-in";
-        if (vitals) row.triageVitals = vitals.trim();
-        writeJson("carewell_appointments", appts);
-        renderWorkspaceData();
-        showToast(`${row.patientName} checked in!`);
+        try {
+          const res = await window.CareWellApi?.updateAppointmentStatus?.(id, {
+            status: "checked-in",
+            ...(vitals ? { vitals: { bp: vitals } } : {})
+          });
+          row.status = res?.appointment?.status || "checked-in";
+          if (vitals) row.triageVitals = vitals;
+          writeJson("carewell_appointments", appts);
+          renderWorkspaceData();
+          showToast(`${row.patientName} checked in!`);
+        } catch (err) {
+          showToast(err?.message || "Could not update check-in status.");
+        }
       }
     },
-    markNoShow(id) {
+    async markNoShow(id) {
       const appts = readJson("carewell_appointments", []);
       const row = appts.find((a) => a.id === id);
       if (row) {
-        row.status = "noshow";
-        writeJson("carewell_appointments", appts);
-        renderWorkspaceData();
-        showToast(`${row.patientName} marked No-Show.`);
+        try {
+          await window.CareWellApi?.updateAppointmentStatus?.(id, { status: "noshow" });
+          row.status = "noshow";
+          writeJson("carewell_appointments", appts);
+          renderWorkspaceData();
+          showToast(`${row.patientName} marked No-Show.`);
+        } catch (err) {
+          showToast(err?.message || "Could not mark No-Show.");
+        }
       }
     },
     shareQueueLink(id) {
@@ -502,8 +633,8 @@
               <p class="pt-2 text-[10px] leading-4 text-slate-500">This is an appointment fee estimate, not proof of payment or a GST tax invoice. Ask the clinic desk for a verified receipt after payment.</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print / Save PDF</button>
-              <button type="button" onclick="document.querySelector('#rec-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
+              <button type="button" data-print-modal class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print / Save PDF</button>
+              <button type="button" data-close-rec-modal class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
             </div>
           </div>
         </div>`;

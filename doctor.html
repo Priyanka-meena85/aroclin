@@ -41,7 +41,7 @@
         <a href="#form-doc-rx" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-file-text"></span> Rx Pad
         </a>
-        <button type="button" onclick="window.CareWellDoctor.toggleLeave()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-doc-ui="toggle-leave" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           Leave Toggle
         </button>
         <button type="button" id="portal-theme-toggle" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition text-xs font-semibold">Dark</button>
@@ -102,7 +102,7 @@
           </div>
           <label for="doc-leave-date" class="sr-only">Select Leave Date</label>
           <input id="doc-leave-date" type="date" class="h-9 px-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs outline-none">
-          <button type="button" onclick="window.CareWellDoctor.toggleLeave()" id="btn-doc-leave-status" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition">
+          <button type="button" data-doc-ui="toggle-leave" id="btn-doc-leave-status" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition">
              Smart Leave (Notify Patients)
           </button>
         </div>
@@ -120,45 +120,43 @@
                 <h3 class="font-display text-lg font-bold text-slate-900">Current Patient in Room</h3>
               </div>
               <span class="token-pulse-anim px-3.5 py-1.5 rounded-full text-xs font-bold bg-mint text-tealbrand border border-sky-200 font-mono">
-                Serving Token #<span id="doc-current-token-num">8</span>
+                Serving Token #<span id="doc-current-token-num">1</span>
               </span>
             </div>
 
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
               <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
                 <span class="text-slate-500 block text-[10px] uppercase font-semibold">Patient Name &amp; ID</span>
-                <p id="curr-pat-name" class="font-bold text-slate-900 text-sm mt-0.5">Ritu Sharma</p>
-                <span id="curr-pat-id" class="text-tealbrand font-mono">CW-2048</span>
+                <p id="curr-pat-name" class="font-bold text-slate-900 text-sm mt-0.5">No active patient</p>
+                <span id="curr-pat-id" class="text-tealbrand font-mono">—</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
-                <span class="text-slate-500 block text-[10px] uppercase font-semibold">Age / Contact</span>
-                <p id="curr-pat-demographics" class="font-bold text-slate-900 text-sm mt-0.5">28 yrs · Female</p>
-                <span id="curr-pat-phone" class="text-slate-600 font-mono">+91 98111 11111</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-semibold">Age / Contact</span>
+                <p id="curr-pat-demographics" class="font-bold text-slate-900 text-sm mt-0.5">—</p>
+                <span id="curr-pat-phone" class="text-slate-600 font-mono">—</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-mint border border-sky-100">
-                <span class="text-slate-500 block text-[10px] uppercase font-semibold">Chief Complaint</span>
-                <p id="curr-pat-problem" class="font-bold text-slate-900 text-sm mt-0.5">Fever 3 days, mild headache</p>
-                <span class="text-tealbrand font-medium">New Visit</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-semibold">Chief Complaint</span>
+                <p id="curr-pat-problem" class="font-bold text-slate-900 text-sm mt-0.5">—</p>
+                <span class="text-tealbrand font-medium">OPD Queue</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-sky-100 flex flex-col justify-between">
-                <span class="text-slate-500 block text-[10px] uppercase font-semibold">Last 3 Visits BP Trend</span>
-                <div id="doc-vitals-sparkline" class="flex items-end gap-1.5 h-8 mt-1" title="Systolic BP trend across last 3 visits">
-                  <div class="crm-spark-bar flex-1 bg-sky-200 rounded-t" style="height: 65%"></div>
-                  <div class="crm-spark-bar flex-1 bg-tealbrand/70 rounded-t" style="height: 82%"></div>
-                  <div class="crm-spark-bar flex-1 bg-amber-500 rounded-t" style="height: 74%"></div>
+                <span class="text-slate-500 block text-[11px] uppercase font-semibold">Recorded Vitals</span>
+                <div id="doc-vitals-sparkline" class="text-xs text-slate-500 py-2">
+                  Enter current exam vitals below
                 </div>
-                <span class="text-[10px] font-mono text-slate-600 mt-1">118 &rarr; 126 &rarr; 120</span>
+                <span class="text-[11px] font-mono text-slate-600 mt-1">Consult history</span>
               </div>
             </div>
 
             <div class="mt-4 flex flex-wrap gap-2 pt-3 border-t border-slate-100">
-              <button type="button" onclick="window.CareWellDoctor.callNextPatient()" class="px-4 py-2.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs flex items-center gap-1.5">
+              <button type="button" data-doc-ui="call-next" class="px-4 py-2.5 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54] shadow-xs flex items-center gap-1.5">
                 <span class="icon icon-check"></span> Call Next Patient (+1)
               </button>
-              <button type="button" onclick="window.CareWellDoctor.markConsultDone()" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 flex items-center gap-1.5">
+              <button type="button" data-doc-ui="mark-done" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-mint text-tealbrand text-xs font-semibold hover:bg-sky-100 flex items-center gap-1.5">
                 <span class="icon icon-check"></span> Mark Done
               </button>
-              <button type="button" onclick="window.CareWellDoctor.viewCurrentPatientHistory()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
+              <button type="button" data-doc-ui="view-history" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
                  View Lab History
               </button>
             </div>
@@ -183,7 +181,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="rx-doc-patient-name" class="font-semibold text-slate-700 block mb-1">Patient</label>
-                  <input id="rx-doc-patient-name" type="text" value="Ritu Sharma (CW-2048)" readonly class="h-10 w-full px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
+                  <input id="rx-doc-patient-name" type="text" placeholder="Select patient from queue" value="" readonly class="h-10 w-full px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
                 </div>
                 <div>
                   <div class="flex items-center justify-between mb-1">
@@ -192,7 +190,7 @@
                       <span class="icon icon-mic icon-xs"></span> Voice Dictate
                     </button>
                   </div>
-                  <input id="rx-doc-diagnosis" type="text" placeholder="Acute Viral Fever / Upper Respiratory" value="Viral Fever" class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                  <input id="rx-doc-diagnosis" type="text" placeholder="e.g. Acute Viral Fever / URI" value="" class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
                   <div class="flex flex-wrap gap-1 mt-1.5">
                     <button type="button" data-icd10="R50.9 Viral Fever" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">R50.9 Fever</button>
                     <button type="button" data-icd10="J06.9 Acute URI" class="px-2 py-0.5 rounded bg-mint border border-sky-200 text-[10px] font-mono text-tealbrand hover:bg-sky-100">J06.9 URI</button>
@@ -208,7 +206,7 @@
                   <label for="rx-doc-problem" class="font-semibold text-slate-700">Chief Complaint Chips</label>
                   <span class="text-[10px] text-slate-400">Click to append / populate</span>
                 </div>
-                <input id="rx-doc-problem" type="text" placeholder="e.g. Fever 3 days, mild headache" value="Fever 3 days, mild headache" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none focus:border-tealbrand mb-2 text-xs">
+                <input id="rx-doc-problem" type="text" placeholder="e.g. Fever 3 days, mild headache" value="" class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none focus:border-tealbrand mb-2 text-xs">
                 <div id="rx-complaint-chips" class="flex flex-wrap gap-1.5">
                   <button type="button" data-complaint="Fever 3 days" class="px-2.5 py-1 rounded-full bg-mint border border-sky-200 text-[11px] font-semibold text-tealbrand hover:bg-sky-100 transition">+ Fever</button>
                   <button type="button" data-complaint="Cough &amp; Sore Throat" class="px-2.5 py-1 rounded-full bg-mint border border-sky-200 text-[11px] font-semibold text-tealbrand hover:bg-sky-100 transition">+ Cough &amp; Cold</button>
@@ -269,20 +267,20 @@
                 </span>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>
-                    <label for="rx-vitals-bp" class="text-[10px] text-slate-500 block">Blood Pressure (BP)</label>
-                    <input id="rx-vitals-bp" type="text" placeholder="120/80 mmHg" value="120/80 mmHg" class="h-8 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
+                    <label for="rx-vitals-bp" class="text-[11px] text-slate-500 block">Blood Pressure (BP)</label>
+                    <input id="rx-vitals-bp" type="text" placeholder="e.g. 120/80 mmHg" value="" class="h-9 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
                   </div>
                   <div>
-                    <label for="rx-vitals-pulse" class="text-[10px] text-slate-500 block">Pulse Rate</label>
-                    <input id="rx-vitals-pulse" type="text" placeholder="76 bpm" value="76 bpm" class="h-8 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
+                    <label for="rx-vitals-pulse" class="text-[11px] text-slate-500 block">Pulse Rate</label>
+                    <input id="rx-vitals-pulse" type="text" placeholder="e.g. 76 bpm" value="" class="h-9 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
                   </div>
                   <div>
-                    <label for="rx-vitals-temp" class="text-[10px] text-slate-500 block">Temperature (°F)</label>
-                    <input id="rx-vitals-temp" type="text" placeholder="99.2 °F" value="99.2 °F" class="h-8 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
+                    <label for="rx-vitals-temp" class="text-[11px] text-slate-500 block">Temperature (°F)</label>
+                    <input id="rx-vitals-temp" type="text" placeholder="e.g. 98.6 °F" value="" class="h-9 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
                   </div>
                   <div>
-                    <label for="rx-vitals-spo2" class="text-[10px] text-slate-500 block">Oxygen SpO2 (%)</label>
-                    <input id="rx-vitals-spo2" type="text" placeholder="98%" value="98%" class="h-8 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
+                    <label for="rx-vitals-spo2" class="text-[11px] text-slate-500 block">Oxygen SpO2 (%)</label>
+                    <input id="rx-vitals-spo2" type="text" placeholder="e.g. 98%" value="" class="h-9 w-full px-2 text-xs rounded-lg border border-slate-200 bg-white font-mono">
                   </div>
                 </div>
                 <div class="mt-2">
@@ -300,7 +298,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="sm:col-span-2">
                   <label for="rx-doc-advice" class="font-semibold text-slate-700 block mb-1">Doctor Advice / Diet / Follow-up Notice</label>
-                  <input id="rx-doc-advice" type="text" placeholder="Plenty of fluids. Review after 3 days if fever persists." value="Plenty of warm fluids. Review in 3 days." class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                  <input id="rx-doc-advice" type="text" placeholder="Plenty of fluids. Review after 3 days if symptoms persist." value="" class="h-10 w-full px-3.5 rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
                 </div>
                 <div>
                   <label for="rx-doc-followup-date" class="font-semibold text-slate-700 block mb-1">Next Follow-up Date</label>
@@ -329,7 +327,7 @@
           <div class="crm-card-3d crm-card-enter p-6 rounded-3xl border border-sky-100 bg-white shadow-sm" style="animation-delay: 140ms">
             <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <h4 class="font-semibold text-sm text-slate-900">Waiting Room Queue Today</h4>
-              <span id="doc-queue-count" class="text-xs font-mono text-tealbrand font-bold">4 Waiting</span>
+              <span id="doc-queue-count" class="text-xs font-mono text-tealbrand font-bold">0 Waiting</span>
             </div>
 
             <div id="doc-waiting-list" class="mt-3 space-y-2 text-xs">
@@ -342,16 +340,16 @@
             <h4 class="font-semibold text-sm text-tealbrand mb-2">My OPD Performance Today</h4>
             <div class="space-y-2 text-xs">
               <div class="flex justify-between py-1 border-b border-sky-200/60">
-                <span class="text-slate-600">Patients Seen:</span>
-                <span class="font-bold text-slate-900">12 Patients</span>
+                <span class="text-slate-600">Confirmed Bookings:</span>
+                <span class="font-bold text-slate-900">—</span>
               </div>
               <div class="flex justify-between py-1 border-b border-sky-200/60">
                 <span class="text-slate-600">Estimated Consultation Fee:</span>
-                <span class="font-bold text-tealbrand">₹6,000</span>
+                <span class="font-bold text-tealbrand">—</span>
               </div>
               <div class="flex justify-between py-1">
-                <span class="text-slate-600">Avg Time per Patient:</span>
-                <span class="font-medium text-slate-900">7.5 mins</span>
+                <span class="text-slate-600">Current Queue Token:</span>
+                <span class="font-medium text-slate-900">—</span>
               </div>
             </div>
           </div>
@@ -369,20 +367,20 @@
 
   <!-- Mobile Bottom Quick-Nav -->
   <nav aria-label="Mobile Doctor Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
-    <button type="button" onclick="window.CareWellDoctor?.callNextPatient()" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">Next +1</button>
+    <button type="button" data-doc-ui="call-next" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">Next +1</button>
     <a href="#doc-waiting-list" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Queue</a>
     <a href="#form-doc-rx" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Rx Pad</a>
-    <button type="button" onclick="window.CareWellDoctor?.printCurrentRx()" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-center font-bold">Print Rx</button>
+    <button type="button" data-doc-ui="print-rx" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-center font-bold">Print Rx</button>
   </nav>
 
-  <script src="/js/vendor/lucide.min.js"></script>
-  <script src="/js/core.js"></script>
-  <script src="data.js"></script>
-  <script src="api.js"></script>
-  <script src="security.js"></script>
-  <script src="automations.js"></script>
-  <script src="auth.js?v=mobile-accessibility-20261201"></script>
-  <script src="doctor.js"></script>
+  <script src="/js/vendor/lucide.min.js?v=20261202-7"></script>
+  <script src="/js/core.js?v=20261202-7"></script>
+  <script src="data.js?v=20261202-7"></script>
+  <script src="api.js?v=20261202-7"></script>
+  <script src="security.js?v=20261202-7"></script>
+  <script src="automations.js?v=20261202-7"></script>
+  <script src="auth.js?v=20261202-7"></script>
+  <script src="doctor.js?v=20261202-7"></script>
 
   <script>
   (function() {

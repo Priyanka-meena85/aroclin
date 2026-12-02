@@ -34,10 +34,10 @@
       </div>
 
       <div class="flex items-center gap-2 text-xs font-semibold">
-        <button type="button" onclick="document.querySelector('#btn-rec-walkin')?.click()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-rec-ui="walkin" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-calendar"></span> Walk-in Token
         </button>
-        <button type="button" onclick="document.querySelector('#btn-rec-next-queue')?.click()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-rec-ui="next-queue" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-clock"></span> Advance Queue
         </button>
         <a href="/tv" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition shadow-xs">
@@ -101,7 +101,7 @@
         <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs flex items-center justify-between" style="animation-delay: 40ms">
           <div>
             <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Now Serving</span>
-            <p id="rec-kpi-token" class="font-display text-4xl font-bold text-tealbrand mt-1 crm-counter">Token 8</p>
+            <p id="rec-kpi-token" class="font-display text-4xl font-bold text-tealbrand mt-1 crm-counter">Token —</p>
             <span class="text-[11px] text-amber-600 font-semibold mt-0.5 inline-block">Live Audio Ready</span>
           </div>
           <div class="token-pulse-anim h-12 w-12 rounded-2xl bg-mint border border-sky-200 flex items-center justify-center text-tealbrand">
@@ -119,8 +119,8 @@
           <span class="text-[11px] text-tealbrand font-medium mt-0.5 inline-block">In OPD lounge</span>
         </div>
         <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-100 shadow-xs" style="animation-delay: 220ms">
-          <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Est. Wait &middot; Done</span>
-          <p id="rec-kpi-wait" class="font-display text-3xl font-bold text-slate-900 mt-1 crm-counter">~15 min</p>
+          <span class="text-slate-500 font-semibold uppercase text-[10px] tracking-wider">Queue &middot; Done</span>
+          <p id="rec-kpi-wait" class="font-display text-3xl font-bold text-slate-900 mt-1 crm-counter">—</p>
           <span id="rec-kpi-done" class="text-[11px] text-slate-500 font-medium mt-0.5 inline-block">Done / No-Show: 0 / 0</span>
         </div>
       </div>
@@ -198,20 +198,20 @@
 
   <!-- Mobile Bottom Quick-Nav -->
   <nav aria-label="Mobile Receptionist Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
-    <button type="button" onclick="document.querySelector('#btn-rec-walkin')?.click()" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Walk-in</button>
-    <button type="button" onclick="document.querySelector('#btn-rec-next-queue')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Next +1</button>
-    <button type="button" onclick="document.querySelector('#btn-rec-emergency')?.click()" class="py-2 rounded-xl bg-amber-600 text-white text-center font-bold">Priority</button>
+    <button type="button" data-rec-ui="walkin" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Walk-in</button>
+    <button type="button" data-rec-ui="next-queue" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Next +1</button>
+    <button type="button" data-rec-ui="emergency" class="py-2 rounded-xl bg-amber-600 text-white text-center font-bold">Priority</button>
     <a href="/tv" target="_blank" rel="noopener" class="py-2 rounded-xl bg-mint text-tealbrand text-center">TV Board</a>
   </nav>
 
-  <script src="/js/vendor/lucide.min.js"></script>
-  <script src="/js/core.js"></script>
-  <script src="data.js"></script>
-  <script src="api.js"></script>
-  <script src="security.js"></script>
-  <script src="automations.js"></script>
-  <script src="auth.js?v=mobile-accessibility-20261201"></script>
-  <script src="receptionist.js"></script>
-  <script src="pwa.js" defer></script>
+  <script src="/js/vendor/lucide.min.js?v=20261202-7"></script>
+  <script src="/js/core.js?v=20261202-7"></script>
+  <script src="data.js?v=20261202-7"></script>
+  <script src="api.js?v=20261202-7"></script>
+  <script src="security.js?v=20261202-7"></script>
+  <script src="automations.js?v=20261202-7"></script>
+  <script src="auth.js?v=20261202-7"></script>
+  <script src="receptionist.js?v=20261202-7"></script>
+  <script src="pwa.js?v=20261202-7" defer></script>
 </body>
 </html>

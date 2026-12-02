@@ -96,4 +96,4 @@ async function handleHttpRequest(req, res) {
   serveStaticAsset(req, res, pathname, searchParams);
 }
 
-module.exports = { handleHttpRequest };
+module.exports = { handleHttpRequest, resolveClientIp };

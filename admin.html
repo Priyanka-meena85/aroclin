@@ -35,13 +35,13 @@
       </div>
 
       <div class="flex items-center gap-2 text-xs font-semibold">
-        <button type="button" onclick="document.querySelector('[data-admin-tab=appointments]')?.click()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-admin-nav="appointments" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-calendar"></span> Bookings
         </button>
-        <button type="button" onclick="document.querySelector('[data-admin-tab=reports]')?.click()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-admin-nav="reports" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-file-text"></span> Analytics
         </button>
-        <button type="button" onclick="document.querySelector('[data-admin-tab=security]')?.click()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
+        <button type="button" data-admin-nav="security" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition">
           <span class="icon icon-shield"></span> Security Audit
         </button>
         <button type="button" id="portal-theme-toggle" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition text-xs font-semibold">Dark</button>
@@ -86,45 +86,45 @@
     <div id="admin-workspace-view" class="hidden space-y-6">
       <!-- Portal Sub-Tab Bar -->
       <div class="bg-white rounded-2xl border border-sky-100 p-1.5 shadow-xs flex items-center justify-between gap-1 overflow-x-auto">
-        <div class="flex items-center gap-1 overflow-x-auto">
-          <button type="button" data-admin-tab="dashboard" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition">
+        <div class="flex items-center gap-1 overflow-x-auto flex-nowrap">
+          <button type="button" data-admin-tab="dashboard" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition">
              Dashboard
           </button>
-          <button type="button" data-admin-tab="appointments" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="appointments" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Appointments
           </button>
-          <button type="button" data-admin-tab="patients" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="patients" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Patients Manager
           </button>
-          <button type="button" data-admin-tab="doctors" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="doctors" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Doctors Manager
           </button>
-          <button type="button" data-admin-tab="queue" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="queue" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Queue Controller
           </button>
-          <button type="button" data-admin-tab="followups" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="followups" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Follow-ups
           </button>
-          <button type="button" data-admin-tab="feedback" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="feedback" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Patient Feedback
           </button>
-          <button type="button" data-admin-tab="reports" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="reports" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Analytics
           </button>
-          <button type="button" data-admin-tab="payouts" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="payouts" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Payouts
           </button>
-          <button type="button" data-admin-tab="inventory" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="inventory" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Inventory
           </button>
-          <button type="button" data-admin-tab="roster" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="roster" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Shift Roster
           </button>
-          <button type="button" data-admin-tab="slots" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+          <button type="button" data-admin-tab="slots" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
              Slot Control
           </button>
-          <button type="button" data-admin-tab="security" class="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
-             Security &amp; Audit
+          <button type="button" data-admin-tab="security" class="shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+             Security &amp; Access
           </button>
         </div>
       </div>
@@ -133,10 +133,10 @@
       <div class="sticky top-16 z-30 bg-white/95 backdrop-blur rounded-2xl border border-sky-100 px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="font-bold text-tealbrand uppercase tracking-wider text-[10px]">Quick Executive Actions</span>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="window.CareWellAdmin?.openWalkinTokenModal()" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] transition shadow-xs">+ Walk-in Token</button>
-          <button type="button" onclick="document.querySelector('[data-admin-tab=queue]')?.click()" class="px-3 py-1.5 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 transition">Live Queue</button>
-          <button type="button" onclick="window.CareWellAdmin?.triggerBroadcast('All Tomorrow Patients')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100 transition">Broadcast Reminder</button>
-          <button type="button" onclick="window.CareWellAdmin?.exportAppointmentsCsv?.() || document.querySelector('[data-admin-tab=reports]')?.click()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition">Reports</button>
+          <button type="button" data-admin-ui="walkin" class="px-3 py-1.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] transition shadow-xs">+ Walk-in Token</button>
+          <button type="button" data-admin-nav="queue" class="px-3 py-1.5 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 transition">Live Queue</button>
+          <button type="button" data-admin-ui="broadcast" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100 transition">Broadcast Reminder</button>
+          <button type="button" data-admin-ui="export-csv" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition">Reports</button>
         </div>
       </div>
 
@@ -159,21 +159,21 @@
 
   <!-- Mobile Bottom Quick-Nav -->
   <nav aria-label="Mobile Admin Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
-    <button type="button" onclick="document.querySelector('[data-admin-tab=dashboard]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Overview</button>
-    <button type="button" onclick="document.querySelector('[data-admin-tab=appointments]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Bookings</button>
-    <button type="button" onclick="document.querySelector('[data-admin-tab=payouts]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Payouts</button>
-    <button type="button" onclick="window.CareWellAdmin?.openWalkinTokenModal()" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Walk-in</button>
+    <button type="button" data-admin-nav="dashboard" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Overview</button>
+    <button type="button" data-admin-nav="appointments" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Bookings</button>
+    <button type="button" data-admin-nav="payouts" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Payouts</button>
+    <button type="button" data-admin-ui="walkin" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Walk-in</button>
   </nav>
 
-  <script src="/js/vendor/lucide.min.js"></script>
-  <script src="/js/core.js"></script>
-  <script src="data.js"></script>
-  <script src="api.js"></script>
-  <script src="file-store.js"></script>
-  <script src="security.js"></script>
-  <script src="automations.js"></script>
-  <script src="auth.js?v=mobile-accessibility-20261201"></script>
-  <script src="admin.js"></script>
-  <script src="pwa.js" defer></script>
+  <script src="/js/vendor/lucide.min.js?v=20261202-7"></script>
+  <script src="/js/core.js?v=20261202-7"></script>
+  <script src="data.js?v=20261202-7"></script>
+  <script src="api.js?v=20261202-7"></script>
+  <script src="file-store.js?v=20261202-7"></script>
+  <script src="security.js?v=20261202-7"></script>
+  <script src="automations.js?v=20261202-7"></script>
+  <script src="auth.js?v=20261202-7"></script>
+  <script src="admin.js?v=20261202-7"></script>
+  <script src="pwa.js?v=20261202-7" defer></script>
 </body>
 </html>

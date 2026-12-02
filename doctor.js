@@ -8,7 +8,7 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
-  const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
+  const { escapeHtml, clearClientSession, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
 
   let activeDoctorId = "";
   let consultSeconds = 0;
@@ -70,6 +70,22 @@
 
   async function initDoctorApp() {
     bindAuth();
+    document.addEventListener("click", (ev) => {
+      const uiBtn = ev.target.closest("[data-doc-ui]");
+      if (uiBtn) {
+        const act = uiBtn.dataset.docUi;
+        if (act === "toggle-leave") window.CareWellDoctor.toggleLeave();
+        else if (act === "call-next") window.CareWellDoctor.callNextPatient();
+        else if (act === "mark-done") window.CareWellDoctor.markConsultDone();
+        else if (act === "view-history") window.CareWellDoctor.viewCurrentPatientHistory();
+        else if (act === "print-rx") window.CareWellDoctor.printCurrentRx();
+        return;
+      }
+      const modal = ev.target.closest("#doctor-modal-container");
+      if (!modal) return;
+      if (ev.target.closest("[data-close-doctor-modal]")) modal.innerHTML = "";
+      else if (ev.target.closest("[data-print-modal]")) window.print();
+    });
     try {
       const session = await window.CareWellApi.getSession();
       if (session.user.role !== "doctor" || !session.user.doctorId) throw new Error("Doctor access required.");
@@ -106,7 +122,7 @@
     $("#btn-doc-logout")?.addEventListener("click", () => {
       activeDoctorId = "";
       window.CareWellApi?.logout().catch(() => {});
-      localStorage.removeItem("carewell_doctor_auth_id");
+      clearClientSession?.();
       showLogin();
       showToast("Doctor logged out.");
     });
@@ -269,11 +285,28 @@
     refreshIcons();
   }
 
-  function showWorkspace() {
+  async function showWorkspace() {
     $("#doc-login-view")?.classList.add("hidden");
     $("#doc-workspace-view")?.classList.remove("hidden");
     $("#btn-doc-logout")?.classList.remove("hidden");
     $("#doc-active-badge")?.classList.remove("hidden");
+    try {
+      const wsRes = await fetch(`/api/doctor/${encodeURIComponent(activeDoctorId)}/workspace`, { credentials: "same-origin" });
+      if (wsRes.ok) {
+        const ws = await wsRes.json();
+        if (Array.isArray(ws.appointments)) {
+          writeJson("carewell_appointments", ws.appointments.map((a) => ({
+            ...a,
+            bookingId: a.id,
+            phone: a.patientPhone,
+            reason: a.problem
+          })));
+        }
+        if (ws.queue) {
+          writeJson("carewell_queue_state", { doctorId: activeDoctorId, current: ws.queue.currentToken || 1 });
+        }
+      }
+    } catch (_) {}
     renderDoctorData();
     renderDrugPills();
     startConsultTimer(false);
@@ -295,8 +328,8 @@
     $("#doc-room-tag").textContent = activeDoctorId === "vikram-shah" ? "OPD Room 2" : "OPD Room 1";
 
     // Queue & Active Patient
-    const qState = readJson("carewell_queue_state", { doctorId: activeDoctorId, current: 8, yourToken: 12 });
-    $("#doc-current-token-num").textContent = qState.current;
+    const qState = readJson("carewell_queue_state", { doctorId: activeDoctorId, current: 1 });
+    $("#doc-current-token-num").textContent = qState.current || 1;
 
     // Load upcoming waiting list for THIS doctor only
     const allAppointments = readJson("carewell_appointments", []);
@@ -316,8 +349,8 @@
               <span class="font-bold text-slate-800">Token ${escapeHtml(a.tokenNo || (qState.current + i + 1))}: ${escapeHtml(a.patientName)}</span>
               <span class="text-[11px] text-slate-500 block">${escapeHtml(a.reason || "OPD Checkup")}</span>
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] ${i === 0 ? "bg-tealbrand text-white font-bold" : "text-slate-500 font-mono"}">
-              ${i === 0 ? "Next" : escapeHtml(a.slot || "11:30 AM")}
+            <span class="px-2 py-0.5 rounded text-[11px] ${i === 0 ? "bg-tealbrand text-white font-bold" : "text-slate-500 font-mono"}">
+              ${i === 0 ? "Next" : escapeHtml(a.slot || "—")}
             </span>
           </div>
         `).join("");
@@ -325,39 +358,43 @@
     }
 
     // Set Active Patient In Room details
-    const activePatient = doctorAppointments[0] || {
-      patientName: "Ritu Sharma",
-      bookingId: "CW-2048",
-      age: 28,
-      phone: "9811111111",
-      reason: "Viral Fever, mild headache (3 days)"
-    };
-    $("#curr-pat-name").textContent = activePatient.patientName;
-    $("#curr-pat-id").textContent = activePatient.bookingId || "CW-2048";
-    $("#curr-pat-demographics").textContent = `${activePatient.age || 28} yrs · ${activePatient.phone ? `+91 ${activePatient.phone}` : ""}`;
-    $("#curr-pat-phone").textContent = activePatient.phone ? `+91 ${activePatient.phone}` : "+91 98111 11111";
-    $("#curr-pat-problem").textContent = activePatient.reason || "General OPD consultation";
-    if ($("#rx-doc-problem")) $("#rx-doc-problem").value = activePatient.reason || "General OPD consultation";
-    $("#rx-doc-patient-name").value = `${activePatient.patientName} (${activePatient.bookingId || "CW-2048"})`;
+    const activePatient = doctorAppointments[0] || null;
+    if (!activePatient) {
+      $("#curr-pat-name").textContent = "No patient in queue";
+      $("#curr-pat-id").textContent = "—";
+      $("#curr-pat-demographics").textContent = "—";
+      $("#curr-pat-phone").textContent = "—";
+      $("#curr-pat-problem").textContent = "—";
+      if ($("#rx-doc-problem")) $("#rx-doc-problem").value = "";
+      $("#rx-doc-patient-name").value = "";
+    } else {
+      $("#curr-pat-name").textContent = activePatient.patientName;
+      $("#curr-pat-id").textContent = activePatient.patientId || activePatient.bookingId || "—";
+      $("#curr-pat-demographics").textContent = `${activePatient.age ? `${activePatient.age} yrs` : "Age unrecorded"}`;
+      $("#curr-pat-phone").textContent = activePatient.phone ? `+91 ${activePatient.phone}` : "—";
+      $("#curr-pat-problem").textContent = activePatient.reason || "General OPD consultation";
+      if ($("#rx-doc-problem")) $("#rx-doc-problem").value = activePatient.reason || "";
+      $("#rx-doc-patient-name").value = `${activePatient.patientName} (${activePatient.patientId || activePatient.bookingId || ""})`;
+    }
     checkAllergyAndInteractions();
 
-    // Calculate this doctor's own personal earnings today
-    const seenCount = doctorAppointments.length || 8;
-    const personalEarnings = seenCount * (doctor.fee || 500);
+    // Calculate this doctor's own personal confirmed bookings
+    const seenCount = doctorAppointments.length;
+    const personalEarnings = seenCount * (doctor.fee || doctor.fees || 500);
     const dayStatsBox = document.querySelector("#doc-workspace-view .bg-mint .space-y-2");
     if (dayStatsBox) {
       dayStatsBox.innerHTML = `
         <div class="flex justify-between py-1 border-b border-sky-200/60 text-xs">
-          <span class="text-slate-600">My Patients Seen Today:</span>
+          <span class="text-slate-600">Confirmed Bookings:</span>
           <span class="font-bold text-slate-900">${seenCount} Patients</span>
         </div>
         <div class="flex justify-between py-1 border-b border-sky-200/60 text-xs">
-          <span class="text-slate-600">My Consultation Fee Earnings:</span>
+          <span class="text-slate-600">Estimated Consultation Fee:</span>
           <span class="font-bold text-tealbrand">₹${personalEarnings.toLocaleString("en-IN")}</span>
         </div>
         <div class="flex justify-between py-1 text-xs">
-          <span class="text-slate-600">My Average Consult Time:</span>
-          <span class="font-medium text-slate-900">7.5 mins</span>
+          <span class="text-slate-600">Current Queue Token:</span>
+          <span class="font-medium text-slate-900">#${qState.current || 1}</span>
         </div>
       `;
     }
@@ -373,13 +410,14 @@
   }
 
   function getActivePatientAllergies() {
-    const patId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
+    const patId = $("#curr-pat-id")?.textContent?.trim() || "";
+    if (!patId || patId === "—") return [];
     const patients = readJson("carewell_patients", []);
     const found = patients.find((p) => p.id === patId || p.bookingId === patId);
     if (found && Array.isArray(found.allergies) && found.allergies.length > 0) {
       return found.allergies;
     }
-    return ["Penicillin", "Sulfa"];
+    return [];
   }
 
   function checkAllergyAndInteractions() {
@@ -434,34 +472,39 @@
 
     const fullRxText = `${diagnosis ? `Diagnosis: ${diagnosis}\n\n` : ""}Medicines:\n${medicines}\n\nLab Tests: ${$("#rx-lab-tests")?.value || "None"}\nAdvice: ${advice}${$("#rx-doc-followup-date")?.value ? `\nFollow-up Date: ${$("#rx-doc-followup-date").value}` : ""}`;
     const vitals = {
-      bp: $("#rx-vitals-bp")?.value.trim() || "120/80 mmHg",
-      pulse: $("#rx-vitals-pulse")?.value.trim() || "76 bpm",
-      temp: $("#rx-vitals-temp")?.value.trim() || "98.6 °F",
-      spo2: $("#rx-vitals-spo2")?.value.trim() || "98%"
+      bp: $("#rx-vitals-bp")?.value.trim() || "",
+      pulse: $("#rx-vitals-pulse")?.value.trim() || "",
+      temp: $("#rx-vitals-temp")?.value.trim() || "",
+      spo2: $("#rx-vitals-spo2")?.value.trim() || ""
     };
 
     const rxList = readJson("carewell_prescriptions", []);
     const patientName = $("#curr-pat-name")?.textContent || "Patient";
-    const patientId = $("#curr-pat-id")?.textContent || "CW-2048";
+    const patientId = $("#curr-pat-id")?.textContent || "";
+    if (!patientId || patientId === "—") {
+      showToast("Select a valid patient from the queue before saving an Rx.");
+      return;
+    }
+    const medLines = medicines.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const labVal = $("#rx-lab-tests")?.value || "";
+    const labArr = labVal && labVal !== "None / Clinical Observation Only" ? [labVal] : [];
     let serverPrescription = null;
-    if (window.CareWellApi?.getToken()) {
-      try {
-        const response = await window.CareWellApi.createPrescription({
-          patientId,
-          patientName,
-          doctorId: activeDoctorId,
-          diagnosis,
-          vitals,
-          medicines,
-          labTests: $("#rx-lab-tests")?.value || "None",
-          notes: advice,
-          followupDate: $("#rx-doc-followup-date")?.value || ""
-        });
-        serverPrescription = response.prescription;
-      } catch (error) {
-        showToast(`Prescription could not be saved to the clinic server: ${error.message}`);
-        return;
-      }
+    try {
+      const response = await window.CareWellApi.createPrescription({
+        patientId,
+        patientName,
+        doctorId: activeDoctorId,
+        diagnosis,
+        vitals,
+        medicines: medLines,
+        labTests: labArr,
+        notes: advice,
+        followupDate: $("#rx-doc-followup-date")?.value || ""
+      });
+      serverPrescription = response.prescription;
+    } catch (error) {
+      showToast(`Prescription could not be saved to the clinic server: ${error.message}`);
+      return;
     }
     const rxId = serverPrescription?.id || `rx-${Date.now()}`;
     rxList.unshift({
@@ -513,9 +556,15 @@
 
   // Public Doctor Actions
   window.CareWellDoctor = {
-    callNextPatient() {
-      const qState = readJson("carewell_queue_state", { doctorId: activeDoctorId, current: 8, yourToken: 12 });
-      qState.current += 1;
+    async callNextPatient() {
+      const qState = readJson("carewell_queue_state", { doctorId: activeDoctorId, current: 1 });
+      qState.current = (Number(qState.current) || 0) + 1;
+      try {
+        if (activeDoctorId && window.CareWellApi?.callDoctorNextQueue) {
+          const res = await window.CareWellApi.callDoctorNextQueue(activeDoctorId);
+          if (res?.currentToken) qState.current = Number(res.currentToken);
+        }
+      } catch (_) {}
       writeJson("carewell_queue_state", qState);
       window.CareWellApi?.syncQueue({ doctorId: activeDoctorId, currentToken: qState.current }).catch(() => {});
       const doc = CareWellData.doctors.find((d) => d.id === activeDoctorId) || CareWellData.doctors[0];
@@ -531,40 +580,56 @@
       renderDoctorData();
     },
 
-    markConsultDone() {
-      const patientId = $("#curr-pat-id")?.textContent?.trim() || "CW-2048";
+    async markConsultDone() {
+      const patientId = $("#curr-pat-id")?.textContent?.trim() || "";
       const appointments = readJson("carewell_appointments", []);
-      const appointment = appointments.find((item) => item.patientId === patientId && !["done", "cancelled", "noshow"].includes(item.status));
-      if (appointment) {
-        appointment.status = "done";
-        appointment.completedAt = new Date().toISOString();
-        writeJson("carewell_appointments", appointments);
+      const appointment = appointments.find((item) => (
+        (patientId && (item.patientId === patientId || item.bookingId === patientId || item.id === patientId))
+        && !["done", "cancelled", "noshow"].includes(item.status)
+      )) || appointments.find((item) => item.doctorId === activeDoctorId && !["done", "cancelled", "noshow"].includes(item.status));
+
+      if (!appointment) {
+        showToast("No active consultation found in queue.");
+        return;
       }
-      const patient = {
-        id: appointment?.id || `visit-${patientId}-${Date.now()}`,
-        patientId,
-        patientName: $("#curr-pat-name")?.textContent || "Patient",
-        phone: $("#curr-pat-phone")?.textContent?.replace(/\D/g, "") || "9811111111"
-      };
-      if (window.CareWellAutomation) window.CareWellAutomation.scheduleReviewRequest(patient);
-      showToast("Consultation marked complete. A neutral feedback request is scheduled for 30 minutes later.");
-      window.CareWellDoctor.callNextPatient();
+      try {
+        await window.CareWellApi?.updateAppointmentStatus?.(appointment.id, { status: "done" });
+      } catch (err) {
+        showToast(err?.message || "Could not update appointment on server.");
+      }
+      appointment.status = "done";
+      appointment.completedAt = new Date().toISOString();
+      writeJson("carewell_appointments", appointments);
+
+      const phone = ($("#curr-pat-phone")?.textContent || appointment.phone || appointment.patientPhone || "").replace(/\D/g, "");
+      if (window.CareWellAutomation && phone.length === 10) {
+        window.CareWellAutomation.scheduleReviewRequest({
+          id: appointment.id,
+          patientId: appointment.patientId || patientId,
+          patientName: $("#curr-pat-name")?.textContent || appointment.patientName || "Patient",
+          phone
+        });
+      }
+      showToast("Consultation marked complete.");
+      await window.CareWellDoctor.callNextPatient();
     },
 
     viewCurrentPatientHistory() {
       const modal = $("#doctor-modal-container");
       if (!modal) return;
-      const visits = readJson("carewell_visits", []).filter((v) => v.patientId === "CW-2048");
-      const reports = readJson("carewell_reports", []).filter((r) => r.patientId === "CW-2048");
+      const patientId = $("#curr-pat-id")?.textContent?.trim() || "";
+      const patName = $("#curr-pat-name")?.textContent?.trim() || "Patient";
+      const visits = readJson("carewell_visits", []).filter((v) => !patientId || v.patientId === patientId);
+      const reports = readJson("carewell_reports", []).filter((r) => !patientId || r.patientId === patientId);
       modal.innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div class="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg p-6 sm:p-7">
             <div class="flex items-center justify-between border-b border-sky-100 pb-3">
               <div>
-                <h3 class="font-display text-lg font-bold text-slate-900">Patient Clinical History (CW-2048)</h3>
+                <h3 class="font-display text-lg font-bold text-slate-900">Patient Clinical History (${escapeHtml(patName)}${patientId ? ` · ${escapeHtml(patientId)}` : ""})</h3>
                 <p class="text-xs text-slate-500">Previous OPD visits and lab diagnostics</p>
               </div>
-              <button type="button" onclick="document.querySelector('#doctor-modal-container').innerHTML=''" class="h-9 w-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100">×</button>
+              <button type="button" data-close-doctor-modal class="h-9 w-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100">×</button>
             </div>
             <div class="mt-4 space-y-4 text-xs max-h-[60vh] overflow-y-auto">
               <div>
@@ -582,54 +647,36 @@
             </div>
           </div>
         </div>`;
+      modal.querySelector("[data-close-doctor-modal]")?.addEventListener("click", () => { modal.innerHTML = ""; });
     },
 
-    toggleLeave() {
-      const dateInput = $("#doc-leave-date");
-      const targetDate = (dateInput && dateInput.value) || new Date(Date.now() + 86400000).toISOString().split("T")[0];
-      if (dateInput && !dateInput.value) dateInput.value = targetDate;
-      const blocks = readJson("carewell_blocks", []);
-      const idx = blocks.findIndex((b) => b.doctorId === activeDoctorId && b.date === targetDate);
-      if (idx >= 0) {
-        blocks.splice(idx, 1);
-        showToast(`Leave cancelled for ${targetDate}. Slots open!`);
-      } else {
-        blocks.push({ doctorId: activeDoctorId, date: targetDate, slot: "" });
-        const affected = readJson("carewell_appointments", []).filter((a) => a.doctorId === activeDoctorId && a.date === targetDate && a.status !== "cancelled");
-        const outbox = readJson("carewell_outbox", []);
-        affected.forEach((a) => {
-          outbox.unshift({
-            id: `out-${Date.now()}-${a.id}`,
-            phone: a.phone,
-            patient: a.patientName,
-            kind: "Smart Leave Alert",
-            text: `The doctor is unavailable on ${targetDate}. Please reschedule your appointment.`,
-            status: "Delivered",
-            createdAt: new Date().toISOString()
-          });
-        });
-        writeJson("carewell_outbox", outbox);
-        showToast(`Leave set for ${targetDate}! ${affected.length} patient(s) notified on WhatsApp.`);
+    async toggleLeave() {
+      if (!activeDoctorId) return;
+      try {
+        const res = await window.CareWellApi?.setDoctorLeave?.(activeDoctorId);
+        const doc = CareWellData.doctors.find((d) => d.id === activeDoctorId);
+        if (doc && typeof res?.isOnLeave === "boolean") doc.isOnLeave = res.isOnLeave;
+        showToast(res?.message || "OPD leave status updated.");
+      } catch (err) {
+        showToast(err?.message || "Could not update leave status.");
       }
-      writeJson("carewell_blocks", blocks);
       renderDoctorData();
     },
 
     printCurrentRx() {
       const doctor = CareWellData.doctors.find((d) => d.id === activeDoctorId) || CareWellData.doctors[0];
-      const regMap = { "ananya-rao": "MMC-2016-48921", "vikram-shah": "MMC-2012-31044" };
-      const regNo = doctor.regNo || regMap[doctor.id] || "MMC-2018-55210";
+      const regNo = doctor.regNo || "Verified Clinic Practitioner";
       const patName = $("#curr-pat-name")?.textContent || "Patient";
-      const patId = $("#curr-pat-id")?.textContent || "CW-2048";
-      const problem = $("#rx-doc-problem")?.value || $("#curr-pat-problem")?.textContent || "OPD Consultation";
-      const diagnosis = $("#rx-doc-diagnosis")?.value || "Clinical Assessment";
-      const meds = $("#rx-doc-medicines")?.value.trim() || "1. Tab Paracetamol 650mg SOS";
-      const advice = $("#rx-doc-advice")?.value.trim() || "Plenty of fluids. Review if symptoms persist.";
-      const followUp = $("#rx-doc-followup-date")?.value || "After 3 days";
-      const bp = $("#rx-vitals-bp")?.value || "120/80 mmHg";
-      const pulse = $("#rx-vitals-pulse")?.value || "76 bpm";
-      const temp = $("#rx-vitals-temp")?.value || "98.6 °F";
-      const spo2 = $("#rx-vitals-spo2")?.value || "98%";
+      const patId = $("#curr-pat-id")?.textContent || "—";
+      const problem = $("#rx-doc-problem")?.value.trim() || $("#curr-pat-problem")?.textContent?.trim() || "OPD Consultation";
+      const diagnosis = $("#rx-doc-diagnosis")?.value.trim() || "Clinical Assessment";
+      const meds = $("#rx-doc-medicines")?.value.trim() || "No medicines entered";
+      const advice = $("#rx-doc-advice")?.value.trim() || "—";
+      const followUp = $("#rx-doc-followup-date")?.value || "As advised";
+      const bp = $("#rx-vitals-bp")?.value.trim() || "—";
+      const pulse = $("#rx-vitals-pulse")?.value.trim() || "—";
+      const temp = $("#rx-vitals-temp")?.value.trim() || "—";
+      const spo2 = $("#rx-vitals-spo2")?.value.trim() || "—";
       const lab = $("#rx-lab-tests")?.value || "None";
 
       const modal = $("#doctor-modal-container");
@@ -689,8 +736,8 @@
             </div>
 
             <div class="mt-5 flex justify-end gap-2 print:hidden">
-              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print Rx</button>
-              <button type="button" onclick="document.querySelector('#doctor-modal-container').innerHTML=''" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
+              <button type="button" data-print-modal class="px-4 py-2 rounded-xl bg-tealbrand text-white text-xs font-semibold hover:bg-[#083D54]">Print Rx</button>
+              <button type="button" data-close-doctor-modal class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Close</button>
             </div>
           </div>
         </div>`;
@@ -704,7 +751,7 @@
       clearTimeout(idleTimer);
       if (activeDoctorId) {
         idleTimer = setTimeout(() => {
-          localStorage.removeItem("carewell_doctor_auth_id");
+          clearClientSession?.();
           showToast("Auto-logged out after 5 min inactivity for patient privacy.");
           showLogin();
         }, 5 * 60 * 1000);

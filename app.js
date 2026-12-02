@@ -265,26 +265,53 @@ function renderClinicStatus() {
   const today = toISODate(new Date());
   const status = $("#clinic-status");
   const copy = $("#next-slot-copy");
+  if (!status || !copy) return;
   if (isClosed(today)) {
     status.textContent = "Closed on Sunday";
     const next = nextOpenDate(addDays(today, 1));
-    copy.textContent = `The clinic reopens on ${formatDate(next)} at ${formatSlot(CareWellData.clinic.slots[0])}.`;
+    copy.textContent = `The clinic reopens on ${formatDate(next)}. Select a doctor below to check live slots.`;
     return;
   }
-  const future = CareWellData.clinic.slots.filter((slot) => !isPastSlot(today, slot));
-  if (!future.length) {
-    status.textContent = "Today's clinic hours have ended";
-    const next = nextOpenDate(addDays(today, 1));
-    copy.textContent = `The next available clinic hours begin on ${formatDate(next)} at ${formatSlot(CareWellData.clinic.slots[0])}.`;
+  const sampleDoctor = CareWellData.doctors[0];
+  if (!sampleDoctor) {
+    status.textContent = "Clinic is open";
+    copy.textContent = "Select a doctor and date to view live OPD availability.";
     return;
   }
   status.textContent = "Clinic is open";
-  const sampleDoctor = CareWellData.doctors[0];
-  const taken = takenSlots(sampleDoctor.id, today);
-  const openSlot = future.find((slot) => !taken.has(slot));
-  copy.textContent = openSlot
-    ? `${sampleDoctor.name} has a slot available today at ${formatSlot(openSlot)}.`
-    : "Some slots are booked today. Please check the doctor card for other available times.";
+  copy.textContent = `Checking live OPD slots for ${sampleDoctor.name}...`;
+  fetch(`/api/doctors/${encodeURIComponent(sampleDoctor.id)}/slots?date=${encodeURIComponent(today)}`, { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.slots)) {
+        copy.textContent = `${sampleDoctor.name} OPD (${sampleDoctor.timing || "Mon–Sat"}) — open live booking to view slots.`;
+        return;
+      }
+      if (data.isOnLeave) {
+        copy.textContent = `${sampleDoctor.name} is currently on OPD leave. Other clinic doctors remain open.`;
+        return;
+      }
+      if (data.isClosedDay) {
+        status.textContent = "OPD closed today";
+        copy.textContent = `Check another date or specialist below for upcoming OPD slots.`;
+        return;
+      }
+      const openSlots = data.slots.filter((item) => item.isAvailable && !isPastSlot(today, item.slot));
+      if (openSlots.length > 0) {
+        copy.textContent = `${sampleDoctor.name} has a slot available today at ${formatSlot(openSlots[0].slot)}.`;
+      } else {
+        const anyFutureToday = data.slots.some((item) => !isPastSlot(today, item.slot));
+        if (!anyFutureToday) {
+          status.textContent = "Today's morning/OPD window ended";
+          copy.textContent = `Check tomorrow or another specialist for the next open slot.`;
+        } else {
+          copy.textContent = "Today's slots for this doctor are filled. Check tomorrow or choose another doctor.";
+        }
+      }
+    })
+    .catch(() => {
+      copy.textContent = `${sampleDoctor.name} OPD — choose a doctor and date to view available slots.`;
+    });
 }
 
 function renderServices() {
@@ -387,12 +414,17 @@ function renderDoctors() {
     empty.classList.toggle("hidden", list.length > 0);
   }
   $("#doctor-grid").innerHTML = list.map((doctor) => {
+    const onLeave = Boolean(doctor.isOnLeave);
     const todayIso = toISODate(new Date());
-    const availToday = typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true;
-    const nextSlotText = availToday ? "Next: Today 11:30 AM" : "Next: Tomorrow 10:00 AM";
-    const availBadge = availToday
-      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-tealbrand"></span> ${nextSlotText}</span>`
-      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${nextSlotText}</span>`;
+    const availToday = !onLeave && (typeof hasOpenSeat === "function" ? hasOpenSeat(doctor, todayIso) : true);
+    const timingHint = onLeave
+      ? "Currently on leave"
+      : (doctor.timing || (availToday ? "Live OPD Slots Open" : "See Live Schedule"));
+    const availBadge = onLeave
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(timingHint)}</span>`
+      : availToday
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mint text-tealbrand border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-tealbrand"></span> ${escapeHtml(timingHint)}</span>`
+        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(timingHint)}</span>`;
     return `
     <article class="ux-card-hover flex h-full flex-col rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
       <div class="flex items-start justify-between gap-3">
@@ -690,7 +722,7 @@ function renderFooter() {
     ? '<img src="/assets/aroclin-mark.png" alt="" class="h-8 w-8 object-contain" decoding="async">'
     : '<span class="icon icon-heart text-tealbrand"></span>';
   $("#site-footer").innerHTML = `
-    <!-- Top Security & Trust Assurance Banner -->
+    <!-- Medical Privacy & Role Access Banner -->
     <div class="mb-12 pb-8 border-b border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex items-start sm:items-center gap-3.5">
         <span class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-xl shrink-0">
@@ -698,20 +730,17 @@ function renderFooter() {
         </span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h4 class="font-display text-lg font-bold text-white">20-Point Security & Medical Privacy Shield</h4>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wider">
-              20/20 PASSED (100%)
-            </span>
+            <h4 class="font-display text-lg font-bold text-white">Role-Scoped Clinic Access &amp; Privacy</h4>
           </div>
           <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-            Zero BOLA/IDOR Data Leakage · SQL Parameterization · Rate Limiting · End-to-End Encrypted Prescriptions & Lab Records
+            HTTP-only signed sessions · CSRF-protected mutations · Patient-scoped prescriptions &amp; diagnostic reports
           </p>
         </div>
       </div>
-      <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 font-bold text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0">
+      <a href="/login" class="px-5 py-2.5 rounded-xl bg-white text-tealbrand hover:bg-sky-50 font-bold text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0">
         <span class="icon icon-shield"></span>
-        <span>View 20-Point Security Report</span>
-      </button>
+        <span>Portal Sign In</span>
+      </a>
     </div>
 
     <!-- 5-Column Main Footer Grid -->
@@ -812,10 +841,6 @@ function renderFooter() {
         <p class="text-tealbrand">Medical Disclaimer: Clinical records, vitals and digital prescriptions are strictly encrypted under patient-only access controls.</p>
       </div>
       <div class="flex flex-wrap items-center gap-4 text-sky-200">
-        <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="hover:text-white transition underline font-medium">
-          20-Point Security Audit Report
-        </button>
-        <span>·</span>
         <a href="/privacy" class="hover:text-white transition">Privacy Policy</a>
         <span>·</span>
         <a href="/terms" class="hover:text-white transition">Terms of Service</a>
@@ -852,6 +877,8 @@ function updateDoctorMeta() {
     : "Doctor select karte hi fee yahan dikhegi.";
 }
 
+let _slotFetchSeq = 0;
+
 function renderSlots() {
   const date = $("#patient-date").value;
   const doctorId = $("#patient-doctor").value;
@@ -873,38 +900,87 @@ function renderSlots() {
     return;
   }
 
-  const available = CareWellData.clinic.slots.filter((slot) => !isPastSlot(date, slot));
-  if (!available.length) {
-    grid.innerHTML = "";
-    state.selectedSlot = "";
-    empty.textContent = messages.dayOver;
-    empty.classList.remove("hidden");
-    return;
-  }
-  if (!available.includes(state.selectedSlot) || seatsLeft(doctorId, date, state.selectedSlot, state.rescheduleId) <= 0) {
-    state.selectedSlot = "";
-  }
-  empty.classList.add("hidden");
   renderDateChips();
+  const reqId = ++_slotFetchSeq;
+  grid.innerHTML = "";
+  empty.textContent = "Loading live doctor schedule slots...";
+  empty.classList.remove("hidden");
 
-  const groups = [
-    ["Subah", available.filter((slot) => Number(slot.slice(0, 2)) < 13)],
-    ["Shaam", available.filter((slot) => Number(slot.slice(0, 2)) >= 13)]
-  ];
-  grid.innerHTML = groups.filter(([, slots]) => slots.length).map(([label, slots]) => `
-    <div>
-      <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</p>
-      <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        ${slots.map((slot) => {
-          const left = seatsLeft(doctorId, date, slot, state.rescheduleId);
-          const full = left <= 0;
-          const tone = full ? "is-full" : left <= 2 ? "is-low" : "is-open";
-          const note = full ? "Full" : left <= 2 ? `${left} Slot${left === 1 ? "" : "s"} Left` : "Available";
-          const selected = slot === state.selectedSlot;
-          return `<button type="button" class="slot-btn ${tone} ${selected ? "is-selected" : ""}" data-slot="${slot}" ${full ? "disabled" : ""}>${formatSlot(slot)}<span class="mt-0.5 block text-[10px] font-medium">${note}</span></button>`;
-        }).join("")}
-      </div>
-    </div>`).join("");
+  fetch(`/api/doctors/${encodeURIComponent(doctorId)}/slots?date=${encodeURIComponent(date)}`, { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to load slots"))))
+    .then((data) => {
+      if (reqId !== _slotFetchSeq) return;
+      if (data.isOnLeave) {
+        grid.innerHTML = "";
+        state.selectedSlot = "";
+        empty.textContent = "Selected doctor is currently on leave. Please pick another doctor.";
+        empty.classList.remove("hidden");
+        return;
+      }
+      const visible = (Array.isArray(data.slots) ? data.slots : []).filter((s) => !isPastSlot(date, s.slot));
+      if (data.isClosedDay || !visible.length) {
+        grid.innerHTML = "";
+        state.selectedSlot = "";
+        empty.textContent = data.isClosedDay ? messages.closed : messages.dayOver;
+        empty.classList.remove("hidden");
+        return;
+      }
+      const matchingSelected = visible.find((s) => s.slot === state.selectedSlot);
+      if (!matchingSelected || !matchingSelected.isAvailable) {
+        state.selectedSlot = "";
+      }
+      empty.classList.add("hidden");
+      const groups = [
+        ["Subah", visible.filter((item) => Number(item.slot.slice(0, 2)) < 13)],
+        ["Shaam", visible.filter((item) => Number(item.slot.slice(0, 2)) >= 13)]
+      ];
+      grid.innerHTML = groups.filter(([, slots]) => slots.length).map(([label, slots]) => `
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</p>
+          <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            ${slots.map((item) => {
+              const full = !item.isAvailable;
+              const tone = full ? "is-full" : "is-open";
+              const note = full ? "Full" : "Available";
+              const selected = item.slot === state.selectedSlot;
+              return `<button type="button" class="slot-btn ${tone} ${selected ? "is-selected" : ""}" data-slot="${escapeHtml(item.slot)}" ${full ? "disabled" : ""}>${formatSlot(item.slot)}<span class="mt-0.5 block text-[10px] font-medium">${note}</span></button>`;
+            }).join("")}
+          </div>
+        </div>`).join("");
+    })
+    .catch(() => {
+      if (reqId !== _slotFetchSeq) return;
+      const available = CareWellData.clinic.slots.filter((slot) => !isPastSlot(date, slot));
+      if (!available.length) {
+        grid.innerHTML = "";
+        state.selectedSlot = "";
+        empty.textContent = messages.dayOver;
+        empty.classList.remove("hidden");
+        return;
+      }
+      if (!available.includes(state.selectedSlot) || seatsLeft(doctorId, date, state.selectedSlot, state.rescheduleId) <= 0) {
+        state.selectedSlot = "";
+      }
+      empty.classList.add("hidden");
+      const groups = [
+        ["Subah", available.filter((slot) => Number(slot.slice(0, 2)) < 13)],
+        ["Shaam", available.filter((slot) => Number(slot.slice(0, 2)) >= 13)]
+      ];
+      grid.innerHTML = groups.filter(([, slots]) => slots.length).map(([label, slots]) => `
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</p>
+          <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            ${slots.map((slot) => {
+              const left = seatsLeft(doctorId, date, slot, state.rescheduleId);
+              const full = left <= 0;
+              const tone = full ? "is-full" : left <= 2 ? "is-low" : "is-open";
+              const note = full ? "Full" : left <= 2 ? `${left} Slot${left === 1 ? "" : "s"} Left` : "Available";
+              const selected = slot === state.selectedSlot;
+              return `<button type="button" class="slot-btn ${tone} ${selected ? "is-selected" : ""}" data-slot="${slot}" ${full ? "disabled" : ""}>${formatSlot(slot)}<span class="mt-0.5 block text-[10px] font-medium">${note}</span></button>`;
+            }).join("")}
+          </div>
+        </div>`).join("");
+    });
 }
 
 function renderDateChips() {
@@ -1835,6 +1911,49 @@ function renderOwnerStories() {
   `).join("");
 }
 
+async function hydratePublicLiveState() {
+  try {
+    const [docsRes, qRes] = await Promise.all([
+      fetch("/api/doctors", { cache: "no-store" }),
+      fetch("/api/queue-sync", { cache: "no-store" })
+    ]);
+    if (docsRes.ok) {
+      const serverDoctors = await docsRes.json();
+      if (Array.isArray(serverDoctors) && serverDoctors.length > 0) {
+        const localById = new Map(CareWellData.doctors.map((d) => [d.id, d]));
+        CareWellData.doctors = serverDoctors.map((sd) => {
+          const existing = localById.get(sd.id) || {};
+          return {
+            ...existing,
+            ...sd,
+            fee: Number(sd.fee ?? sd.fees ?? existing.fee ?? 500),
+            fees: Number(sd.fees ?? sd.fee ?? existing.fee ?? 500),
+            qualifications: sd.qualifications || existing.qualifications || "MBBS",
+            location: sd.location || existing.location || "Camp, Pune",
+            experienceYears: sd.experienceYears ?? existing.experienceYears ?? 5,
+            bio: sd.bio || existing.bio || `${sd.specialty || "OPD"} specialist consultation.`,
+            gender: sd.gender || existing.gender || "Female"
+          };
+        });
+        renderHero();
+        renderFilters();
+        renderDoctors();
+        const prevSelected = $("#patient-doctor")?.value || "";
+        fillDoctorSelect(prevSelected);
+        renderClinicStatus();
+      }
+    }
+    if (qRes.ok) {
+      const qData = await qRes.json();
+      const token = Number(qData?.queueState?.currentToken || 0);
+      const strip = $("#hero-urgency-strip");
+      if (strip && token > 0) {
+        strip.textContent = `Clinic OPD Mon–Sat · Currently serving token #${token} · Instant digital booking`;
+      }
+    }
+  } catch (_) {}
+}
+
 function init() {
   seedAppointments();
   renderNav();
@@ -1856,6 +1975,7 @@ function init() {
   bindEvents();
   refreshIcons();
   initMotionAnd3D();
+  hydratePublicLiveState();
 }
 
 function initMotionAnd3D() {

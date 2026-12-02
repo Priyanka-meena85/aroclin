@@ -8,10 +8,47 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
-  const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
+  const { escapeHtml, clearClientSession, readJson, writeJson, showToast, refreshIcons, toISODate } = window.CareWellCore;
 
   let currentTab = "dashboard";
   let isAdminLoggedIn = false;
+  let adminDashboardState = null;
+  let liveQueueState = null;
+
+  async function hydrateAdminData() {
+    try {
+      const [dashRes, qRes] = await Promise.all([
+        fetch("/api/admin/dashboard", { credentials: "same-origin", cache: "no-store" }),
+        fetch("/api/queue-sync", { credentials: "same-origin", cache: "no-store" })
+      ]);
+      if (dashRes.ok) {
+        const data = await dashRes.json();
+        adminDashboardState = data;
+        if (Array.isArray(data.appointments)) {
+          writeJson("carewell_appointments", data.appointments.map((a) => ({
+            ...a,
+            bookingId: a.bookingId || a.id,
+            phone: a.phone || a.patientPhone,
+            reason: a.reason || a.problem
+          })));
+        }
+        if (data.ops) {
+          if (Array.isArray(data.ops.inventory) && data.ops.inventory.length) writeJson("carewell_inventory", data.ops.inventory);
+          if (data.ops.shiftRoster && Object.keys(data.ops.shiftRoster).length) writeJson("carewell_shift_roster", data.ops.shiftRoster);
+          if (Array.isArray(data.ops.healthCamps) && data.ops.healthCamps.length) writeJson("carewell_health_camps", data.ops.healthCamps);
+          if (Array.isArray(data.ops.followups) && data.ops.followups.length) writeJson("carewell_followups", data.ops.followups);
+        }
+      }
+      if (qRes.ok) {
+        const qData = await qRes.json();
+        if (qData?.queueState) liveQueueState = qData.queueState;
+      }
+      if (isAdminLoggedIn) {
+        renderTabContent();
+        refreshIcons();
+      }
+    } catch (_) {}
+  }
 
   async function initAdmin() {
     bindAuth();
@@ -29,6 +66,10 @@
       const password = $("#admin-password")?.value || "";
       try {
         await window.CareWellApi.loginAdmin(username, password);
+        localStorage.removeItem("carewell_receptionist_auth");
+        localStorage.removeItem("carewell_doctor_auth_id");
+        localStorage.removeItem("carewell_patient_auth");
+        localStorage.removeItem("carewell_active_patient_user");
         localStorage.setItem("carewell_admin_auth", "true");
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         isAdminLoggedIn = true;
@@ -38,8 +79,9 @@
 
     $("#btn-admin-logout")?.addEventListener("click", () => {
       isAdminLoggedIn = false;
+      adminDashboardState = null;
       window.CareWellApi?.logout().catch(() => {});
-      localStorage.removeItem("carewell_admin_auth");
+      clearClientSession?.();
       showLogin();
       showToast("Logged out successfully.");
     });
@@ -58,18 +100,37 @@
     $("#btn-admin-logout")?.classList.remove("hidden");
     bindTabs();
     renderTabContent();
+    hydrateAdminData();
     refreshIcons();
   }
 
   function bindTabs() {
+    if (!document.body.dataset.adminNavBound) {
+      document.body.dataset.adminNavBound = "true";
+      document.addEventListener("click", (ev) => {
+        const navBtn = ev.target.closest("[data-admin-nav]");
+        if (navBtn) {
+          document.querySelector(`[data-admin-tab="${navBtn.dataset.adminNav}"]`)?.click();
+          return;
+        }
+        const uiBtn = ev.target.closest("[data-admin-ui]");
+        if (!uiBtn) return;
+        const key = uiBtn.dataset.adminUi;
+        if (key === "walkin") window.CareWellAdmin?.openWalkinTokenModal();
+        else if (key === "broadcast") window.CareWellAdmin?.triggerBroadcast("All Tomorrow Patients");
+        else if (key === "export-csv") window.CareWellAdmin?.exportAppointmentsCsv?.() || document.querySelector("[data-admin-tab=reports]")?.click();
+      });
+    }
     $$("[data-admin-tab]").forEach((btn) => {
+      if (btn.dataset.tabBound === "true") return;
+      btn.dataset.tabBound = "true";
       btn.addEventListener("click", () => {
         currentTab = btn.dataset.adminTab;
         $$("[data-admin-tab]").forEach((b) => {
           const isActive = b.dataset.adminTab === currentTab;
           b.className = isActive
-            ? "px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition-all duration-200 -translate-y-0.5 shadow-xs"
-            : "px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-mint transition-all duration-200";
+            ? "shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl bg-tealbrand text-white transition-all duration-200 -translate-y-0.5 shadow-xs"
+            : "shrink-0 whitespace-nowrap min-h-11 px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-700 hover:bg-mint transition-all duration-200";
         });
         renderTabContent();
       });
@@ -100,20 +161,29 @@
     const container = $("#admin-tab-content");
     if (!container) return;
 
-    const appointments = readJson("carewell_appointments", []);
-    const confirmedCount = appointments.filter((a) => a.status === "confirmed" || a.status === "booked" || a.status === "checked-in").length;
-    const doneCount = appointments.filter((a) => a.status === "done").length;
-    const noShowCount = appointments.filter((a) => a.status === "noshow").length;
-    const cancelledCount = appointments.filter((a) => a.status === "cancelled").length;
+    const appointments = Array.isArray(adminDashboardState?.appointments)
+      ? adminDashboardState.appointments
+      : readJson("carewell_appointments", []);
+    const todayIso = toISODate(new Date());
+    const todayAppts = appointments.filter((a) => !a.date || a.date === todayIso);
+    const confirmedCount = todayAppts.filter((a) => a.status === "confirmed" || a.status === "booked" || a.status === "checked-in").length;
+    const doneCount = todayAppts.filter((a) => a.status === "done").length;
+    const noShowCount = todayAppts.filter((a) => a.status === "noshow").length;
+    const cancelledCount = todayAppts.filter((a) => a.status === "cancelled").length;
     const totalToday = confirmedCount + doneCount + noShowCount;
 
-    const liveTodayRevenue = appointments
-      .filter((a) => a.status !== "cancelled" && a.status !== "noshow")
+    const liveTodayRevenue = adminDashboardState?.todayRevenue ?? todayAppts
+      .filter((a) => a.status !== "cancelled" && a.status !== "noshow" && (a.paymentStatus === "paid" || a.paymentMode === "UPI"))
       .reduce((sum, a) => {
         const doc = CareWellData.doctors.find((d) => d.id === a.doctorId);
-        return sum + (doc ? doc.fee : 500);
+        return sum + Number(a.paidAmount ?? (doc ? doc.fee : 0));
       }, 0);
-    const liveMonthlyProj = liveTodayRevenue * 26;
+    const liveTotalRevenue = adminDashboardState?.monthlyRevenue ?? appointments
+      .filter((a) => a.status !== "cancelled" && a.status !== "noshow" && (a.paymentStatus === "paid" || a.paymentMode === "UPI"))
+      .reduce((sum, a) => {
+        const doc = CareWellData.doctors.find((d) => d.id === a.doctorId);
+        return sum + Number(a.paidAmount ?? (doc ? doc.fee : 0));
+      }, 0);
     const noShowPct = totalToday > 0 ? Math.round((noShowCount / totalToday) * 100) : 0;
 
     // 1. DASHBOARD
@@ -126,21 +196,39 @@
       const s2 = pConf + pDone;
       const s3 = pConf + pDone + pNoShow;
 
-      const sparkDays = [
-        { day: "Mon", val: 68 },
-        { day: "Tue", val: 82 },
-        { day: "Wed", val: 74 },
-        { day: "Thu", val: 90 },
-        { day: "Fri", val: 64 },
-        { day: "Sat", val: 96, peak: true },
-        { day: "Sun", val: 25 }
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const last7Counts = Array.from({ length: 7 }, (_, offset) => {
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - offset));
+        const iso = toISODate(d);
+        const cnt = appointments.filter((a) => a.date === iso && a.status !== "cancelled").length;
+        return { day: dayNames[d.getDay()], cnt };
+      });
+      const maxDayCnt = Math.max(1, ...last7Counts.map((x) => x.cnt));
+      const sparkDays = last7Counts.map((x) => ({
+        day: x.day,
+        cnt: x.cnt,
+        val: x.cnt > 0 ? Math.max(18, Math.round((x.cnt / maxDayCnt) * 100)) : 8,
+        peak: x.cnt > 0 && x.cnt === maxDayCnt
+      }));
+
+      const slotWindows = [
+        { label: "9-11 AM", match: (s) => /^09:|^10:/.test(String(s || "")) },
+        { label: "11-1 PM", match: (s) => /^11:|^12:/.test(String(s || "")) },
+        { label: "4-6 PM", match: (s) => /^16:|^17:/.test(String(s || "")) },
+        { label: "6-8 PM", match: (s) => /^18:|^19:/.test(String(s || "")) }
       ];
-      const heatRows = [
-        { slot: "9-11 AM", vals: [95, 85, 80, 75, 88, 92] },
-        { slot: "11-1 PM", vals: [70, 65, 60, 72, 68, 85] },
-        { slot: "4-6 PM", vals: [80, 78, 70, 82, 76, 90] },
-        { slot: "6-8 PM", vals: [55, 50, 48, 60, 65, 78] }
-      ];
+      const heatRows = slotWindows.map((win) => ({
+        slot: win.label,
+        vals: [1, 2, 3, 4, 5, 6].map((wd) => {
+          const cnt = appointments.filter((a) => {
+            if (!a.date || a.status === "cancelled") return false;
+            const dt = new Date(`${a.date}T00:00:00`);
+            return dt.getDay() === wd && win.match(a.slot);
+          }).length;
+          return Math.min(100, cnt * 25);
+        })
+      }));
 
       container.innerHTML = `
         <div class="space-y-6">
@@ -181,24 +269,23 @@
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 100ms">
-              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Live no-show rate</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's no-show rate</span>
               <div class="flex items-baseline gap-2 mt-1">
                 <span class="metric-value text-3xl font-display font-bold text-tealbrand" data-count-to="${noShowPct}" data-count-suffix="%">${noShowPct}%</span>
-                <span class="text-[10px] whitespace-nowrap line-through text-slate-400">Industry: 15%</span>
               </div>
-              <span class="metric-note text-[10px] leading-4 text-amber-600 font-medium">Peak: Mon, 9–10 AM · overbook by 1</span>
+              <span class="metric-note text-[11px] text-slate-500 font-medium">${noShowCount} missed of ${totalToday} scheduled</span>
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 160ms">
-              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's OPD revenue</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's paid OPD</span>
               <p class="text-3xl font-display font-bold text-slate-900 mt-1" data-count-to="${liveTodayRevenue}" data-count-prefix="₹" data-count-format="in">₹${liveTodayRevenue.toLocaleString("en-IN")}</p>
-              <span class="text-xs text-slate-500">UPI: ₹${appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100} &middot; Cash: ₹${Math.max(0, liveTodayRevenue - appointments.filter(a => (a.paymentMode || "").includes("UPI") && a.status !== "cancelled").length * 100).toLocaleString("en-IN")}</span>
+              <span class="text-xs text-slate-500">Collected from marked-paid bookings today</span>
             </div>
 
             <div class="crm-card-3d crm-card-enter portal-kpi-card p-5" style="animation-delay: 220ms">
-              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Projected monthly revenue</span>
-              <p class="text-3xl font-display font-bold text-tealbrand mt-1" data-count-to="${liveMonthlyProj}" data-count-prefix="₹" data-count-format="in">₹${liveMonthlyProj.toLocaleString("en-IN")}</p>
-              <span class="metric-note text-[11px] text-tealbrand font-medium">Based on 26 clinic days</span>
+              <span class="metric-label text-xs font-semibold text-slate-500 uppercase tracking-wider">Recorded total paid</span>
+              <p class="text-3xl font-display font-bold text-tealbrand mt-1" data-count-to="${liveTotalRevenue}" data-count-prefix="₹" data-count-format="in">₹${liveTotalRevenue.toLocaleString("en-IN")}</p>
+              <span class="metric-note text-[11px] text-tealbrand font-medium">Across ${appointments.filter(a => a.status !== "cancelled").length} total bookings</span>
             </div>
           </div>
 
@@ -209,40 +296,40 @@
               <div class="crm-donut shrink-0" style="background: conic-gradient(#0B4F6C 0% ${s1}%, #38BDF8 ${s1}% ${s2}%, #D97706 ${s2}% ${s3}%, #E2E8F0 ${s3}% 100%)">
                 <div class="crm-donut-hole">
                   <span class="font-display text-lg font-bold text-slate-900 leading-none">${totalToday}</span>
-                  <span class="text-[9px] text-slate-500 uppercase font-semibold mt-0.5">Total</span>
+                  <span class="text-[9px] text-slate-500 uppercase font-semibold mt-0.5">Today</span>
                 </div>
               </div>
               <div class="flex-1 min-w-0 text-xs space-y-1.5">
-                <h4 class="font-semibold text-slate-900">Appointment Breakdown</h4>
+                <h4 class="font-semibold text-slate-900">Today's Breakdown</h4>
                 <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tealbrand"></span>Confirmed</span><span class="font-bold font-mono">${confirmedCount}</span></div>
                 <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Completed</span><span class="font-bold font-mono">${doneCount}</span></div>
                 <div class="flex justify-between"><span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-600"></span>No-Show</span><span class="font-bold font-mono">${noShowCount}</span></div>
               </div>
             </div>
 
-            <!-- 2. 7-Day Revenue Sparkline -->
+            <!-- 2. 7-Day OPD Volume Sparkline -->
             <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white flex flex-col justify-between" style="animation-delay: 300ms">
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <h4 class="font-semibold text-sm text-slate-900">7-Day OPD Velocity</h4>
-                  <p class="text-[11px] text-slate-500">Peak day highlighted in Gold</p>
+                  <h4 class="font-semibold text-sm text-slate-900">7-Day OPD Volume</h4>
+                  <p class="text-[11px] text-slate-500">Live bookings over past 7 days</p>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-mint text-tealbrand text-[10px] font-bold">+14% WoW</span>
+                <span class="px-2 py-0.5 rounded-full bg-mint text-tealbrand text-[10px] font-bold">${sparkDays.reduce((s, d) => s + d.cnt, 0)} bookings</span>
               </div>
               <div class="flex items-end justify-between gap-2 h-20 pt-2">
                 ${sparkDays.map((d, idx) => `
                   <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                    <div class="crm-spark-bar w-full rounded-t-md ${d.peak ? "bg-amber-600" : "bg-tealbrand"}" style="height: ${d.val}%; animation-delay: ${idx * 60}ms" title="${d.day}: ${d.val}% load"></div>
+                    <div class="crm-spark-bar w-full rounded-t-md ${d.peak ? "bg-amber-600" : "bg-tealbrand"}" style="height: ${d.val}%; animation-delay: ${idx * 60}ms" title="${d.day}: ${d.cnt} booking(s)"></div>
                     <span class="text-[10px] font-mono text-slate-500">${d.day}</span>
                   </div>
                 `).join("")}
               </div>
             </div>
 
-            <!-- 3. Busy Hours Heatmap -->
+            <!-- 3. Recorded Slot Activity -->
             <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white" style="animation-delay: 340ms">
               <div class="flex items-center justify-between mb-2.5">
-                <h4 class="font-semibold text-sm text-slate-900">Busy Hours Heatmap</h4>
+                <h4 class="font-semibold text-sm text-slate-900">Recorded Slot Activity</h4>
                 <span class="text-[10px] text-slate-500 font-mono">Mon &ndash; Sat</span>
               </div>
               <div class="space-y-1.5 text-[10px]">
@@ -251,7 +338,7 @@
                     <span class="w-14 shrink-0 font-mono text-slate-500">${row.slot}</span>
                     <div class="flex-1 grid grid-cols-6 gap-1">
                       ${row.vals.map((v) => `
-                        <span class="h-4 rounded ${v >= 90 ? "bg-amber-600" : "bg-tealbrand"}" style="opacity: ${Math.max(0.2, v / 100)}" title="${row.slot}: ${v}% occupancy"></span>
+                        <span class="h-4 rounded ${v >= 75 ? "bg-amber-600" : "bg-tealbrand"}" style="opacity: ${v > 0 ? Math.max(0.25, v / 100) : 0.08}" title="${row.slot}: ${v > 0 ? `${Math.round(v / 25)} booking(s)` : "No bookings recorded"}"></span>
                       `).join("")}
                     </div>
                   </div>
@@ -264,26 +351,27 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
             <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-slate-50/50" style="animation-delay: 380ms">
               <h4 class="font-semibold text-sm text-slate-800 mb-3 flex items-center justify-between">
-                <span>Doctor OPD Live Loads</span>
+                <span>Doctor OPD Live Loads (Today)</span>
                 <a href="/doctor" class="text-xs text-tealbrand hover:underline font-semibold">Open Doctor Pad &rarr;</a>
               </h4>
               <div class="space-y-2.5">
-                ${CareWellData.doctors.slice(0, 4).map((d, i) => {
-                  const pts = Math.max(2, 8 - i * 2);
-                  const pct = Math.min(100, pts * 12);
+                ${CareWellData.doctors.slice(0, 4).map((d) => {
+                  const pts = todayAppts.filter((a) => a.doctorId === d.id && a.status !== "cancelled").length;
+                  const pct = Math.min(100, pts * 10);
+                  const initials = String(d.name || "DR").split(" ").filter(Boolean).map((n) => n[0]).join("").slice(0, 3);
                   return `
                   <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-2">
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg bg-tealbrand text-white font-bold flex items-center justify-center font-display">
-                          ${d.name.split(" ").map(n => n[0]).join("")}
+                          ${escapeHtml(initials)}
                         </div>
                         <div>
                           <span class="font-semibold text-slate-900">${escapeHtml(d.name)}</span>
                           <span class="text-[11px] text-slate-500 block">${escapeHtml(d.specialty)} &middot; ${escapeHtml(d.location || "Pune")}</span>
                         </div>
                       </div>
-                      <span class="font-bold text-tealbrand font-mono">${pts} Patients</span>
+                      <span class="font-bold text-tealbrand font-mono">${pts} Today</span>
                     </div>
                     <div class="w-full h-1.5 rounded-full bg-mint overflow-hidden">
                       <div class="h-full rounded-full ${pct >= 80 ? "bg-amber-600" : "bg-tealbrand"} transition-all duration-700" style="width: ${pct}%"></div>
@@ -294,20 +382,20 @@
             </div>
 
             <div class="crm-card-3d crm-card-enter p-5 rounded-2xl border border-sky-100 bg-white" style="animation-delay: 420ms">
-              <h4 class="font-semibold text-sm text-slate-800 mb-2">OPD Room Status Snapshot</h4>
-              <p class="text-xs text-slate-500 mb-4">Real-time room occupancy and queue movement</p>
+              <h4 class="font-semibold text-sm text-slate-800 mb-2">Live OPD Queue Snapshot</h4>
+              <p class="text-xs text-slate-500 mb-4">Synced live token state and today's waiting room counts</p>
               <div class="space-y-3 text-xs">
-                <div class="p-3 rounded-xl bg-mint border border-sky-200 flex items-center justify-between">
-                  <span class="font-semibold text-tealbrand">Room 1 (General Physician &middot; Dr. Rao)</span>
-                  <span class="token-pulse-anim px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">Serving Token 8</span>
+                <div class="p-3 rounded-xl bg-mint border border-sky-200 flex items-center justify-between gap-2">
+                  <span class="font-semibold text-tealbrand">Active Doctor (${escapeHtml((CareWellData.doctors.find(d => d.id === liveQueueState?.doctorId) || CareWellData.doctors[0])?.name || "Clinic OPD")})</span>
+                  <span class="token-pulse-anim px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">Token #${escapeHtml(String(liveQueueState?.currentToken ?? 1))}</span>
                 </div>
-                <div class="p-3 rounded-xl bg-mint border border-sky-200 flex items-center justify-between">
-                  <span class="font-semibold text-tealbrand">Room 2 (Cardiology &middot; Dr. Shah)</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">Serving Token 3</span>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-slate-700">
+                  <span class="font-semibold">Waiting / Checked-in Today</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-white font-bold">${confirmedCount} active</span>
                 </div>
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-amber-900">
-                  <span class="font-semibold">Room 3 (Dermatology &middot; Dr. Iyer)</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-semibold">Next at 11:00 AM</span>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-slate-700">
+                  <span class="font-semibold">Consultations Completed Today</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-tealbrand text-white font-bold">${doneCount} done</span>
                 </div>
               </div>
             </div>
@@ -335,15 +423,15 @@
           </div>
 
           <div class="overflow-x-auto rounded-2xl border border-sky-100">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[640px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-sky-100">
                 <tr>
-                  <th class="p-3">ID / Token</th>
-                  <th class="p-3">Patient</th>
-                  <th class="p-3">Doctor</th>
-                  <th class="p-3">Date & Slot</th>
-                  <th class="p-3">Status</th>
-                  <th class="p-3 text-right">Actions</th>
+                  <th class="p-3 whitespace-nowrap">ID / Token</th>
+                  <th class="p-3 whitespace-nowrap">Patient</th>
+                  <th class="p-3 whitespace-nowrap">Doctor</th>
+                  <th class="p-3 whitespace-nowrap">Date & Slot</th>
+                  <th class="p-3 whitespace-nowrap">Status</th>
+                  <th class="p-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-sky-100">
@@ -351,30 +439,30 @@
                   const doc = CareWellData.doctors.find((d) => d.id === a.doctorId);
                   return `
                     <tr class="hover:bg-mint/30 transition">
-                      <td class="p-3 font-mono font-semibold text-tealbrand">
-                        ${escapeHtml(a.bookingId || a.token)}<br>
-                        <span class="text-[10px] text-slate-500 font-normal">Token ${escapeHtml(a.tokenNo || 12)}</span>
+                      <td class="p-3 font-mono font-semibold text-tealbrand whitespace-nowrap">
+                        ${escapeHtml(a.bookingId || a.token || "—")}<br>
+                        <span class="text-[10px] text-slate-500 font-normal">Token ${escapeHtml(a.tokenNo ?? "—")}</span>
                       </td>
                       <td class="p-3">
                         <span class="font-semibold text-slate-900">${escapeHtml(a.patientName)}</span><br>
-                        <span class="text-[11px] text-slate-500">+91 ${escapeHtml(a.phone)}</span>
+                        <span class="text-[11px] text-slate-500 whitespace-nowrap">+91 ${escapeHtml(a.phone)}</span>
                       </td>
                       <td class="p-3">
                         <span class="font-medium text-slate-800">${escapeHtml(doc ? doc.name : a.doctorId)}</span><br>
                         <span class="text-[10px] text-slate-500">${escapeHtml(doc ? doc.specialty : "")}</span>
                       </td>
-                      <td class="p-3">
+                      <td class="p-3 whitespace-nowrap">
                         <span class="font-semibold text-slate-800">${escapeHtml(a.date)}</span><br>
                         <span class="text-[11px] text-slate-600">${escapeHtml(a.slot)}</span>
                       </td>
-                      <td class="p-3">
+                      <td class="p-3 whitespace-nowrap">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           a.status === "confirmed" ? "bg-mint text-tealbrand" : a.status === "done" ? "bg-sky-100 text-tealbrand" : a.status === "noshow" ? "bg-amber-100 text-amber-800" : "bg-amber-50 text-amber-800"
                         }">
                           ${escapeHtml(a.status || "confirmed")}
                         </span>
                       </td>
-                      <td class="p-3 text-right space-x-1">
+                      <td class="p-3 text-right space-x-1 whitespace-nowrap">
                         <button type="button" onclick="window.CareWellAdmin.sendReminder('${a.id}')" title="Send WhatsApp Reminder" class="px-2 py-1 rounded bg-mint text-tealbrand hover:bg-mint text-[11px] font-medium">
                           Remind
                         </button>
@@ -621,73 +709,72 @@
             </div>
           </div>
 
-          <!-- Monthly Financial Metric Cards -->
+          <!-- Real Recorded Financial Metric Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="p-5 rounded-2xl bg-gradient-to-br from-tealbrand to-[#083D54] text-white shadow-sm">
-              <span class="text-xs text-sky-100 uppercase tracking-wider font-semibold">Total Monthly Income</span>
-              <p class="text-3xl font-display font-bold mt-1">₹1,84,000</p>
-              <span class="text-xs text-sky-200 mt-2 block font-medium">↑ +18.4% vs last month</span>
+              <span class="text-xs text-sky-100 uppercase tracking-wider font-semibold">Total Paid Revenue</span>
+              <p class="text-3xl font-display font-bold mt-1">₹${liveTotalRevenue.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-sky-200 mt-2 block font-medium">${appointments.filter(a => a.status !== "cancelled").length} total active/completed bookings</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
-              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Today's Revenue</span>
-              <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹7,200</p>
-              <span class="text-xs text-tealbrand mt-2 block font-medium">12 consultations completed</span>
+              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Today's Paid Revenue</span>
+              <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹${liveTodayRevenue.toLocaleString("en-IN")}</p>
+              <span class="text-xs text-tealbrand mt-2 block font-medium">${doneCount} completed today</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
-              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Doctor Consultations</span>
-              <p class="text-3xl font-display font-bold text-slate-900 mt-1">₹1,44,000</p>
-              <span class="text-xs text-slate-500 mt-2 block">78.2% of clinic turnover</span>
+              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Today's Consultations</span>
+              <p class="text-3xl font-display font-bold text-slate-900 mt-1">${totalToday}</p>
+              <span class="text-xs text-slate-500 mt-2 block">${confirmedCount} waiting/checked-in</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-white border border-sky-100 shadow-xs">
-              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Lab Tests & Diagnostics</span>
-              <p class="text-3xl font-display font-bold text-tealbrand mt-1">₹40,000</p>
-              <span class="text-xs text-tealbrand mt-2 block">21.8% of clinic turnover</span>
+              <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Active OPD Roster</span>
+              <p class="text-3xl font-display font-bold text-tealbrand mt-1">${CareWellData.doctors.length}</p>
+              <span class="text-xs text-tealbrand mt-2 block">Doctors listed on panel</span>
             </div>
           </div>
 
-          <!-- Doctor-wise Volume & Revenue Table (All 8 Doctors) -->
+          <!-- Doctor-wise Volume & Revenue Table -->
           <div class="p-6 rounded-2xl border border-sky-100 bg-white shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-sky-100">
               <div>
-                <h4 class="font-semibold text-base text-slate-900">All Doctors Performance & Revenue Breakdown</h4>
-                <p class="text-xs text-slate-500">Doctor-wise patients count, fee contribution and performance metrics</p>
+                <h4 class="font-semibold text-base text-slate-900">All Doctors Performance &amp; Revenue Breakdown</h4>
+                <p class="text-xs text-slate-500">Live counts computed from recorded clinic appointments</p>
               </div>
-              <span class="text-xs text-tealbrand font-medium">8 Doctors Active</span>
+              <span class="text-xs text-tealbrand font-medium">${CareWellData.doctors.length} Doctors</span>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-200">
-              <table class="w-full text-left text-xs">
+              <table class="w-full min-w-[640px] text-left text-xs">
                 <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                   <tr>
-                    <th class="p-3">Doctor</th>
-                    <th class="p-3">Department</th>
-                    <th class="p-3">Today Patients</th>
-                    <th class="p-3">Monthly Vol</th>
-                    <th class="p-3">OPD Fee</th>
-                    <th class="p-3">Revenue Share</th>
-                    <th class="p-3 text-right">Rating</th>
+                    <th class="p-3 whitespace-nowrap">Doctor</th>
+                    <th class="p-3 whitespace-nowrap">Department</th>
+                    <th class="p-3 whitespace-nowrap">Today Patients</th>
+                    <th class="p-3 whitespace-nowrap">Total Recorded</th>
+                    <th class="p-3 whitespace-nowrap">OPD Fee</th>
+                    <th class="p-3 whitespace-nowrap">Paid Revenue</th>
+                    <th class="p-3 text-right whitespace-nowrap">Rating</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${CareWellData.doctors.map((d, index) => {
-                    const todayPatients = index === 0 ? 12 : index === 1 ? 6 : index === 2 ? 8 : 4;
-                    const monthlyPatients = todayPatients * 24;
-                    const revenue = monthlyPatients * d.fee;
+                  ${CareWellData.doctors.map((d) => {
+                    const todayPatients = todayAppts.filter((a) => a.doctorId === d.id && a.status !== "cancelled").length;
+                    const totalDocPatients = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled").length;
+                    const revenue = appointments
+                      .filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow" && (a.paymentStatus === "paid" || a.paymentMode === "UPI"))
+                      .reduce((sum, a) => sum + Number(a.paidAmount ?? d.fee ?? 0), 0);
                     return `
                       <tr class="hover:bg-slate-50/80 transition">
-                        <td class="p-3 font-semibold text-slate-900">
-                          ${escapeHtml(d.name)}
-                          ${index === 0 ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Top</span>' : ''}
-                        </td>
-                        <td class="p-3 text-tealbrand font-medium">${escapeHtml(d.specialty)}</td>
-                        <td class="p-3 font-semibold text-slate-800">${todayPatients} pts</td>
-                        <td class="p-3 text-slate-600">${monthlyPatients} pts</td>
-                        <td class="p-3 font-mono font-medium text-slate-800">₹${d.fee}</td>
-                        <td class="p-3 font-mono font-bold text-tealbrand">₹${revenue.toLocaleString("en-IN")}</td>
-                        <td class="p-3 text-right font-medium text-amber-700">★ ${d.rating || 4.8}</td>
+                        <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(d.name)}</td>
+                        <td class="p-3 text-tealbrand font-medium whitespace-nowrap">${escapeHtml(d.specialty)}</td>
+                        <td class="p-3 font-semibold text-slate-800 whitespace-nowrap">${todayPatients} pts</td>
+                        <td class="p-3 text-slate-600 whitespace-nowrap">${totalDocPatients} pts</td>
+                        <td class="p-3 font-mono font-medium text-slate-800 whitespace-nowrap">₹${Number(d.fee || 0).toLocaleString("en-IN")}</td>
+                        <td class="p-3 font-mono font-bold text-tealbrand whitespace-nowrap">₹${revenue.toLocaleString("en-IN")}</td>
+                        <td class="p-3 text-right font-medium text-amber-700 whitespace-nowrap">${d.rating ? `★ ${escapeHtml(String(d.rating))}` : "—"}</td>
                       </tr>
                     `;
                   }).join("")}
@@ -806,36 +893,33 @@
       `;
     }
 
-    // 9. SECURITY & AUDIT
+    // 9. SECURITY & ACCESS
     else if (currentTab === "security") {
-      const jwtPresent = Boolean(localStorage.getItem("carewell_jwt_token"));
+      const hasCookieSession = isAdminLoggedIn;
       container.innerHTML = `
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
             <div>
-              <h3 class="font-display text-xl font-bold text-slate-900">Security, RBAC &amp; Compliance Console</h3>
-              <p class="text-xs text-slate-500">Live Role-Based Access Isolation, Brute-Force Protection &amp; 20-Point Audit</p>
+              <h3 class="font-display text-xl font-bold text-slate-900">Security, RBAC &amp; Access Controls</h3>
+              <p class="text-xs text-slate-500">Live Role-Based Access Isolation, CSRF Protection &amp; Staff Provisioning</p>
             </div>
-            <button type="button" onclick="window.CareWellSecurity ? window.CareWellSecurity.openSecurityAuditModal() : null" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-xs">
-              Run 20-Point Security Audit
-            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div class="portal-kpi-card p-5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">JWT Session Token</span>
-              <p class="font-display text-xl font-bold text-tealbrand mt-1">${jwtPresent ? "Signed HS256 Active" : "Local Session Active"}</p>
-              <span class="text-[11px] text-slate-500">Auto-expires after 8 hours</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session Authentication</span>
+              <p class="font-display text-xl font-bold text-tealbrand mt-1">${hasCookieSession ? "HTTP-Only HMAC Active" : "Not Authenticated"}</p>
+              <span class="text-[11px] text-slate-500">Signed JWT · Revoked immediately on logout</span>
             </div>
             <div class="portal-kpi-card p-5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Brute-Force Lockout</span>
-              <p class="font-display text-xl font-bold text-tealbrand mt-1">5 Attempts / 15 Min</p>
-              <span class="text-[11px] text-slate-500">Active on all 4 portals</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Brute-Force Protection</span>
+              <p class="font-display text-xl font-bold text-tealbrand mt-1">Server Rate Limited</p>
+              <span class="text-[11px] text-slate-500">IP-keyed lockout on failed sign-ins</span>
             </div>
             <div class="portal-kpi-card p-5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">BOLA / IDOR Shield</span>
-              <p class="font-display text-xl font-bold text-slate-900 mt-1">100% Enforced</p>
-              <span class="text-[11px] text-slate-500">Strict patientId ownership</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Authorization &amp; CSRF</span>
+              <p class="font-display text-xl font-bold text-slate-900 mt-1">RBAC + HMAC CSRF</p>
+              <span class="text-[11px] text-slate-500">Server-verified patient/staff ownership</span>
             </div>
           </div>
 
@@ -904,12 +988,13 @@
 
     // 7B. DOCTOR PAYOUT LEDGER
     else if (currentTab === "payouts") {
-      const appointments = readJson("carewell_appointments", []);
       const doctors = CareWellData?.doctors || [];
-      const rows = doctors.map((d, idx) => {
-        const liveCount = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow").length;
-        const consults = liveCount + (idx === 0 ? 10 : idx === 1 ? 6 : 4);
-        const gross = consults * (Number(d.fee) || 500);
+      const rows = doctors.map((d) => {
+        const validAppts = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow");
+        const consults = validAppts.length;
+        const gross = validAppts
+          .filter((a) => a.paymentStatus === "paid" || a.paymentMode === "UPI")
+          .reduce((s, a) => s + Number(a.paidAmount ?? d.fee ?? 0), 0);
         const docShare = Math.round(gross * 0.7);
         const clinicShare = gross - docShare;
         return { doctor: d, consults, gross, docShare, clinicShare };
@@ -1126,7 +1211,13 @@
 
   // Public Admin Actions
   window.CareWellAdmin = {
-    markStatus(id, newStatus) {
+    async markStatus(id, newStatus) {
+      try {
+        await window.CareWellApi?.updateAppointmentStatus?.(id, { status: newStatus });
+      } catch (err) {
+        showToast(err?.message || "Could not update status.");
+        return;
+      }
       const appointments = readJson("carewell_appointments", []);
       const a = appointments.find((x) => x.id === id);
       if (a) {
@@ -1136,9 +1227,9 @@
           if (window.CareWellAutomation) window.CareWellAutomation.scheduleReviewRequest(a);
         }
         writeJson("carewell_appointments", appointments);
-        showToast(`Status updated to ${newStatus}`);
-        renderTabContent();
       }
+      showToast(`Status updated to ${newStatus}`);
+      hydrateAdminData();
     },
 
     sendReminder(id) {
@@ -1162,8 +1253,8 @@
     },
 
     advanceQueue() {
-      const qState = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12 });
-      qState.current += 1;
+      const qState = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 1 });
+      qState.current = (Number(qState.current) || 0) + 1;
       writeJson("carewell_queue_state", qState);
       window.CareWellApi?.syncQueue({ doctorId: qState.doctorId, currentToken: qState.current }).catch(() => {});
       showToast(`Token advanced to ${qState.current} in OPD Room!`);
@@ -1171,19 +1262,23 @@
     },
 
     trigger15MinAlert() {
-      const qState = readJson("carewell_queue_state", { doctorId: "ananya-rao", current: 8, yourToken: 12 });
-      const outbox = readJson("carewell_outbox", []);
-      outbox.unshift({
-        id: `out-${Date.now()}`,
-        phone: "9811111111",
-        patient: "Riya Sharma",
-        kind: "Queue Alert",
-        text: `Reminder: Your turn is expected in approximately 15 minutes. Your token number is ${qState.yourToken}.`,
-        status: "Delivered",
-        createdAt: new Date().toISOString()
-      });
-      writeJson("carewell_outbox", outbox);
-      showToast("15-Min WhatsApp alert broadcasted!");
+      const appointments = readJson("carewell_appointments", []);
+      const nextWaiting = appointments.find((a) => a.status === "confirmed" || a.status === "booked");
+      if (!nextWaiting) {
+        showToast("No waiting patients queued for a 15-minute alert.");
+        return;
+      }
+      if (window.CareWellAutomation) {
+        window.CareWellAutomation.enqueueWhatsApp({
+          phone: nextWaiting.phone || nextWaiting.patientPhone,
+          patient: nextWaiting.patientName,
+          kind: "Queue Alert",
+          appointmentId: nextWaiting.id,
+          text: `Reminder: Your turn is expected shortly. Your token number is ${nextWaiting.tokenNo || "—"}.`,
+          dueAt: Date.now()
+        });
+      }
+      showToast(`15-Min WhatsApp alert queued for ${nextWaiting.patientName}!`);
     },
 
     sendSingleFollowup(fId) {
@@ -1193,6 +1288,7 @@
       if (f && dueDate) {
         f.dueDate = dueDate;
         writeJson("carewell_followups", followups);
+        window.CareWellApi?.saveAdminOps?.({ followups }).catch(() => {});
         if (window.CareWellAutomation) {
           window.CareWellAutomation.scheduleFollowup({
             patientId: f.patientId || f.id,
@@ -1227,22 +1323,29 @@
         scheduled += 1;
       });
       writeJson("carewell_followups", followups);
+      window.CareWellApi?.saveAdminOps?.({ followups }).catch(() => {});
       showToast(`${scheduled} follow-up reminder(s) scheduled.`);
     },
 
-    blockDoctorDay(isBlock) {
-      const doc = $("#slot-ctrl-doctor")?.value;
+    async blockDoctorDay(isBlock) {
+      const docId = $("#slot-ctrl-doctor")?.value;
       const date = $("#slot-ctrl-date")?.value;
-      const blocks = readJson("carewell_blocks", []);
-      if (isBlock) {
-        blocks.push({ doctorId: doc, date, slot: "" });
-        showToast(`Doctor marked absent for ${date}`);
-      } else {
-        const filtered = blocks.filter((b) => !(b.doctorId === doc && b.date === date));
-        writeJson("carewell_blocks", filtered);
-        showToast(`Doctor slots reopened for ${date}`);
+      if (!docId) return;
+      try {
+        const res = await window.CareWellApi?.setDoctorLeave?.(docId, Boolean(isBlock));
+        const doc = CareWellData?.doctors?.find((d) => d.id === docId);
+        if (doc && typeof res?.isOnLeave === "boolean") doc.isOnLeave = res.isOnLeave;
+        showToast(res?.message || (isBlock ? `Doctor OPD leave enabled` : `Doctor OPD slots reopened`));
+      } catch (err) {
+        showToast(err?.message || "Could not update doctor availability.");
       }
-      writeJson("carewell_blocks", blocks);
+      const blocks = readJson("carewell_blocks", []);
+      if (isBlock && date) {
+        blocks.push({ doctorId: docId, date, slot: "" });
+        writeJson("carewell_blocks", blocks);
+      } else if (date) {
+        writeJson("carewell_blocks", blocks.filter((b) => !(b.doctorId === docId && b.date === date)));
+      }
     },
 
     triggerBroadcast(target) {
@@ -1329,22 +1432,25 @@
         </div>
       `);
 
-      $("#form-add-rx-admin")?.addEventListener("submit", (e) => {
+      $("#form-add-rx-admin")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const patientId = $("#rx-pat-in").value;
-        const text = $("#rx-text-in").value.trim();
-        const rxList = readJson("carewell_prescriptions", []);
-        rxList.unshift({
-          id: `rx-${Date.now()}`,
-          patientId,
-          date: new Date().toISOString().split("T")[0],
-          doctor: "Dr. Ananya Rao",
-          text
-        });
-        writeJson("carewell_prescriptions", rxList);
-        closeModal();
-        showToast("Prescription saved and sent to patient portal!");
-        renderTabContent();
+        const patientId = $("#rx-pat-in")?.value || "";
+        const text = ($("#rx-text-in")?.value || "").trim();
+        if (!patientId || !text) return;
+        try {
+          await window.CareWellApi?.createPrescription?.({
+            patientId,
+            doctorId: "ananya-rao",
+            diagnosis: "Admin Clinical Entry",
+            medicines: text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+            notes: text
+          });
+          closeModal();
+          showToast("Prescription saved and sent to patient portal!");
+          renderTabContent();
+        } catch (err) {
+          showToast(err?.message || "Could not save prescription.");
+        }
       });
     },
 
@@ -1506,7 +1612,7 @@
         </div>
       `);
 
-      $("#form-walkin-token")?.addEventListener("submit", (e) => {
+      $("#form-walkin-token")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const patientName = ($("#walkin-name")?.value || "").trim();
         const phone = ($("#walkin-phone")?.value || "").replace(/\D/g, "").slice(0, 10);
@@ -1517,55 +1623,54 @@
           showToast("Enter a valid patient name and 10-digit mobile number.");
           return;
         }
-        const today = new Date().toISOString().split("T")[0];
-        const appointments = readJson("carewell_appointments", []);
-        const usedTokens = appointments
-          .filter((a) => a.doctorId === doctorId && a.date === today && a.status !== "cancelled")
-          .map((a) => Number(a.tokenNo) || 0);
-        const tokenNo = Math.max(8, ...usedTokens, 0) + 1;
-        const bookingId = `CW-${String(2000 + (Date.now() % 7000)).padStart(4, "0")}`;
-        appointments.push({
-          id: `cw-walkin-${Date.now()}`,
-          bookingId,
-          tokenNo,
-          token: bookingId,
-          patientName,
-          phone,
-          age,
-          doctorId,
-          date: today,
-          slot: "Walk-in",
-          reason,
-          visitType: "Walk-in",
-          paymentMode: "Pay at Clinic",
-          status: "confirmed",
-          createdAt: new Date().toISOString()
-        });
-        writeJson("carewell_appointments", appointments);
-        closeModal();
-        showToast(`Walk-in Token #${tokenNo} (${bookingId}) issued for ${patientName}!`);
-        renderTabContent();
+        try {
+          const res = await window.CareWellApi.createWalkinAppointment({
+            patientName,
+            patientPhone: phone,
+            age,
+            doctorId,
+            problem: reason,
+            slot: "Walk-in",
+            paymentMode: "Pay at Clinic"
+          });
+          closeModal();
+          showToast(`Walk-in Token #${res.appointment.tokenNo} (${res.appointment.bookingId}) issued for ${patientName}!`);
+          hydrateAdminData();
+        } catch (err) {
+          showToast(err?.message || "Could not issue walk-in token.");
+        }
       });
     },
 
     createHealthCamp() {
-      const title = window.prompt("Health Camp Title:", "Free Sugar Checkup Camp - Sunday");
-      if (!title) return;
-      const camps = readJson("carewell_health_camps", []);
-      camps.unshift({ id: `camp-${Date.now()}`, title: title.trim(), registrations: 42, createdAt: new Date().toISOString() });
-      writeJson("carewell_health_camps", camps);
-      const outbox = readJson("carewell_outbox", []);
-      outbox.unshift({
-        id: `out-${Date.now()}`,
-        phone: "All Camp Leads",
-        patient: "Camp Invite",
-        kind: "Health Camp",
-        text: `${title.trim()} — Register at aroclin, Camp, Pune. Limited to 100 places.`,
-        status: "Broadcast Sent",
-        createdAt: new Date().toISOString()
+      showModal(`
+        <div class="p-6 sm:p-8">
+          <div class="flex items-center justify-between border-b border-sky-100 pb-3">
+            <h3 class="font-display text-lg text-slate-900 font-bold">Launch Health Camp</h3>
+            <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+          </div>
+          <form id="form-admin-camp" class="mt-4 space-y-3 text-xs">
+            <div>
+              <label for="camp-title-in" class="font-semibold text-slate-700 block mb-1">Health Camp Title</label>
+              <input id="camp-title-in" type="text" placeholder="e.g. Free Sugar Checkup Camp - Sunday" required class="h-9 w-full px-3 rounded-xl border border-sky-200 outline-none">
+            </div>
+            <div class="pt-2 flex justify-end gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54]">Create &amp; Save Camp</button>
+            </div>
+          </form>
+        </div>
+      `);
+      $("#form-admin-camp")?.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const title = ($("#camp-title-in")?.value || "").trim();
+        if (!title) return;
+        const camps = readJson("carewell_health_camps", []);
+        camps.unshift({ id: `camp-${Date.now()}`, title, registrations: 0, createdAt: new Date().toISOString() });
+        writeJson("carewell_health_camps", camps);
+        await window.CareWellApi?.saveAdminOps?.({ healthCamps: camps }).catch(() => {});
+        closeModal();
+        showToast(`Health Camp "${title}" saved!`);
       });
-      writeJson("carewell_outbox", outbox);
-      showToast(`Health Camp "${title.trim()}" launched & WhatsApp invite sent!`);
     },
 
     exportAppointmentsCsv() {
@@ -1604,11 +1709,13 @@
     exportPayoutsCsv() {
       const appointments = readJson("carewell_appointments", []);
       const doctors = CareWellData?.doctors || [];
-      const rows = [["Doctor", "Specialty", "OPD Fee", "Consults", "Gross Revenue", "Doctor Payout (70%)", "Clinic Share (30%)"]];
-      doctors.forEach((d, idx) => {
-        const liveCount = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow").length;
-        const consults = liveCount + (idx === 0 ? 10 : idx === 1 ? 6 : 4);
-        const gross = consults * (Number(d.fee) || 500);
+      const rows = [["Doctor", "Specialty", "OPD Fee", "Consults", "Paid Gross Revenue", "Doctor Payout (70%)", "Clinic Share (30%)"]];
+      doctors.forEach((d) => {
+        const validAppts = appointments.filter((a) => a.doctorId === d.id && a.status !== "cancelled" && a.status !== "noshow");
+        const consults = validAppts.length;
+        const gross = validAppts
+          .filter((a) => a.paymentStatus === "paid" || a.paymentMode === "UPI")
+          .reduce((s, a) => s + Number(a.paidAmount ?? d.fee ?? 0), 0);
         const docShare = Math.round(gross * 0.7);
         const clinicShare = gross - docShare;
         rows.push([d.name, d.specialty, d.fee, consults, gross, docShare, clinicShare]);
@@ -1632,6 +1739,7 @@
       if (target) {
         target.qty = Math.max(0, Number(target.qty) + delta);
         writeJson("carewell_inventory", inv);
+        window.CareWellApi?.saveAdminOps?.({ inventory: inv }).catch(() => {});
         renderTabContent();
         showToast(`${target.item} updated to ${target.qty} ${target.unit}`);
       }
@@ -1645,6 +1753,7 @@
       const next = order[(order.indexOf(current) + 1) % order.length];
       state[key] = next;
       writeJson("carewell_shift_roster", state);
+      window.CareWellApi?.saveAdminOps?.({ shiftRoster: state }).catch(() => {});
       renderTabContent();
       showToast(`${day} shift set to ${next}`);
     }

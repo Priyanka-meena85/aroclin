@@ -25,7 +25,13 @@ async function handleDoctorAndQueueRoutes(ctx) {
       sendJson(res, 404, { error: "Doctor not found." });
       return true;
     }
-    doctor.isOnLeave = !doctor.isOnLeave;
+    let body = {};
+    try {
+      if (Number(req.headers["content-length"] || 0) > 0) {
+        body = await parseJsonBody(req, 16 * 1024);
+      }
+    } catch (_) {}
+    doctor.isOnLeave = typeof body.isOnLeave === "boolean" ? body.isOnLeave : !doctor.isOnLeave;
     saveDb();
     sendJson(res, 200, {
       success: true,
@@ -140,7 +146,7 @@ async function handleDoctorAndQueueRoutes(ctx) {
         alert: `Doctor is running ${db.queues[docId].delayMinutes} minute(s) late. Waiting patients have been notified automatically.`
       });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -155,7 +161,7 @@ async function handleDoctorAndQueueRoutes(ctx) {
   if (pathname === "/api/queue-sync") {
     if (req.method === "GET") {
       sendJson(res, 200, {
-        queueState: db.queueSync || { doctorId: "ananya-rao", currentToken: 8, updatedAt: new Date().toISOString() }
+        queueState: db.queueSync || { doctorId: "ananya-rao", currentToken: 1, updatedAt: new Date().toISOString() }
       });
       return true;
     }
@@ -176,7 +182,7 @@ async function handleDoctorAndQueueRoutes(ctx) {
         saveDb();
         sendJson(res, 200, { success: true, queueState: db.queueSync });
       } catch (e) {
-        sendJson(res, 400, { error: e.message });
+        sendJson(res, e.statusCode || 400, { error: e.message });
       }
       return true;
     }

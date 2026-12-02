@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
-const { generateUniqueId, saveDb } = require("../db");
+const { generateUniqueId, getOwnedPatientIds, saveDb } = require("../db");
 const { parseJsonBody, requireAuth, sendJson } = require("../http");
 const {
   allocateNextToken,
@@ -9,14 +9,154 @@ const {
   formatDoctorDisplayName,
   getDoctorSlotsForDate,
   isValidBookingDate,
-  normalizePhone
+  normalizePhone,
+  todayInIst
 } = require("../slots");
 
-const ALLOWED_VISIT_TYPES = new Set(["New visit", "Follow-up", "Video Consult", "In-clinic"]);
+const ALLOWED_VISIT_TYPES = new Set(["New visit", "Follow-up", "Video Consult", "In-clinic", "Walk-in"]);
 const ALLOWED_GENDERS = new Set(["Female", "Male", "Other", "Not specified"]);
+const ALLOWED_STATUS_UPDATES = new Set(["confirmed", "checked-in", "done", "noshow", "cancelled"]);
 
 async function handleAppointmentRoutes(ctx) {
   const { req, res, pathname, db } = ctx;
+
+  if (pathname === "/api/appointments" && req.method === "GET") {
+    const claims = requireAuth(req, res, ["admin", "receptionist", "doctor", "patient"]);
+    if (!claims) return true;
+    let list = [];
+    if (claims.role === "admin" || claims.role === "receptionist") {
+      list = (db.appointments || []).slice(0, 500);
+    } else if (claims.role === "doctor") {
+      list = (db.appointments || []).filter((a) => a.doctorId === claims.doctorId).slice(0, 500);
+    } else {
+      const ownedIds = getOwnedPatientIds(db, claims);
+      const email = String(claims.email || "").toLowerCase();
+      list = (db.appointments || []).filter(
+        (a) => String(a.patientEmail || "").toLowerCase() === email || ownedIds.has(a.patientId)
+      );
+    }
+    sendJson(res, 200, { appointments: list });
+    return true;
+  }
+
+  if (pathname === "/api/appointments/walkin" && req.method === "POST") {
+    const claims = requireAuth(req, res, ["admin", "receptionist"]);
+    if (!claims) return true;
+    try {
+      const payload = await parseJsonBody(req);
+      const patientName = String(payload.patientName || "").trim();
+      const rawPhone = normalizePhone(payload.patientPhone);
+      const isPriority = Boolean(payload.isPriority);
+      const priorityLabel = String(payload.priorityLabel || (isPriority ? "Emergency" : "")).trim().slice(0, 40);
+      const doctorId = String(payload.doctorId || db.doctors?.[0]?.id || "ananya-rao").trim();
+      const date = String(payload.date || todayInIst()).trim();
+      const slot = String(payload.slot || (isPriority ? "IMMEDIATE" : "Walk-in")).trim().slice(0, 24);
+      const problem = String(payload.problem || (isPriority ? `${priorityLabel} Walk-in` : "Walk-in OPD Consultation")).trim().slice(0, 300);
+
+      if (patientName.length < 2 || patientName.length > 100) {
+        sendJson(res, 400, { error: "Enter walk-in patient name (2-100 characters)." });
+        return true;
+      }
+      if (!isPriority && !/^\d{10}$/.test(rawPhone)) {
+        sendJson(res, 400, { error: "Enter a valid 10-digit mobile number." });
+        return true;
+      }
+      if (rawPhone && !/^\d{10}$/.test(rawPhone)) {
+        sendJson(res, 400, { error: "Enter a valid 10-digit mobile number." });
+        return true;
+      }
+      if (!isValidBookingDate(date)) {
+        sendJson(res, 400, { error: "Choose today or a valid upcoming date (YYYY-MM-DD)." });
+        return true;
+      }
+      const doctor = db.doctors.find((d) => d.id === doctorId);
+      if (!doctor) {
+        sendJson(res, 404, { error: "Doctor not found." });
+        return true;
+      }
+
+      const tokenNo = allocateNextToken(db, doctorId, date);
+      const bookingId = generateUniqueId(db, isPriority ? "CW-EMG" : "CW-WLK");
+      const newAppointment = {
+        id: bookingId,
+        bookingId,
+        tokenNo,
+        patientName,
+        patientEmail: "",
+        patientPhone: rawPhone || "0000000000",
+        patientId: bookingId,
+        doctorId,
+        doctorName: formatDoctorDisplayName(doctor.name),
+        specialty: doctor.specialty,
+        date,
+        slot,
+        age: Number.isInteger(Number(payload.age)) && Number(payload.age) >= 1 && Number(payload.age) <= 120 ? Number(payload.age) : null,
+        gender: ALLOWED_GENDERS.has(String(payload.gender || "")) ? String(payload.gender) : "Not specified",
+        problem,
+        visitType: isPriority ? (priorityLabel || "Emergency") : "Walk-in",
+        isPriority,
+        priorityLabel: isPriority ? priorityLabel.toUpperCase() : "",
+        status: "checked-in",
+        checkedInAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        paymentMode: String(payload.paymentMode || "Pay at Clinic").slice(0, 40),
+        paymentStatus: "unpaid",
+        paymentAmount: doctor.fees,
+        createdAt: new Date().toISOString()
+      };
+      if (isPriority) db.appointments.unshift(newAppointment);
+      else db.appointments.unshift(newAppointment);
+      saveDb();
+      sendJson(res, 201, { success: true, appointment: newAppointment });
+    } catch (e) {
+      sendJson(res, e.statusCode || 400, { error: e.message });
+    }
+    return true;
+  }
+
+  if (pathname.startsWith("/api/appointments/") && pathname.endsWith("/status") && req.method === "POST") {
+    const claims = requireAuth(req, res, ["admin", "receptionist", "doctor"]);
+    if (!claims) return true;
+    try {
+      const aptId = pathname.split("/")[3];
+      const payload = await parseJsonBody(req);
+      const apt = db.appointments.find((a) => a.id === aptId);
+      if (!apt) {
+        sendJson(res, 404, { error: "Appointment not found." });
+        return true;
+      }
+      if (claims.role === "doctor" && apt.doctorId !== claims.doctorId) {
+        sendJson(res, 403, { error: "Doctors can update only their own appointments." });
+        return true;
+      }
+      if (payload.status !== undefined) {
+        const nextStatus = String(payload.status || "").trim().toLowerCase();
+        if (!ALLOWED_STATUS_UPDATES.has(nextStatus)) {
+          sendJson(res, 400, { error: "Unsupported appointment status." });
+          return true;
+        }
+        apt.status = nextStatus;
+        if (nextStatus === "checked-in" && !apt.checkedInAt) {
+          apt.checkedInAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        }
+        if (nextStatus === "done") {
+          apt.completedAt = new Date().toISOString();
+        }
+      }
+      if (payload.vitals && typeof payload.vitals === "object") {
+        apt.vitals = {
+          bp: String(payload.vitals.bp ?? apt.vitals?.bp ?? "").trim().slice(0, 24),
+          pulse: String(payload.vitals.pulse ?? apt.vitals?.pulse ?? "").trim().slice(0, 24),
+          temp: String(payload.vitals.temp ?? apt.vitals?.temp ?? "").trim().slice(0, 24),
+          spo2: String(payload.vitals.spo2 ?? apt.vitals?.spo2 ?? "").trim().slice(0, 24)
+        };
+      }
+      saveDb();
+      sendJson(res, 200, { success: true, appointment: apt });
+    } catch (e) {
+      sendJson(res, e.statusCode || 400, { error: e.message });
+    }
+    return true;
+  }
 
   if (pathname === "/api/appointments/book" && req.method === "POST") {
     try {

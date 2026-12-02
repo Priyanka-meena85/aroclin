@@ -5,6 +5,13 @@ const { verifyCsrfToken, verifyJwt } = require("./security");
 
 function parseJsonBody(req, maxBytes = 2 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
+    const declaredLength = Number(req.headers?.["content-length"]);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      req.pause();
+      if (req.res) req.res.once("finish", () => req.destroy());
+      reject(Object.assign(new Error("Payload too large."), { statusCode: 413 }));
+      return;
+    }
     const chunks = [];
     let totalBytes = 0;
     let settled = false;
@@ -14,7 +21,8 @@ function parseJsonBody(req, maxBytes = 2 * 1024 * 1024) {
       totalBytes += buf.length;
       if (totalBytes > maxBytes) {
         settled = true;
-        req.destroy();
+        req.pause();
+        if (req.res) req.res.once("finish", () => req.destroy());
         reject(Object.assign(new Error("Payload too large."), { statusCode: 413 }));
         return;
       }

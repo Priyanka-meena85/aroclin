@@ -113,6 +113,12 @@
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 401 && token) {
+        localStorage.removeItem(TOKEN_KEY);
+        if (options._retryWithoutToken !== true && path === "/api/auth/session") {
+          return request(path, { ...options, _retryWithoutToken: true });
+        }
+      }
       const err = new Error(data.error || `Request failed (${res.status})`);
       err.status = res.status;
       err.data = data;
@@ -129,11 +135,53 @@
       if (token) localStorage.setItem(TOKEN_KEY, token);
       else localStorage.removeItem(TOKEN_KEY);
     },
+    async getAppointments() {
+      return request("/api/appointments");
+    },
     async bookAppointment(payload) {
       return request("/api/appointments/book", { method: "POST", body: payload });
     },
+    async createWalkinAppointment(payload) {
+      return request("/api/appointments/walkin", { method: "POST", body: payload });
+    },
+    async updateAppointmentStatus(id, payload) {
+      return request(`/api/appointments/${encodeURIComponent(id)}/status`, { method: "POST", body: payload });
+    },
+    async rescheduleAppointment(id, newDate, newSlot) {
+      return request(`/api/appointments/${encodeURIComponent(id)}/reschedule`, {
+        method: "POST",
+        body: { newDate, newSlot }
+      });
+    },
     async cancelAppointment(id) {
       return request(`/api/appointments/${encodeURIComponent(id)}/cancel`, { method: "POST", body: {} });
+    },
+    async orderPharmacy(patientId, rxId) {
+      return request("/api/pharmacy/order", { method: "POST", body: { patientId, rxId } });
+    },
+    async setDoctorLeave(doctorId, isOnLeave) {
+      return request(`/api/doctors/${encodeURIComponent(doctorId)}/leave`, {
+        method: "POST",
+        body: typeof isOnLeave === "boolean" ? { isOnLeave } : {}
+      });
+    },
+    async callDoctorNextQueue(doctorId) {
+      return request(`/api/queue/${encodeURIComponent(doctorId)}/next`, { method: "POST", body: {} });
+    },
+    async sendDoctorDelayAlert(doctorId, delayMins) {
+      return request(`/api/queue/${encodeURIComponent(doctorId)}/delay`, {
+        method: "POST",
+        body: { delayMins }
+      });
+    },
+    async getAdminDashboard() {
+      return request("/api/admin/dashboard");
+    },
+    async getAdminOps() {
+      return request("/api/admin/ops");
+    },
+    async saveAdminOps(payload) {
+      return request("/api/admin/ops", { method: "POST", body: payload });
     },
     async submitEnquiry(payload) {
       return request("/api/enquiries", { method: "POST", body: payload });
@@ -155,6 +203,9 @@
     },
     async getPatientPortal(email) {
       return request(`/api/patient/${encodeURIComponent(email)}/portal`);
+    },
+    async addFamilyMember(payload) {
+      return request("/api/patient/me/family", { method: "POST", body: payload });
     },
     async downloadReportFile(reportUrl, fileName = "lab-report.pdf") {
       const token = localStorage.getItem(TOKEN_KEY);
@@ -251,6 +302,7 @@
         return await request("/api/auth/logout", { method: "POST", body: {} });
       } finally {
         this.setToken("");
+        window.CareWellCore?.clearClientSession?.();
         if (firebaseAuthPromise) {
           const auth = await firebaseAuthPromise;
           await auth.signOut();

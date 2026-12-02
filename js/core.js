@@ -13,7 +13,37 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function clearClientSession() {
+    [
+      "carewell_jwt_token",
+      "carewell_admin_auth",
+      "carewell_receptionist_auth",
+      "carewell_doctor_auth_id",
+      "carewell_patient_auth",
+      "carewell_active_patient_user",
+      "carewell_active_patient_member",
+      "carewell_session_exp",
+      "carewell_staff_name",
+      "carewell_patients_db",
+      "carewell_patients",
+      "carewell_prescriptions",
+      "carewell_reports",
+      "carewell_appointments",
+      "carewell_visits",
+      "carewell_family_members",
+      "carewell_wallet_bal",
+      "carewell_pharmacy_orders",
+      "carewell_rx_draft",
+      "carewell_queue_state",
+      "carewell_outbox",
+      "carewell_doctor_ratings"
+    ].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
   }
 
   function readJson(key, fallback) {
@@ -101,6 +131,7 @@
 
   window.CareWellCore = {
     escapeHtml,
+    clearClientSession,
     readJson,
     writeJson,
     showToast,

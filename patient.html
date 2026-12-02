@@ -129,7 +129,7 @@
               <span class="icon icon-check"></span>
               ABDM / ABHA Ready
             </span>
-            <button type="button" onclick="window.CareWellPatient.deleteMyData()" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition">
+            <button type="button" data-pat-ui="delete-data" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition">
               Delete My Data
             </button>
           </div>
@@ -155,49 +155,49 @@
       <!-- Patient Health Snapshot Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
         <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Last Blood Pressure</span>
-          <strong class="text-base font-display text-slate-900 mt-1 block">120 / 80 mmHg</strong>
-          <span class="text-[11px] text-tealbrand font-medium">Normal Range</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Last Blood Pressure</span>
+          <strong id="patient-bp-stat" class="text-base font-display text-slate-900 mt-1 block">Not recorded</strong>
+          <span id="patient-bp-note" class="text-[11px] text-slate-500 font-medium">Measured during consult</span>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Blood Group</span>
-          <strong id="patient-blood-stat" class="text-base font-display text-tealbrand mt-1 block">B+</strong>
-          <span class="text-[11px] text-slate-500">Verified Record</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Blood Group</span>
+          <strong id="patient-blood-stat" class="text-base font-display text-tealbrand mt-1 block">Not recorded</strong>
+          <span id="patient-blood-note" class="text-[11px] text-slate-500">Unverified until lab tested</span>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Known Allergies</span>
-          <strong class="text-base font-display text-slate-900 mt-1 block">No Known Drug Allergy</strong>
-          <span class="text-[11px] text-slate-500">Updated by Physician</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Known Allergies</span>
+          <strong id="patient-allergy-stat" class="text-base font-display text-slate-900 mt-1 block">Not documented</strong>
+          <span id="patient-allergy-note" class="text-[11px] text-slate-500">Confirm with physician</span>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-sky-100 shadow-xs">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Security Status</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Security Status</span>
           <strong class="text-base font-display text-tealbrand mt-1 block">Session Protected</strong>
-          <span class="text-[11px] text-tealbrand font-medium">Encrypted PHI Session</span>
+          <span class="text-[11px] text-tealbrand font-medium">Authenticated Session</span>
         </div>
       </div>
 
-      <!-- Package Wallet, Referral & Doctor Health Tips Strip -->
+      <!-- Benefits, Referral & Doctor Health Tips Strip -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">aroclin Package Wallet</span>
-            <p id="patient-wallet-bal" class="font-display text-xl font-bold text-slate-900 mt-0.5">₹2,000</p>
-            <span class="text-[11px] text-tealbrand font-medium">5 Visits · 10% Off Active</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-tealbrand">Clinic Visit Benefit</span>
+            <p class="font-display text-lg font-bold text-slate-900 mt-0.5">7-Day Free Follow-Up</p>
+            <span class="text-[11px] text-slate-600 font-medium">Pay at Clinic or Razorpay UPI at checkout</span>
           </div>
-          <button type="button" onclick="window.CareWellPatient.rechargeWallet()" class="px-3 py-2 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">+ ₹2,000</button>
+          <a href="/#doctors" class="inline-flex min-h-11 items-center px-3.5 rounded-xl bg-tealbrand text-white font-semibold hover:bg-[#083D54] shrink-0">Book Slot</a>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Refer &amp; Earn ₹100 Off</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-tealbrand">Refer &amp; Share Clinic</span>
             <p class="font-mono text-sm font-bold text-slate-900 mt-1">AROCLIN-100</p>
-            <span class="text-[11px] text-slate-500">Refer a friend and you both save ₹100</span>
+            <span class="text-[11px] text-slate-500">Ask front desk about current offers</span>
           </div>
-          <button type="button" onclick="window.CareWellPatient.copyReferral()" class="px-3 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 shrink-0">Share</button>
+          <button type="button" data-pat-ui="copy-referral" class="min-h-11 px-3.5 py-2 rounded-xl bg-mint border border-sky-200 text-tealbrand font-semibold hover:bg-sky-100 shrink-0">Share</button>
         </div>
         <div class="p-4 rounded-2xl bg-mint/70 border border-sky-200 shadow-xs">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Doctor Health Tip (30s)</span>
-          <p class="font-semibold text-slate-900 mt-1">Dr. Ananya Rao: Monsoon &amp; Dengue</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Avoid stagnant water around your home. If fever persists beyond 2 days, please get a CBC blood test done.</p>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-tealbrand">Preventive Health Guidance</span>
+          <p class="font-semibold text-slate-900 mt-1">Hydration &amp; Fever Caution</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">If high fever persists beyond 48 hours, book an OPD review rather than self-medicating.</p>
         </div>
       </div>
 
@@ -206,10 +206,10 @@
         <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-200 shadow-xs">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Today's Medication Schedule</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-tealbrand">Medication Schedule</span>
               <h3 class="font-display text-base font-bold text-slate-900">Daily Pill Reminder Checklist</h3>
             </div>
-            <span id="pat-pill-progress" class="px-2.5 py-1 rounded-full bg-mint text-tealbrand font-mono font-bold text-[11px] border border-sky-200">0/3 Taken</span>
+            <span id="pat-pill-progress" class="px-2.5 py-1 rounded-full bg-mint text-tealbrand font-mono font-bold text-[11px] border border-sky-200">0 Items</span>
           </div>
           <div id="patient-pill-checklist" class="space-y-2">
             <!-- Populated by patient.js -->
@@ -219,36 +219,36 @@
         <div class="crm-card-3d crm-card-enter p-5 rounded-2xl bg-white border border-sky-200 shadow-xs flex flex-col justify-between">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-tealbrand">Clinical Vitals History</span>
-              <h3 class="font-display text-base font-bold text-slate-900">BP &amp; Fasting Sugar Trend</h3>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-tealbrand">Clinical Vitals History</span>
+              <h3 class="font-display text-base font-bold text-slate-900">Recorded Vitals Across Visits</h3>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[10px]">Last 4 Visits</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-50 text-slate-700 border border-sky-200 font-semibold text-[11px]">From Rx Records</span>
           </div>
           <div id="patient-vitals-trend" class="grid grid-cols-4 gap-2 items-end h-24 pt-2 border-b border-sky-100 pb-2">
             <!-- Populated by patient.js -->
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
-            <span>Systolic BP: <strong class="text-tealbrand">128 &rarr; 120 mmHg</strong></span>
-            <span>Fasting Sugar: <strong class="text-amber-700">112 &rarr; 98 mg/dL</strong></span>
+            <span>Latest BP: <strong id="patient-vitals-bp-summary" class="text-tealbrand">No vitals recorded</strong></span>
+            <span>Latest Pulse: <strong id="patient-vitals-sugar-summary" class="text-slate-700">—</strong></span>
           </div>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="bg-white rounded-2xl border border-sky-100 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto">
-        <button type="button" data-patient-tab="appointments" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs">
-           My Appointments (<span id="count-pat-appointments">1</span>)
+        <button type="button" data-patient-tab="appointments" class="shrink-0 whitespace-nowrap min-h-11 px-4 py-2.5 text-xs font-semibold rounded-xl bg-tealbrand text-white transition shadow-xs">
+           My Appointments (<span id="count-pat-appointments">0</span>)
         </button>
-        <button type="button" data-patient-tab="prescriptions" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
-           Digital Prescriptions (<span id="count-pat-prescriptions">1</span>)
+        <button type="button" data-patient-tab="prescriptions" class="shrink-0 whitespace-nowrap min-h-11 px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+           Digital Prescriptions (<span id="count-pat-prescriptions">0</span>)
         </button>
-        <button type="button" data-patient-tab="reports" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
-           Medical Reports (<span id="count-pat-reports">1</span>)
+        <button type="button" data-patient-tab="reports" class="shrink-0 whitespace-nowrap min-h-11 px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+           Medical Reports (<span id="count-pat-reports">0</span>)
         </button>
-        <button type="button" data-patient-tab="history" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition inline-flex items-center gap-1.5">
-          <span class="icon icon-clock"></span> Visit History (<span id="count-pat-history">3</span>)
+        <button type="button" data-patient-tab="history" class="shrink-0 whitespace-nowrap min-h-11 px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition inline-flex items-center gap-1.5">
+          <span class="icon icon-clock"></span> Visit History (<span id="count-pat-history">0</span>)
         </button>
-        <button type="button" data-patient-tab="healthcard" class="px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
+        <button type="button" data-patient-tab="healthcard" class="shrink-0 whitespace-nowrap min-h-11 px-4 py-2.5 text-xs font-semibold rounded-xl text-slate-700 hover:bg-sky-50 transition">
            Digital Health Card
         </button>
       </div>
@@ -271,21 +271,21 @@
   <div id="prescription-modal-container"></div>
 
   <!-- Mobile Bottom Quick-Nav -->
-  <nav aria-label="Mobile Patient Actions" class="mobile-portal-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
-    <button type="button" onclick="document.querySelector('[data-patient-tab=appointments]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Visits</button>
-    <button type="button" onclick="document.querySelector('[data-patient-tab=prescriptions]')?.click()" class="py-2 rounded-xl bg-mint text-tealbrand text-center">My Rx</button>
-    <a href="/#queue" class="py-2 rounded-xl bg-mint text-tealbrand text-center">Queue</a>
-    <a href="/#doctors" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Book</a>
+  <nav id="patient-mobile-dock" aria-label="Mobile Patient Actions" class="mobile-portal-dock hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-200 px-3 pt-2 grid grid-cols-4 gap-1.5 text-[11px] font-semibold shadow-lg">
+    <button type="button" data-pat-tab-jump="appointments" class="min-h-11 py-2 rounded-xl bg-mint text-tealbrand text-center">Visits</button>
+    <button type="button" data-pat-tab-jump="prescriptions" class="min-h-11 py-2 rounded-xl bg-mint text-tealbrand text-center">My Rx</button>
+    <a href="/#queue" class="min-h-11 flex items-center justify-center py-2 rounded-xl bg-mint text-tealbrand text-center">Queue</a>
+    <a href="/#doctors" class="min-h-11 flex items-center justify-center py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Book</a>
   </nav>
 
   <script src="/js/vendor/lucide.min.js"></script>
   <script src="/js/core.js"></script>
-  <script src="data.js?v=20261202-6"></script>
-  <script src="api.js?v=20261202-6"></script>
-  <script src="file-store.js?v=20261202-6"></script>
-  <script src="security.js?v=20261202-6"></script>
-  <script src="auth.js?v=20261202-6"></script>
-  <script src="patient.js?v=20261202-6"></script>
+  <script src="data.js?v=20261202-7"></script>
+  <script src="api.js?v=20261202-7"></script>
+  <script src="file-store.js?v=20261202-7"></script>
+  <script src="security.js?v=20261202-7"></script>
+  <script src="auth.js?v=20261202-7"></script>
+  <script src="patient.js?v=20261202-7"></script>
   <script src="pwa.js" defer></script>
 </body>
 </html>

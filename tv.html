@@ -53,10 +53,10 @@
       <div class="my-6 text-center">
         <p class="text-sm uppercase tracking-[0.25em] text-sky-200 font-semibold">Primary OPD · Room 1</p>
         <div id="tv-now-token" class="token-pulse-anim inline-block font-display text-7xl sm:text-8xl font-bold text-white mt-1 tracking-tight">
-          #8
+          #1
         </div>
         <h2 id="tv-now-patient" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-3">Please wait for your token</h2>
-        <p id="tv-now-doctor" class="text-base text-sky-100 mt-1 font-medium">Dr. Ananya Rao · General Physician</p>
+        <p id="tv-now-doctor" class="text-base text-sky-100 mt-1 font-medium">OPD Desk Ready</p>
       </div>
 
       <div class="mb-4 p-4 rounded-2xl bg-[#091322]/70 border border-sky-400/25 flex items-center justify-between">
@@ -64,12 +64,12 @@
           <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">OPD Room 2 · Cardiology</span>
           <p id="tv-room2-doctor" class="text-sm font-semibold text-white">Dr. Vikram Shah · <span id="tv-room2-patient" class="text-sky-200">Next Scheduled</span></p>
         </div>
-        <span id="tv-room2-token" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-2xl font-extrabold">#4</span>
+        <span id="tv-room2-token" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-2xl font-extrabold">—</span>
       </div>
 
       <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs sm:text-sm text-sky-200">
         <span>Kripya apna token number aane par OPD room me jaayein</span>
-        <span class="font-mono text-amber-300 font-semibold">Est. Wait: ~12 min/patient</span>
+        <span class="font-mono text-amber-300 font-semibold">Live Desk Synced</span>
       </div>
     </section>
 
@@ -100,8 +100,8 @@
     <a href="/receptionist" class="text-amber-300 hover:underline font-semibold">← Back to Receptionist Desk</a>
   </footer>
 
-  <script src="/js/core.js"></script>
-  <script src="data.js"></script>
+  <script src="/js/core.js?v=20261202-7"></script>
+  <script src="data.js?v=20261202-7"></script>
   <script>
     (function () {
       let lastSpokenToken = null;
@@ -125,7 +125,7 @@
         if (clockEl) clockEl.textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         if (dateEl) dateEl.textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
-        let queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        let queueState = readJson("carewell_queue_state", { currentToken: 1, doctorId: "ananya-rao" });
         try {
           const response = await fetch("/api/queue-sync", { cache: "no-store" });
           if (response.ok) {
@@ -136,7 +136,7 @@
             }
           }
         } catch (error) {}
-        const tokenNum = Number(queueState.currentToken) || 8;
+        const tokenNum = Number(queueState.currentToken) || 1;
         const doctors = window.CareWellData?.doctors || [];
         const doc = doctors.find((d) => d.id === (queueState.doctorId || "ananya-rao")) || doctors[0];
 
@@ -157,7 +157,7 @@
         const room2Appt = activeList.find((a) => a.doctorId === "vikram-shah");
         const r2Tok = document.getElementById("tv-room2-token");
         const r2Pat = document.getElementById("tv-room2-patient");
-        if (r2Tok) r2Tok.textContent = `#${room2Appt ? (room2Appt.tokenNo || 4) : 4}`;
+        if (r2Tok) r2Tok.textContent = room2Appt?.tokenNo ? `#${room2Appt.tokenNo}` : "—";
         if (r2Pat) r2Pat.textContent = room2Appt ? "Token is being called" : "Cardiology OPD Open";
 
         const healthTips = [
@@ -177,11 +177,11 @@
                 <div class="flex items-center gap-4">
                   <span class="px-3.5 py-2 rounded-xl bg-[#0B4F6C] text-white font-mono text-xl font-bold">#${tokenNum + offset}</span>
                   <div>
-                    <p class="font-bold text-white text-base">Upcoming Slot</p>
+                    <p class="font-bold text-white text-base">Upcoming Token</p>
                     <p class="text-xs text-sky-300">Please keep reports ready</p>
                   </div>
                 </div>
-                <span class="text-xs font-semibold text-amber-300">~${offset * 12} min</span>
+                <span class="text-xs font-semibold text-amber-300">Next</span>
               </div>
             `).join("");
           } else {
@@ -212,10 +212,10 @@
       }
 
       document.getElementById("tv-voice-btn")?.addEventListener("click", () => {
-        const queueState = readJson("carewell_queue_state", { currentToken: 8, doctorId: "ananya-rao" });
+        const queueState = readJson("carewell_queue_state", { currentToken: 1, doctorId: "ananya-rao" });
         const doctors = window.CareWellData?.doctors || [];
         const doc = doctors.find((d) => d.id === (queueState.doctorId || "ananya-rao")) || doctors[0];
-        announceToken(Number(queueState.currentToken) || 8, doc ? doc.name : "Doctor OPD Room");
+        announceToken(Number(queueState.currentToken) || 1, doc ? doc.name : "Doctor OPD Room");
       });
 
       window.addEventListener("storage", renderTV);

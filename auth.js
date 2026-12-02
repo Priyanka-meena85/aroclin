@@ -9,14 +9,30 @@
   const $ = (sel, parent = document) => parent.querySelector(sel);
   const $$ = (sel, parent = document) => parent.querySelectorAll(sel);
 
-  const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
+  const { escapeHtml, clearClientSession, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
   const normalizePhone = window.CareWellCore.normalizePhone || ((v) => String(v || "").replace(/\D/g, ""));
+
+  function clearRoleFlags() {
+    [
+      "carewell_admin_auth",
+      "carewell_receptionist_auth",
+      "carewell_doctor_auth_id",
+      "carewell_patient_auth",
+      "carewell_active_patient_user",
+      "carewell_active_patient_member",
+      "carewell_staff_name"
+    ].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
+  }
 
   // Same post-login steps the patient portal expects as before; only called after the server issued a session.
   function finishPatientSignIn(patient) {
     if (!patient || !patient.id) return;
+    clearRoleFlags();
     localStorage.setItem("carewell_patient_auth", "true");
     localStorage.setItem("carewell_active_patient_member", patient.id);
+    localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
     writeJson("carewell_active_patient_user", patient);
     showToast("Signed in. Opening your Patient Portal...");
     window.location.href = "/patient";
@@ -62,10 +78,10 @@
     getActiveUser() {
       const role = this.getActiveRole();
       if (role === "admin") {
-        return { role: "admin", name: "Clinic Admin", id: "admin@carewell" };
+        return { role: "admin", name: localStorage.getItem("carewell_staff_name") || "Clinic Admin", id: "admin@carewell" };
       }
       if (role === "receptionist") {
-        return { role: "receptionist", name: "Front Desk", id: "reception@carewell" };
+        return { role: "receptionist", name: localStorage.getItem("carewell_staff_name") || "Front Desk", id: "reception@carewell" };
       }
       if (role === "doctor") {
         const docId = localStorage.getItem("carewell_doctor_auth_id");
@@ -81,22 +97,15 @@
     },
 
     async logout() {
-      localStorage.removeItem("carewell_jwt_token");
-      localStorage.removeItem("carewell_admin_auth");
-      localStorage.removeItem("carewell_receptionist_auth");
-      localStorage.removeItem("carewell_doctor_auth_id");
-      localStorage.removeItem("carewell_patient_auth");
-      localStorage.removeItem("carewell_active_patient_user");
-      localStorage.removeItem("carewell_active_patient_member");
-      localStorage.removeItem("carewell_session_exp");
-      showToast("You have been logged out successfully.");
-      window.CareWellAuth.renderHeaderAuth();
       try {
         await Promise.race([
           window.CareWellApi?.logout().catch(() => {}),
           new Promise((resolve) => setTimeout(resolve, 800))
         ]);
       } catch (_) {}
+      clearClientSession?.();
+      showToast("You have been logged out successfully.");
+      window.CareWellAuth.renderHeaderAuth();
       const cleanPath = window.location.pathname.replace(/\/+$/, "").toLowerCase();
       if (/^\/(patient|doctor|receptionist|admin)(\.html)?$/.test(cleanPath)) {
         window.location.href = "/";
@@ -180,7 +189,7 @@
     const activeRole = AuthState.getActiveRole();
     const activeUser = AuthState.getActiveUser();
     if (activeRole && activeUser) {
-      const targetUrl = activeRole === "admin" ? "admin.html" : activeRole === "doctor" ? "doctor.html" : activeRole === "receptionist" ? "receptionist.html" : "patient.html";
+      const targetUrl = activeRole === "admin" ? "/admin" : activeRole === "doctor" ? "/doctor" : activeRole === "receptionist" ? "/receptionist" : "/patient";
       return `
         <div class="auth-box bg-white rounded-3xl border border-sky-100 shadow-2xl overflow-hidden max-w-lg w-full mx-auto p-6 sm:p-8 text-center space-y-4">
           <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-tealbrand mx-auto">
@@ -1042,20 +1051,20 @@
         `;
       } else {
         // Logged in: Show active user role pill + Portal link + Logout
-        let portalUrl = "patient.html";
+        let portalUrl = "/patient";
         let iconClass = "icon-user";
         let roleBadge = "Patient";
 
         if (user.role === "doctor") {
-          portalUrl = "doctor.html";
+          portalUrl = "/doctor";
           iconClass = "icon-stethoscope";
           roleBadge = "Doctor";
         } else if (user.role === "receptionist") {
-          portalUrl = "receptionist.html";
+          portalUrl = "/receptionist";
           iconClass = "icon-calendar";
           roleBadge = "Reception";
         } else if (user.role === "admin") {
-          portalUrl = "admin.html";
+          portalUrl = "/admin";
           iconClass = "icon-shield";
           roleBadge = "Admin";
         }
@@ -1064,7 +1073,7 @@
           <div class="flex items-center gap-1 shrink-0 whitespace-nowrap">
             <a href="${portalUrl}" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full border border-sky-200 bg-mint text-tealbrand text-xs font-bold hover:bg-sky-100 transition shadow-2xs whitespace-nowrap" title="Open Your ${roleBadge} Workspace">
               <span class="icon ${iconClass} text-tealbrand"></span>
-              <span class="hidden sm:inline">${escapeHtml(user.name.split(" ")[0])} (${roleBadge})</span>
+              <span class="hidden sm:inline">${escapeHtml(String(user.name || roleBadge).split(" ")[0])} (${roleBadge})</span>
             </a>
             <button type="button" onclick="window.CareWellAuth.logout()" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition shrink-0" title="Logout" aria-label="Logout">
               <span class="icon icon-close text-slate-500"></span>
@@ -1082,5 +1091,29 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     window.CareWellAuth.renderHeaderAuth();
+    window.CareWellApi?.getSession?.()
+      .then((res) => {
+        const u = res?.user;
+        if (!u || !u.role) return;
+        const currentRole = AuthState.getActiveRole();
+        if (currentRole !== u.role || (u.role === "doctor" && localStorage.getItem("carewell_doctor_auth_id") !== u.doctorId)) {
+          clearRoleFlags();
+          localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+          if (u.role === "admin") {
+            localStorage.setItem("carewell_admin_auth", "true");
+            if (u.name) localStorage.setItem("carewell_staff_name", u.name);
+          } else if (u.role === "receptionist") {
+            localStorage.setItem("carewell_receptionist_auth", "true");
+            if (u.name) localStorage.setItem("carewell_staff_name", u.name);
+          } else if (u.role === "doctor" && u.doctorId) {
+            localStorage.setItem("carewell_doctor_auth_id", u.doctorId);
+          } else if (u.role === "patient") {
+            localStorage.setItem("carewell_patient_auth", "true");
+            writeJson("carewell_active_patient_user", { id: u.patientId, name: u.name, email: u.email, phone: u.phone || "" });
+          }
+          window.CareWellAuth.renderHeaderAuth();
+        }
+      })
+      .catch(() => {});
   });
 })();
