@@ -170,8 +170,8 @@
       link.click();
       URL.revokeObjectURL(blobUrl);
     },
-    async verifyEmailOtp(email, otp, name) {
-      const data = await request("/api/auth/email-otp/verify", { method: "POST", body: { email, otp, name } });
+    async verifyEmailOtp(email, otp, name, profile) {
+      const data = await request("/api/auth/email-otp/verify", { method: "POST", body: { email, otp, name, profile } });
       if (!data.customToken) {
         if (data.token) this.setToken(data.token);
         return data;
@@ -309,6 +309,16 @@
     },
     async loginAdmin(adminId, password) {
       const data = await request("/api/auth/admin/login", { method: "POST", body: { adminId, password } });
+      if (data.token) this.setToken(data.token);
+      return data;
+    },
+    async signupStaff(payload) {
+      const data = await request("/api/auth/staff/signup", { method: "POST", body: payload });
+      if (data.token) this.setToken(data.token);
+      return data;
+    },
+    async demoLogin(role) {
+      const data = await request("/api/auth/demo", { method: "POST", body: { role } });
       if (data.token) this.setToken(data.token);
       return data;
     },

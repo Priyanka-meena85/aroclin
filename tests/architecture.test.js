@@ -86,3 +86,24 @@ test("rate limiter throttles after exceeding maxRequests", () => {
   assert.equal(checkRateLimit(key, 2, 60000).allowed, true);
   assert.equal(checkRateLimit(key, 2, 60000).allowed, false);
 });
+
+test("demo login and unauthorized staff signup remain blocked when DEMO_AUTH_ENABLED is false", async () => {
+  const demoRes = await fetch(`${baseUrl}/api/auth/demo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role: "admin" })
+  });
+  assert.equal(demoRes.status, 403);
+
+  const signupRes = await fetch(`${baseUrl}/api/auth/staff/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role: "admin", name: "Intruder", username: "intruder", password: "Password123!" })
+  });
+  assert.equal(signupRes.status, 403);
+
+  const cfgRes = await fetch(`${baseUrl}/api/public-config`);
+  const cfg = await cfgRes.json();
+  assert.equal(cfg.demoAuthEnabled, false);
+  assert.equal(cfg.demoAccounts, null);
+});

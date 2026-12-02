@@ -16,9 +16,9 @@ const {
 const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED, DEMO_PREVIEW_DEPLOYMENT, JWT_SECRET } = require("../config");
 const { generateUniqueId, saveDb } = require("../db");
 const { getFirebaseServices } = require("../firebase");
-const { clearSessionCookie, parseJsonBody, requireAuth, sendJson, setSessionCookie } = require("../http");
+const { clearSessionCookie, getAuthClaims, parseJsonBody, requireAuth, sendJson, setSessionCookie } = require("../http");
 const { sendEmailOtp } = require("../notifications");
-const { checkRateLimit, createJwt, safeSecretEqual, verifyPassword } = require("../security");
+const { checkRateLimit, createJwt, hashPassword, safeSecretEqual, verifyPassword } = require("../security");
 
 async function handleAuthRoutes(ctx) {
   const { req, res, pathname, clientIp, db } = ctx;
@@ -79,6 +79,10 @@ async function handleAuthRoutes(ctx) {
       const email = normalizeEmail(payload.email);
       const otp = String(payload.otp || "").trim();
       const name = String(payload.name || "").trim().slice(0, 100);
+      const profile = payload.profile && typeof payload.profile === "object" ? payload.profile : {};
+      const profilePhone = String(profile.phone || "").replace(/\D/g, "");
+      const profileAge = Number(profile.age);
+      const profileGender = ["Female", "Male", "Other"].includes(profile.gender) ? profile.gender : "";
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) {
         sendJson(res, 400, { error: "Enter a valid email address and six-digit code." });
         return true;
@@ -108,15 +112,16 @@ async function handleAuthRoutes(ctx) {
           id: generateUniqueId(db),
           name: (isDemoEmail ? DEMO_ACCOUNTS.patient.name : name) || "Verified Patient",
           email,
-          phone: "",
-          age: 30,
-          gender: "Not specified",
+          phone: /^\d{10}$/.test(profilePhone) ? profilePhone : "",
+          age: Number.isInteger(profileAge) && profileAge > 0 && profileAge <= 120 ? profileAge : 30,
+          gender: profileGender || "Not specified",
           role: "patient",
           familyMembers: []
         };
         db.patients.push(patient);
-      } else if (name && (!patient.name || patient.name === "Verified Patient")) {
-        patient.name = name;
+      } else {
+        if (name && (!patient.name || patient.name === "Verified Patient")) patient.name = name;
+        if (!patient.phone && /^\d{10}$/.test(profilePhone)) patient.phone = profilePhone;
       }
       saveDb();
 
@@ -250,7 +255,7 @@ async function handleAuthRoutes(ctx) {
       const account = (db.staffAccounts || []).find(
         (item) => item.role === "doctor" && String(item.username || "").toLowerCase() === loginName && item.active !== false
       );
-      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash)) && !isDemoDoctor) {
+      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash || account.hash)) && !isDemoDoctor) {
         sendJson(res, 401, { error: "Invalid staff credentials." });
         return true;
       }
@@ -285,7 +290,7 @@ async function handleAuthRoutes(ctx) {
       const account = (db.staffAccounts || []).find(
         (item) => item.role === "receptionist" && String(item.username || "").toLowerCase() === loginName && item.active !== false
       );
-      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash)) && !isDemoReceptionist) {
+      if ((!account || !verifyPassword(submittedPassword, account.salt, account.passwordHash || account.hash)) && !isDemoReceptionist) {
         sendJson(res, 401, { error: "Invalid staff credentials." });
         return true;
       }
@@ -318,17 +323,139 @@ async function handleAuthRoutes(ctx) {
       const isConfiguredAdmin = !DEMO_PREVIEW_DEPLOYMENT
         && safeSecretEqual(loginName, process.env.ADMIN_USERNAME)
         && safeSecretEqual(password, process.env.ADMIN_PASSWORD);
-      if (!isConfiguredAdmin && !isDemoAdmin) {
+      const registeredAdmin = (db.staffAccounts || []).find(
+        (item) => item.role === "admin" && String(item.username || "").toLowerCase() === loginName.toLowerCase() && item.active !== false
+      );
+      const isRegisteredAdmin = Boolean(registeredAdmin && verifyPassword(password, registeredAdmin.salt, registeredAdmin.hash || registeredAdmin.passwordHash));
+      if (!isConfiguredAdmin && !isDemoAdmin && !isRegisteredAdmin) {
         sendJson(res, 401, { error: "Invalid administrator credentials." });
         return true;
       }
-      const token = createJwt({ role: "admin", name: "aroclin Administrator" });
+      const adminName = isRegisteredAdmin ? registeredAdmin.name : "Clinic Administrator";
+      const token = createJwt({ role: "admin", name: adminName, staffId: registeredAdmin?.id || "admin" });
       setSessionCookie(req, res, token);
       sendJson(res, 200, {
         success: true,
         token,
-        admin: { name: "Clinic Administrator", role: "admin" }
+        admin: { name: adminName, role: "admin" }
       });
+    } catch (e) {
+      sendJson(res, 400, { error: e.message });
+    }
+    return true;
+  }
+
+  if (pathname === "/api/auth/staff/signup" && req.method === "POST") {
+    try {
+      const limit = checkRateLimit(`staff-signup:${clientIp}`, 10, 15 * 60 * 1000);
+      if (!limit.allowed) {
+        sendJson(res, 429, { error: "Too many registration attempts. Please try again later." });
+        return true;
+      }
+      const payload = await parseJsonBody(req);
+      const role = String(payload.role || "").trim().toLowerCase();
+      const name = String(payload.name || "").trim().slice(0, 100);
+      const username = String(payload.username || "").trim().toLowerCase();
+      const password = String(payload.password || "");
+      const inviteCode = String(payload.inviteCode || "").trim();
+
+      if (!["doctor", "receptionist", "admin"].includes(role)) {
+        sendJson(res, 400, { error: "Choose doctor, receptionist, or admin role." });
+        return true;
+      }
+      if (name.length < 2 || !/^[a-z0-9._@-]{3,80}$/.test(username) || password.length < 8) {
+        sendJson(res, 400, { error: "Provide full name, a valid username (3-80 chars: a-z, 0-9, . _ @ -), and password of at least 8 characters." });
+        return true;
+      }
+
+      const claims = getAuthClaims(req);
+      const isAdminCaller = claims?.role === "admin";
+      const configuredInvite = String(process.env.CLINIC_INVITE_CODE || "").trim();
+      const hasValidInvite = Boolean(configuredInvite && safeSecretEqual(inviteCode, configuredInvite));
+      if (!DEMO_AUTH_ENABLED && !isAdminCaller && !hasValidInvite) {
+        sendJson(res, 403, { error: "A valid Clinic Invite Code (or Admin session) is required to register staff accounts." });
+        return true;
+      }
+
+      db.staffAccounts = db.staffAccounts || [];
+      if (db.staffAccounts.some((acc) => String(acc.username || "").toLowerCase() === username)) {
+        sendJson(res, 409, { error: "That staff username already exists. Please log in instead." });
+        return true;
+      }
+
+      let linkedDoctor = null;
+      if (role === "doctor") {
+        const requestedDocId = String(payload.doctorId || "").trim();
+        if (requestedDocId && requestedDocId !== "__new__") {
+          linkedDoctor = db.doctors.find((d) => d.id === requestedDocId);
+          if (!linkedDoctor) {
+            sendJson(res, 404, { error: "Selected doctor profile was not found." });
+            return true;
+          }
+        } else {
+          const specialty = String(payload.specialty || "General Physician").trim().slice(0, 60);
+          const fees = Math.max(100, Math.min(10000, Number(payload.fees) || 500));
+          const qualifications = String(payload.qualifications || "MBBS, MD").trim().slice(0, 80);
+          const slugBase = name.replace(/^dr\.?\s*/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "doctor";
+          let slug = slugBase;
+          let counter = 1;
+          while (db.doctors.some((d) => d.id === slug)) {
+            counter += 1;
+            slug = `${slugBase}-${counter}`;
+          }
+          linkedDoctor = {
+            id: slug,
+            name: /^dr\.?\s/i.test(name) ? name : `Dr. ${name}`,
+            degree: qualifications,
+            specialty,
+            group: specialty,
+            location: "Pune",
+            experienceYears: 5,
+            languages: ["Hindi", "English"],
+            fees,
+            timing: "Mon-Sat, 10:00 AM - 2:00 PM",
+            rating: 5.0,
+            reviewCount: 1,
+            isOnLeave: false,
+            bio: `${specialty} consultation at aroclin.`,
+            reviews: []
+          };
+          db.doctors.push(linkedDoctor);
+          db.queues = db.queues || {};
+          db.queues[slug] = { currentToken: 1, estimatedWaitMins: 10, isDelayed: false, delayMinutes: 0 };
+        }
+      }
+
+      const passwordRecord = hashPassword(password);
+      const account = {
+        id: `staff-${crypto.randomBytes(8).toString("hex")}`,
+        name: linkedDoctor ? linkedDoctor.name : name,
+        username,
+        role,
+        doctorId: linkedDoctor ? linkedDoctor.id : "",
+        active: true,
+        salt: passwordRecord.salt,
+        passwordHash: passwordRecord.hash,
+        createdAt: new Date().toISOString()
+      };
+      db.staffAccounts.unshift(account);
+      saveDb();
+
+      if (role === "doctor") {
+        const token = createJwt({ role: "doctor", doctorId: linkedDoctor.id, name: linkedDoctor.name, staffId: account.id });
+        setSessionCookie(req, res, token);
+        sendJson(res, 201, { success: true, role: "doctor", token, doctor: linkedDoctor });
+        return true;
+      }
+      if (role === "receptionist") {
+        const token = createJwt({ role: "receptionist", name: account.name, staffId: account.id });
+        setSessionCookie(req, res, token);
+        sendJson(res, 201, { success: true, role: "receptionist", token, receptionist: { name: account.name, role: "receptionist" } });
+        return true;
+      }
+      const token = createJwt({ role: "admin", name: account.name, staffId: account.id });
+      setSessionCookie(req, res, token);
+      sendJson(res, 201, { success: true, role: "admin", token, admin: { name: account.name, role: "admin" } });
     } catch (e) {
       sendJson(res, 400, { error: e.message });
     }
@@ -344,6 +471,67 @@ async function handleAuthRoutes(ctx) {
   if (pathname === "/api/auth/logout" && req.method === "POST") {
     clearSessionCookie(res);
     sendJson(res, 200, { success: true });
+    return true;
+  }
+
+  if (pathname === "/api/auth/demo" && req.method === "POST") {
+    if (!DEMO_AUTH_ENABLED) {
+      sendJson(res, 403, { error: "Demo sign-in is disabled in this environment." });
+      return true;
+    }
+    try {
+      const { role } = await parseJsonBody(req);
+      const targetRole = String(role || "").toLowerCase();
+      if (targetRole === "patient") {
+        const email = DEMO_ACCOUNTS.patient.email;
+        let patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+        if (!patient) {
+          patient = {
+            id: generateUniqueId(db),
+            name: DEMO_ACCOUNTS.patient.name,
+            email,
+            phone: "",
+            age: 30,
+            gender: "Not specified",
+            role: "patient",
+            familyMembers: []
+          };
+          db.patients.push(patient);
+          saveDb();
+        }
+        const token = createJwt({ role: "patient", patientId: patient.id, email, phone: patient.phone || "", name: patient.name });
+        setSessionCookie(req, res, token);
+        sendJson(res, 200, { success: true, role: "patient", token, patient });
+        return true;
+      }
+      if (targetRole === "doctor") {
+        const doctor = db.doctors.find((item) => item.id === DEMO_ACCOUNTS.doctor.doctorId);
+        if (!doctor) {
+          sendJson(res, 404, { error: "Demo doctor profile not found." });
+          return true;
+        }
+        const token = createJwt({ role: "doctor", doctorId: doctor.id, name: doctor.name, staffId: "local-demo-doctor" });
+        setSessionCookie(req, res, token);
+        sendJson(res, 200, { success: true, role: "doctor", token, doctor });
+        return true;
+      }
+      if (targetRole === "receptionist") {
+        const receptionistName = DEMO_ACCOUNTS.receptionist.name;
+        const token = createJwt({ role: "receptionist", name: receptionistName, staffId: "local-demo-receptionist" });
+        setSessionCookie(req, res, token);
+        sendJson(res, 200, { success: true, role: "receptionist", token, receptionist: { name: receptionistName, role: "receptionist" } });
+        return true;
+      }
+      if (targetRole === "admin") {
+        const token = createJwt({ role: "admin", name: "aroclin Administrator" });
+        setSessionCookie(req, res, token);
+        sendJson(res, 200, { success: true, role: "admin", token, admin: { name: "Clinic Administrator", role: "admin" } });
+        return true;
+      }
+      sendJson(res, 400, { error: "Unsupported demo role." });
+    } catch (e) {
+      sendJson(res, 400, { error: e.message });
+    }
     return true;
   }
 

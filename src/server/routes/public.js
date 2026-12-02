@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED } = require("../config");
 const { saveDb } = require("../db");
 const { parseJsonBody, sendJson } = require("../http");
 const { checkRateLimit, issueCsrfToken } = require("../security");
@@ -50,6 +51,14 @@ async function handlePublicRoutes(ctx) {
   if (pathname === "/api/public-config" && req.method === "GET") {
     const firebaseProjectId = String(process.env.FIREBASE_PROJECT_ID || "").trim();
     sendJson(res, 200, {
+      demoAuthEnabled: DEMO_AUTH_ENABLED,
+      staffSignupRequiresInvite: !DEMO_AUTH_ENABLED,
+      demoAccounts: DEMO_AUTH_ENABLED ? {
+        patient: { id: DEMO_ACCOUNTS.patient.email, secretLabel: "OTP", secret: DEMO_ACCOUNTS.patient.otp },
+        doctor: { id: DEMO_ACCOUNTS.doctor.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.doctor.password },
+        receptionist: { id: DEMO_ACCOUNTS.receptionist.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.receptionist.password },
+        admin: { id: DEMO_ACCOUNTS.admin.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.admin.password }
+      } : null,
       googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune",
       clarityProjectId: String(process.env.MICROSOFT_CLARITY_PROJECT_ID || "").trim(),
       googleAnalyticsId: String(process.env.GOOGLE_ANALYTICS_ID || "").trim(),
