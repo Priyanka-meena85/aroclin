@@ -703,10 +703,12 @@
         createdAt: new Date().toISOString()
       });
       writeJson("carewell_outbox", outbox);
+      const apiToken = window.CareWellApi?.getToken?.() || "";
       fetch("/api/pharmacy/order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ patientId: member.patientId, patientName: member.name, rxId, doctor: doctorName })
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {}) },
+        body: JSON.stringify({ patientId: member.patientId, rxId })
       }).catch(() => {});
       showToast("Medicines ordered from aroclin In-House Pharmacy!");
     },

@@ -71,7 +71,8 @@ const { isDemoAuthEnabled, isDemoPreviewDeployment } = require("./demo-auth");
 
 const PORT = process.env.PORT || 3000;
 const SEED_DB_FILE = path.join(__dirname, "clinic_db.json");
-const DB_FILE = process.env.VERCEL ? path.join("/tmp", "clinic_db.json") : SEED_DB_FILE;
+const DB_FILE = process.env.CLINIC_DB_FILE
+  || (process.env.VERCEL ? path.join("/tmp", "clinic_db.json") : SEED_DB_FILE);
 const REPORT_UPLOAD_DIR = process.env.VERCEL ? path.join("/tmp", "carewell-reports") : path.join(__dirname, "uploads", "reports");
 const CONFIGURED_JWT_SECRET = process.env.JWT_SECRET || ((process.env.NODE_ENV === "production" || process.env.VERCEL)
   ? ""
@@ -119,6 +120,41 @@ function checkRateLimit(ip, maxRequests = 80, windowMs = 60000) {
   }
   rateLimits.set(ip, record);
   return { allowed: true };
+}
+
+// Static file allowlist: only browser assets are served, never server code, data, docs or tooling.
+const PUBLIC_STATIC_EXTENSIONS = new Set([".html", ".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".webmanifest", ".txt", ".xml"]);
+const PRIVATE_STATIC_DIRS = new Set(["node_modules", "generated", "prisma", "supabase", "tests", "scripts", "agyp", "uploads", "api"]);
+const PRIVATE_STATIC_FILES = new Set(["server.js", "demo-auth.js", "firebase-otp.js", "firebase-patient.js"]);
+function isPublicStaticFile(relativePath) {
+  const parts = String(relativePath || "").split(/[\\/]+/).filter(Boolean);
+  if (!parts.length) return false;
+  if (parts.some((part) => part.startsWith("."))) return false;
+  if (parts.length > 1 && PRIVATE_STATIC_DIRS.has(parts[0])) return false;
+  if (parts.length === 1 && PRIVATE_STATIC_FILES.has(parts[0])) return false;
+  return PUBLIC_STATIC_EXTENSIONS.has(path.extname(parts[parts.length - 1]).toLowerCase());
+}
+
+// Unique record IDs: random, checked against every ID already in the clinic data.
+function collectUsedIds(clinic) {
+  const used = new Set();
+  (clinic.patients || []).forEach((patient) => {
+    used.add(patient.id);
+    (patient.familyMembers || []).forEach((member) => { used.add(member.id); used.add(member.patientId); });
+  });
+  ["appointments", "prescriptions", "reports", "pharmacyOrders"].forEach((key) => {
+    (clinic[key] || []).forEach((item) => used.add(item.id));
+  });
+  used.delete(undefined);
+  used.delete("");
+  return used;
+}
+function generateUniqueId(clinic, prefix = "CW") {
+  const used = collectUsedIds(clinic);
+  for (;;) {
+    const candidate = `${prefix}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    if (!used.has(candidate)) return candidate;
+  }
 }
 
 // Cryptographic Helpers
@@ -472,12 +508,21 @@ function loadDb() {
   } catch (e) {
     clinicDb = getInitialDb();
   }
-  const seededFamilyIds = ["CW-1980", "CW-1988", "CW-2210", "CW-2300"];
+  // Older data files may hold family members without their own patient ID. Only the seeded
+  // demo family keeps its fixed IDs; every other member gets a fresh unique ID so it can never
+  // inherit another patient's prescriptions or reports.
+  const seededFamilyIds = { "fam-1": "CW-1980", "fam-2": "CW-1988", "fam-3": "CW-2210" };
+  let backfilled = false;
   (clinicDb.patients || []).forEach((patient) => {
-    (patient.familyMembers || []).forEach((member, index) => {
-      if (!member.patientId && seededFamilyIds[index]) member.patientId = seededFamilyIds[index];
+    (patient.familyMembers || []).forEach((member) => {
+      if (member.patientId) return;
+      member.patientId = patient.id === "CW-2048" && seededFamilyIds[member.id]
+        ? seededFamilyIds[member.id]
+        : generateUniqueId(clinicDb);
+      backfilled = true;
     });
   });
+  if (backfilled) saveDb();
   return clinicDb;
 }
 
@@ -841,7 +886,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/cron/process-messages" && req.method === "GET") {
     const cronSecret = process.env.CRON_SECRET;
-    if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) {
+    if (!cronSecret || !safeSecretEqual(req.headers.authorization, `Bearer ${cronSecret}`)) {
       return sendJson(res, 401, { error: "Unauthorized." });
     }
     const processed = await processScheduledWhatsApp();
@@ -996,7 +1041,7 @@ const server = http.createServer(async (req, res) => {
       let patient = db.patients.find((item) => normalizeEmail(item.email) === email);
       if (!patient) {
         patient = {
-          id: `CW-${crypto.randomInt(1000, 10000)}`,
+          id: generateUniqueId(db),
           name: (isDemoEmail ? DEMO_ACCOUNTS.patient.name : name) || "Verified Patient",
           email,
           phone: "",
@@ -1308,7 +1353,7 @@ const server = http.createServer(async (req, res) => {
       // Calculate next token for this doctor on this date
       const daysAppointments = db.appointments.filter((a) => a.doctorId === doctorId && a.date === date);
       const tokenNo = daysAppointments.length + 1;
-      const bookingId = `CW-${Math.floor(2000 + Math.random() * 8000)}`;
+      const bookingId = generateUniqueId(db);
       const videoRoomUrl = visitType === "Video Consult"
         ? `https://${process.env.JITSI_DOMAIN || "meet.jit.si"}/${encodeURIComponent(`aroclin-${bookingId}-${crypto.randomBytes(12).toString("hex")}`)}`
         : "";
@@ -1333,7 +1378,9 @@ const server = http.createServer(async (req, res) => {
         abhaId: normalizedAbha,
         whatsappConsentAt: new Date().toISOString(),
         status: "confirmed",
-        paymentMode: paymentMode || "pay_at_clinic",
+        paymentMode: String(paymentMode || "Pay at Clinic").slice(0, 40),
+        // The browser only states a preference; payment is marked paid solely by verified Razorpay callbacks.
+        paymentStatus: "unpaid",
         paymentAmount: doctor.fees,
         createdAt: new Date().toISOString()
       };
@@ -1498,7 +1545,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/patient/") && pathname.endsWith("/portal") && req.method === "GET") {
     const claims = requireAuth(req, res, ["patient", "doctor", "admin"]);
     if (!claims) return;
-    const identifier = decodeURIComponent(pathname.split("/")[2] || "");
+    const identifier = decodeURIComponent(pathname.split("/")[3] || "");
     const isPatient = claims.role === "patient";
     if (isPatient && identifier.toLowerCase() !== String(claims.email || "").toLowerCase()) {
       return sendJson(res, 403, { error: "Forbidden: You can only view your own patient record." });
@@ -1543,10 +1590,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: "A maximum of 4 family members are allowed per account." });
       }
 
+      const memberName = String(name || "").trim().slice(0, 60);
+      if (memberName.length < 2) return sendJson(res, 400, { error: "Family member name is required." });
       const newMember = {
-        id: `fam-${Date.now()}`,
-        name,
-        relation,
+        id: `fam-${crypto.randomBytes(6).toString("hex")}`,
+        patientId: generateUniqueId(db),
+        name: memberName,
+        relation: String(relation || "").trim().slice(0, 30),
         age: Number(age) || 30,
         phone: patient.phone || ""
       };
@@ -1571,7 +1621,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/doctor/") && pathname.endsWith("/workspace") && req.method === "GET") {
     const claims = requireAuth(req, res, ["doctor", "admin"]);
     if (!claims) return;
-    const docId = pathname.split("/")[2];
+    const docId = decodeURIComponent(pathname.split("/")[3] || "");
     if (claims.role === "doctor" && claims.doctorId !== docId) return sendJson(res, 403, { error: "You can only access your own doctor workspace." });
     const doctor = db.doctors.find((d) => d.id === docId);
     if (!doctor) return sendJson(res, 404, { error: "Doctor record not found." });
@@ -1815,9 +1865,13 @@ const server = http.createServer(async (req, res) => {
   // WhatsApp Webhook Simulation (Patient replies "1" to confirm, "2" to cancel)
   if (pathname === "/api/whatsapp/simulate-reply" && req.method === "POST") {
     try {
+      // A simulated patient reply changes appointment status, so only clinic staff may trigger it.
+      const claims = requireAuth(req, res, ["admin", "receptionist"]);
+      if (!claims) return;
       const { phone, replyText, appointmentId } = await parseJsonBody(req);
       const apt = db.appointments.find((a) => (appointmentId ? a.id === appointmentId : a.patientPhone === phone));
       if (!apt) return sendJson(res, 404, { error: "No active appointment found for this number" });
+      if (typeof replyText !== "string") return sendJson(res, 400, { error: "replyText is required." });
 
       if (replyText.trim() === "1") {
         apt.status = "confirmed";
@@ -1868,15 +1922,26 @@ const server = http.createServer(async (req, res) => {
   // Pharmacy Medicine Order Endpoint
   if (pathname === "/api/pharmacy/order" && req.method === "POST") {
     try {
-      const { patientId, patientName, rxId, doctor } = await parseJsonBody(req);
+      const claims = requireAuth(req, res, ["patient"]);
+      if (!claims) return;
+      const { patientId, rxId } = await parseJsonBody(req);
       if (!patientId || !rxId) return sendJson(res, 400, { error: "patientId and rxId required." });
+      const account = db.patients.find((p) => p.id === claims.patientId && String(p.email || "").toLowerCase() === String(claims.email || "").toLowerCase());
+      if (!account) return sendJson(res, 404, { error: "Patient not found." });
+      const owner = account.id === patientId
+        ? account
+        : (account.familyMembers || []).find((member) => member.patientId === patientId);
+      if (!owner) return sendJson(res, 403, { error: "You can only order medicines for yourself or your family members." });
+      const rx = (db.prescriptions || []).find((item) => item.id === rxId && item.patientId === patientId);
+      if (!rx) return sendJson(res, 404, { error: "Prescription not found for this patient." });
+      const doctor = (db.doctors || []).find((d) => d.id === rx.doctorId);
       db.pharmacyOrders = db.pharmacyOrders || [];
       const order = {
-        id: `PH-${Date.now().toString().slice(-6)}`,
+        id: `PH-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
         patientId,
-        patientName: patientName || "Patient",
+        patientName: owner.name || "Patient",
         rxId,
-        doctor: doctor || "aroclin Physician",
+        doctor: doctor?.name || "aroclin Physician",
         status: "Preparing at In-House Pharmacy",
         createdAt: new Date().toISOString()
       };
@@ -1891,26 +1956,33 @@ const server = http.createServer(async (req, res) => {
   // UPI Advance Verification Endpoint (Supports Razorpay HMAC + Demo Fallback)
   if (pathname === "/api/payments/verify-upi" && req.method === "POST") {
     try {
-      const { bookingId, amount, razorpay_order_id, razorpay_payment_id, razorpay_signature } = await parseJsonBody(req);
-      if (process.env.RAZORPAY_KEY_SECRET && razorpay_order_id && razorpay_payment_id && razorpay_signature) {
-        const expectedSig = crypto
-          .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-          .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-          .digest("hex");
-        if (expectedSig !== razorpay_signature) {
-          return sendJson(res, 400, { error: "Invalid Razorpay payment signature." });
-        }
-        return sendJson(res, 200, { success: true, bookingId, amount: Number(amount) || 100, upiRef: razorpay_payment_id, status: "paid", verified: true });
+      const claims = requireAuth(req, res, ["patient"]);
+      if (!claims) return;
+      const { bookingId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = await parseJsonBody(req);
+      // Never report a payment as paid without a verified Razorpay signature.
+      if (!process.env.RAZORPAY_KEY_SECRET) {
+        return sendJson(res, 503, { error: "Online payment is not configured. Please pay at the clinic." });
       }
-      const refId = `CW-UPI-${Date.now().toString().slice(-6)}`;
-      return sendJson(res, 200, {
-        success: true,
-        bookingId: bookingId || "CW-NEW",
-        amount: Number(amount) || 100,
-        upiRef: refId,
-        status: "paid",
-        mode: process.env.RAZORPAY_KEY_ID ? "live-ready" : "demo"
-      });
+      if (![bookingId, razorpay_order_id, razorpay_payment_id, razorpay_signature].every((v) => typeof v === "string" && v)) {
+        return sendJson(res, 400, { error: "bookingId, razorpay_order_id, razorpay_payment_id and razorpay_signature are required." });
+      }
+      const apt = db.appointments.find((a) => a.id === bookingId);
+      if (!apt || String(apt.patientEmail || "").toLowerCase() !== String(claims.email || "").toLowerCase()) {
+        return sendJson(res, 404, { error: "Appointment not found." });
+      }
+      const expectedSig = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest("hex");
+      if (!safeSecretEqual(expectedSig, razorpay_signature)) {
+        return sendJson(res, 400, { error: "Invalid Razorpay payment signature." });
+      }
+      apt.paymentStatus = "paid";
+      apt.paymentRef = razorpay_payment_id;
+      apt.paymentOrderId = razorpay_order_id;
+      apt.paidAt = new Date().toISOString();
+      saveDb();
+      return sendJson(res, 200, { success: true, bookingId, amount: apt.paymentAmount, upiRef: razorpay_payment_id, status: "paid", verified: true });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
     }
@@ -1919,12 +1991,16 @@ const server = http.createServer(async (req, res) => {
   // Live AI Chat Bridge (Uses GEMINI_API_KEY / OPENAI_API_KEY if configured)
   if (pathname === "/api/ai/chat" && req.method === "POST") {
     try {
-      const { message } = await parseJsonBody(req);
+      const chatLimit = checkRateLimit(`ai-chat:${clientIp}`, 10, 60000);
+      if (!chatLimit.allowed) return sendJson(res, 429, { error: chatLimit.error });
+      const { message: rawMessage } = await parseJsonBody(req, 8 * 1024);
+      const message = typeof rawMessage === "string" ? rawMessage.trim().slice(0, 500) : "";
       if (!message) return sendJson(res, 400, { error: "message required" });
       if (process.env.GEMINI_API_KEY && typeof fetch === "function") {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+          signal: AbortSignal.timeout(15000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: `You are aroclin's 24/7 Receptionist in Camp, Pune. Answer warmly in Hinglish/English. Patient says: ${message}` }] }]
           })
@@ -1955,6 +2031,7 @@ const server = http.createServer(async (req, res) => {
         createdAt: new Date().toISOString()
       };
       db.enquiries.unshift(entry);
+      db.enquiries.length = Math.min(db.enquiries.length, 1000);
       saveDb();
       return sendJson(res, 201, { success: true, enquiry: entry });
     } catch (e) {
@@ -1965,9 +2042,18 @@ const server = http.createServer(async (req, res) => {
   // Monitoring: Crash Alert & Daily Health Report
   if (pathname === "/api/monitoring/crash" && req.method === "POST") {
     try {
-      const payload = await parseJsonBody(req);
+      const crashLimit = checkRateLimit(`crash:${clientIp}`, 10, 60000);
+      if (!crashLimit.allowed) return sendJson(res, 429, { error: crashLimit.error });
+      const payload = await parseJsonBody(req, 8 * 1024);
       db.crashLogs = db.crashLogs || [];
-      db.crashLogs.unshift({ id: `cr-${Date.now()}`, ...payload, at: new Date().toISOString() });
+      db.crashLogs.unshift({
+        id: `cr-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+        message: String(payload.message || "").slice(0, 500),
+        file: String(payload.file || "").slice(0, 300),
+        line: Number(payload.line) || 0,
+        at: new Date().toISOString()
+      });
+      db.crashLogs.length = Math.min(db.crashLogs.length, 200);
       saveDb();
       return sendJson(res, 201, { success: true });
     } catch (e) {
@@ -2023,18 +2109,23 @@ const server = http.createServer(async (req, res) => {
   // STATIC FILE SERVING WITH SECURITY HYGIENE
   // ===============================================================
   const portalNames = new Set(["patient", "doctor", "receptionist", "admin"]);
-  const portalRoute = pathname === "/api/index" && portalNames.has(String(parsedUrl.query.portal || ""));
-  const portalAsset = portalRoute && String(parsedUrl.query.asset || "");
-  const blockedFiles = new Set(["server.js", "clinic_db.json", "package.json", "vercel.json", ".env", ".env.example"]);
-  const baseName = path.basename(pathname);
-  if (!portalRoute && (blockedFiles.has(baseName) || baseName.startsWith(".") || pathname.startsWith("/api/") || pathname.endsWith(".json"))) {
+  const portalName = String(parsedUrl.query.portal || "");
+  const portalRoute = pathname === "/api/index" && portalNames.has(portalName);
+  const portalAsset = portalRoute ? String(parsedUrl.query.asset || "") : "";
+  // A portal route may only serve that portal's own page or script.
+  if (portalRoute && portalAsset && portalAsset !== `${portalName}.js`) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("403 Forbidden");
     return;
   }
+  if (!portalRoute && pathname.startsWith("/api/")) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("404 Not Found");
+    return;
+  }
 
   let targetPath = portalRoute
-    ? (portalAsset || `${parsedUrl.query.portal}.html`)
+    ? (portalAsset || `${portalName}.html`)
     : pathname === "/" ? "index.html" : pathname === "/tv-display" ? "tv.html" : pathname.replace(/^\/+/, "");
   if (!path.extname(targetPath) && fs.existsSync(path.join(__dirname, targetPath + ".html"))) {
     targetPath += ".html";
@@ -2044,6 +2135,11 @@ const server = http.createServer(async (req, res) => {
   if (!filePath.startsWith(__dirname + path.sep) && filePath !== path.join(__dirname, "index.html")) {
     res.writeHead(403);
     res.end("Forbidden Path Traversal Attempt Blocked.");
+    return;
+  }
+  if (!isPublicStaticFile(path.relative(__dirname, filePath))) {
+    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("403 Forbidden");
     return;
   }
 
@@ -2140,4 +2236,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, checkRateLimit, hashPassword, verifyPassword, verifyJwt, loadDb, saveDb };
+module.exports = { server, checkRateLimit, hashPassword, verifyPassword, createJwt, verifyJwt, loadDb, saveDb, isPublicStaticFile };
