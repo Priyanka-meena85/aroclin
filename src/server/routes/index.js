@@ -31,12 +31,25 @@ const API_ROUTE_HANDLERS = [
   handlePublicRoutes
 ];
 
+function resolveClientIp(req) {
+  const trustProxy = Boolean(process.env.VERCEL || process.env.TRUST_PROXY === "1");
+  if (trustProxy) {
+    const realIp = String(req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "")
+      .split(",")[0]
+      .trim()
+      .slice(0, 64);
+    if (realIp) return realIp;
+  }
+  return req.socket?.remoteAddress || "127.0.0.1";
+}
+
 async function handleHttpRequest(req, res) {
   const parsedUrl = new URL(req.url || "/", "http://localhost");
   const pathname = parsedUrl.pathname;
   const searchParams = parsedUrl.searchParams;
-  const clientIp = req.socket?.remoteAddress || "127.0.0.1";
+  const clientIp = resolveClientIp(req);
   const { db, release } = await acquireDb();
+  req._clinicDb = db;
   // Hold the response until database writes are done (serverless may freeze after responding).
   const originalEnd = res.end.bind(res);
   res.end = (...args) => {

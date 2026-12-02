@@ -3,6 +3,17 @@
 const crypto = require("crypto");
 const { generateUniqueId, saveDb } = require("../db");
 const { parseJsonBody, requireAuth, sendJson } = require("../http");
+const {
+  allocateNextToken,
+  findSlotConflict,
+  formatDoctorDisplayName,
+  getDoctorSlotsForDate,
+  isValidBookingDate,
+  normalizePhone
+} = require("../slots");
+
+const ALLOWED_VISIT_TYPES = new Set(["New visit", "Follow-up", "Video Consult", "In-clinic"]);
+const ALLOWED_GENDERS = new Set(["Female", "Male", "Other", "Not specified"]);
 
 async function handleAppointmentRoutes(ctx) {
   const { req, res, pathname, db } = ctx;
@@ -12,22 +23,47 @@ async function handleAppointmentRoutes(ctx) {
       const payload = await parseJsonBody(req);
       const claims = requireAuth(req, res, ["patient"]);
       if (!claims) return true;
-      const { doctorId, date, slot, patientName, patientEmail, patientPhone, age, gender, problem, paymentMode, visitType, whatsappConsent, abhaId } = payload;
-      const normalizedEmail = String(patientEmail || "").trim().toLowerCase();
 
-      if (!doctorId || !date || !slot || !patientName || !patientPhone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-        sendJson(res, 400, { error: "Doctor, date, slot, name, email, and contact phone are required." });
+      const doctorId = String(payload.doctorId || "").trim();
+      const date = String(payload.date || "").trim();
+      const slot = String(payload.slot || "").trim();
+      const patientName = String(payload.patientName || "").trim();
+      const normalizedEmail = String(payload.patientEmail || "").trim().toLowerCase();
+      const cleanPhone = normalizePhone(payload.patientPhone);
+      const parsedAge = Number(payload.age);
+      const problem = String(payload.problem || "").trim();
+      const gender = ALLOWED_GENDERS.has(String(payload.gender || "")) ? String(payload.gender) : "Not specified";
+      const visitType = ALLOWED_VISIT_TYPES.has(String(payload.visitType || "")) ? String(payload.visitType) : "In-clinic";
+
+      if (!doctorId || !date || !slot || patientName.length < 2 || patientName.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        sendJson(res, 400, { error: "Valid doctor, date, slot, patient name (2-100 chars), and email are required." });
+        return true;
+      }
+      if (!/^\d{10}$/.test(cleanPhone)) {
+        sendJson(res, 400, { error: "Enter a valid 10-digit mobile number." });
+        return true;
+      }
+      if (!Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+        sendJson(res, 400, { error: "Enter a valid age between 1 and 120." });
+        return true;
+      }
+      if (problem.length < 3 || problem.length > 300) {
+        sendJson(res, 400, { error: "Enter a brief reason for your visit (3-300 characters)." });
+        return true;
+      }
+      if (!isValidBookingDate(date)) {
+        sendJson(res, 400, { error: "Choose today or an upcoming date within 90 days (YYYY-MM-DD)." });
         return true;
       }
       if (String(claims.email || "").toLowerCase() !== normalizedEmail) {
         sendJson(res, 403, { error: "Verify the same email address used for this appointment." });
         return true;
       }
-      if (whatsappConsent !== true) {
+      if (payload.whatsappConsent !== true) {
         sendJson(res, 400, { error: "Please consent to receive booking and clinic updates on WhatsApp." });
         return true;
       }
-      const normalizedAbha = String(abhaId || "").replace(/\s/g, "");
+      const normalizedAbha = String(payload.abhaId || "").replace(/\s/g, "");
       if (normalizedAbha && !/^\d{14}$/.test(normalizedAbha)) {
         sendJson(res, 400, { error: "ABHA ID must contain 14 digits." });
         return true;
@@ -39,28 +75,34 @@ async function handleAppointmentRoutes(ctx) {
         return true;
       }
       if (doctor.isOnLeave) {
-        sendJson(res, 409, { error: `Dr. ${doctor.name} is on leave today. Please choose a different date or doctor.` });
+        sendJson(res, 409, { error: `${formatDoctorDisplayName(doctor.name)} is on leave. Please choose a different date or doctor.` });
         return true;
       }
 
-      const existing = db.appointments.find(
-        (a) => a.doctorId === doctorId && a.date === date && a.slot === slot && a.status !== "cancelled"
-      );
-      if (existing) {
+      const doctorSlots = getDoctorSlotsForDate(doctor, date);
+      if (!doctorSlots.length) {
+        sendJson(res, 409, { error: `${formatDoctorDisplayName(doctor.name)} does not hold OPD on that day.` });
+        return true;
+      }
+      if (!doctorSlots.includes(slot)) {
+        sendJson(res, 400, { error: "Selected time slot is outside the doctor's OPD schedule." });
+        return true;
+      }
+
+      if (findSlotConflict(db, doctorId, date, slot)) {
         sendJson(res, 409, { error: "This time slot has just been booked by another patient. Please choose a different slot." });
         return true;
       }
 
       const patient = db.patients.find((p) => String(p.email || "").toLowerCase() === normalizedEmail);
       if (!patient) {
-        sendJson(res, 401, { error: "Sign in again with your verified email before booking." });
+        sendJson(res, 401, { error: "Sign in again with your account before booking." });
         return true;
       }
-      if (!patient.phone) patient.phone = String(patientPhone).replace(/\D/g, "");
+      if (!patient.phone) patient.phone = cleanPhone;
       const patientId = patient.id;
 
-      const daysAppointments = db.appointments.filter((a) => a.doctorId === doctorId && a.date === date);
-      const tokenNo = daysAppointments.length + 1;
+      const tokenNo = allocateNextToken(db, doctorId, date);
       const bookingId = generateUniqueId(db);
       const videoRoomUrl = visitType === "Video Consult"
         ? `https://${process.env.JITSI_DOMAIN || "meet.jit.si"}/${encodeURIComponent(`aroclin-${bookingId}-${crypto.randomBytes(12).toString("hex")}`)}`
@@ -71,22 +113,22 @@ async function handleAppointmentRoutes(ctx) {
         tokenNo,
         patientName,
         patientEmail: normalizedEmail,
-        patientPhone,
+        patientPhone: cleanPhone,
         patientId,
         doctorId,
-        doctorName: doctor.name,
+        doctorName: formatDoctorDisplayName(doctor.name),
         specialty: doctor.specialty,
         date,
         slot,
-        age: age || 30,
-        gender: gender || "Not specified",
-        problem: problem || "Routine Consultation",
-        visitType: visitType || "In-clinic",
+        age: parsedAge,
+        gender,
+        problem,
+        visitType,
         videoRoomUrl,
         abhaId: normalizedAbha,
         whatsappConsentAt: new Date().toISOString(),
         status: "confirmed",
-        paymentMode: String(paymentMode || "Pay at Clinic").slice(0, 40),
+        paymentMode: String(payload.paymentMode || "Pay at Clinic").slice(0, 40),
         paymentStatus: "unpaid",
         paymentAmount: doctor.fees,
         createdAt: new Date().toISOString()
@@ -98,10 +140,10 @@ async function handleAppointmentRoutes(ctx) {
       db.scheduledMessages = db.scheduledMessages || [];
       const bookingMessage = videoRoomUrl
         ? `aroclin: your video consultation is confirmed for ${date} at ${slot}. Join securely using this link: ${videoRoomUrl}`
-        : `aroclin: your appointment with ${doctor.name} is confirmed for ${date} at ${slot}. Your token number is ${tokenNo}.`;
+        : `aroclin: your appointment with ${formatDoctorDisplayName(doctor.name)} is confirmed for ${date} at ${slot}. Your token number is ${tokenNo}.`;
       db.scheduledMessages.unshift({
         id: `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
-        phone: String(patientPhone).replace(/\D/g, ""),
+        phone: cleanPhone,
         patient: patientName,
         kind: videoRoomUrl ? "Video Consultation Link" : "Appointment Confirmation",
         appointmentId: bookingId,
@@ -116,10 +158,10 @@ async function handleAppointmentRoutes(ctx) {
       sendJson(res, 201, {
         success: true,
         appointment: newAppointment,
-        whatsappQueued: Boolean(whatsappConsent)
+        whatsappQueued: Boolean(payload.whatsappConsent)
       });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -154,7 +196,13 @@ async function handleAppointmentRoutes(ctx) {
     if (!claims) return true;
     try {
       const aptId = pathname.split("/")[3];
-      const { newDate, newSlot } = await parseJsonBody(req);
+      const body = await parseJsonBody(req);
+      const newDate = String(body.newDate || "").trim();
+      const newSlot = String(body.newSlot || "").trim();
+      if (!newDate || !newSlot) {
+        sendJson(res, 400, { error: "Both newDate and newSlot are required to reschedule." });
+        return true;
+      }
       const apt = db.appointments.find((a) => a.id === aptId);
       if (!apt) {
         sendJson(res, 404, { error: "Appointment not found." });
@@ -164,17 +212,37 @@ async function handleAppointmentRoutes(ctx) {
         sendJson(res, 403, { error: "You can only reschedule your own appointment." });
         return true;
       }
+      if (!isValidBookingDate(newDate)) {
+        sendJson(res, 400, { error: "Choose today or an upcoming date within 90 days (YYYY-MM-DD)." });
+        return true;
+      }
 
-      const clash = db.appointments.find(
-        (a) => a.id !== aptId && a.doctorId === apt.doctorId && a.date === newDate && a.slot === newSlot && a.status !== "cancelled"
-      );
-      if (clash) {
+      const doctor = db.doctors.find((d) => d.id === apt.doctorId);
+      if (!doctor) {
+        sendJson(res, 404, { error: "Doctor not found." });
+        return true;
+      }
+      if (doctor.isOnLeave) {
+        sendJson(res, 409, { error: `${formatDoctorDisplayName(doctor.name)} is currently on leave.` });
+        return true;
+      }
+      const allowedSlots = getDoctorSlotsForDate(doctor, newDate);
+      if (!allowedSlots.includes(newSlot)) {
+        sendJson(res, 400, { error: "Requested slot is outside the doctor's OPD schedule." });
+        return true;
+      }
+
+      if (findSlotConflict(db, apt.doctorId, newDate, newSlot, aptId)) {
         sendJson(res, 409, { error: "The requested slot is no longer available. Please choose a different time." });
         return true;
       }
 
+      if (apt.date !== newDate || apt.status === "cancelled") {
+        apt.tokenNo = allocateNextToken(db, apt.doctorId, newDate, aptId);
+      }
       apt.date = newDate;
       apt.slot = newSlot;
+      apt.status = "confirmed";
       saveDb();
       sendJson(res, 200, {
         success: true,
@@ -182,7 +250,7 @@ async function handleAppointmentRoutes(ctx) {
         message: `Appointment successfully rescheduled to ${newDate} at ${newSlot}.`
       });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }

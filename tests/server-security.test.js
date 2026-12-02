@@ -57,7 +57,7 @@ test("portal asset parameter cannot read server files", async () => {
 });
 
 test("static serving only exposes browser assets", async () => {
-  for (const p of ["/server.js", "/.env", "/DEMO_ACCOUNTS.md", "/package.json", "/node_modules/dotenv/package.json", "/tests/demo-auth.test.js", "/firebase-otp.js"]) {
+  for (const p of ["/server.js", "/.env", "/DEMO_ACCOUNTS.md", "/package.json", "/node_modules/dotenv/package.json", "/tests/demo-auth.test.js", "/firebase-patient.js"]) {
     const res = await get(p);
     assert.ok([403, 404].includes(res.status), `${p} returned ${res.status}`);
   }

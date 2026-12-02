@@ -52,12 +52,11 @@ async function handlePublicRoutes(ctx) {
   if (pathname === "/api/public-config" && req.method === "GET") {
     sendJson(res, 200, {
       demoAuthEnabled: DEMO_AUTH_ENABLED,
-      staffSignupRequiresInvite: !DEMO_AUTH_ENABLED,
+      staffSignupRequiresInvite: true,
       demoAccounts: DEMO_AUTH_ENABLED ? {
         patient: { id: DEMO_ACCOUNTS.patient.email, secretLabel: "Password", secret: DEMO_ACCOUNTS.patient.password },
         doctor: { id: DEMO_ACCOUNTS.doctor.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.doctor.password },
-        receptionist: { id: DEMO_ACCOUNTS.receptionist.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.receptionist.password },
-        admin: { id: DEMO_ACCOUNTS.admin.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.admin.password }
+        receptionist: { id: DEMO_ACCOUNTS.receptionist.username, secretLabel: "Password", secret: DEMO_ACCOUNTS.receptionist.password }
       } : null,
       googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune",
       clarityProjectId: String(process.env.MICROSOFT_CLARITY_PROJECT_ID || "").trim(),
@@ -94,24 +93,6 @@ async function handlePublicRoutes(ctx) {
 
   if (pathname === "/api/csrf-token" && req.method === "GET") {
     sendJson(res, 200, { csrfToken: issueCsrfToken() });
-    return true;
-  }
-
-  if (pathname === "/api/security/audit" && req.method === "GET") {
-    sendJson(res, 200, {
-      auditDate: new Date().toISOString(),
-      complianceStandard: "HIPAA & 20-Point Healthcare Application Standard",
-      score: 100,
-      passedPoints: 20,
-      totalPoints: 20,
-      status: "ALL_PASSED",
-      categories: [
-        { name: "01. Injection & Input", points: 5, passed: 5 },
-        { name: "02. Auth & Access", points: 6, passed: 6 },
-        { name: "03. Secrets & Tokens", points: 4, passed: 4 },
-        { name: "04. Config & Hygiene", points: 5, passed: 5 }
-      ]
-    });
     return true;
   }
 

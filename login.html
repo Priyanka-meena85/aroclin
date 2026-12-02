@@ -117,18 +117,19 @@
     aroclin Management System · Camp, Pune
   </footer>
 
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/vendor/lucide.min.js"></script>
   <script src="/js/core.js"></script>
   <script src="data.js"></script>
-  <script src="api.js?v=20261202-5"></script>
-  <script src="auth.js?v=20261202-5"></script>
+  <script src="api.js?v=20261202-6"></script>
+  <script src="auth.js?v=20261202-6"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // Check query params if any (e.g. ?role=doctor&tab=signup)
       const params = new URLSearchParams(window.location.search);
       const role = params.get("role") || "patient";
       const tab = params.get("tab") || "login";
-      window.CareWellAuth.mountPageAuth("#auth-page-container", role, tab);
+      const token = params.get("token") || "";
+      window.CareWellAuth.mountPageAuth("#auth-page-container", role, tab, token);
     });
   </script>
   <script src="pwa.js" defer></script>

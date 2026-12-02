@@ -34,8 +34,7 @@ whatsappWorker.unref();
 if (require.main === module) {
   processScheduledWhatsApp().catch((error) => console.error("WhatsApp scheduler error:", error.message));
   server.listen(PORT, () => {
-    console.log(`aroclin Secure Real Clinic Server running on http://localhost:${PORT}`);
-    console.log("20-Point Security Compliance: ALL 20 CHECKPOINTS ACTIVE");
+    console.log(`aroclin Clinic Server running on http://localhost:${PORT}`);
   });
 }
 

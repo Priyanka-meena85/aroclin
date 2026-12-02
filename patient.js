@@ -103,6 +103,9 @@
       window.CareWellApi.logout().catch(() => {});
       isPatientLoggedIn = false;
       localStorage.removeItem("carewell_patient_auth");
+      localStorage.removeItem("carewell_active_patient_user");
+      localStorage.removeItem("carewell_active_patient_member");
+      localStorage.removeItem("carewell_session_exp");
       showLogin();
       showToast("Logged out from Patient Portal.");
     });

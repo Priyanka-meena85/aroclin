@@ -8,7 +8,7 @@ const { getAuthClaims } = require("./http");
 // Static file allowlist: only browser assets are served, never server code, data, docs or tooling.
 const PUBLIC_STATIC_EXTENSIONS = new Set([".html", ".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".webmanifest", ".txt", ".xml"]);
 const PRIVATE_STATIC_DIRS = new Set(["node_modules", "generated", "prisma", "supabase", "tests", "scripts", "agyp", "uploads", "api", "src"]);
-const PRIVATE_STATIC_FILES = new Set(["server.js", "demo-auth.js", "firebase-otp.js", "firebase-patient.js", "vercel.json", "package.json", "package-lock.json", "clinic_db.json"]);
+const PRIVATE_STATIC_FILES = new Set(["server.js", "demo-auth.js", "firebase-patient.js", "vercel.json", "package.json", "package-lock.json", "clinic_db.json"]);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",

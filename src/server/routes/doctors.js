@@ -2,6 +2,7 @@
 
 const { saveDb } = require("../db");
 const { parseJsonBody, requireAuth, sendJson } = require("../http");
+const { formatDoctorDisplayName, getDoctorSlotsForDate, isValidBookingDate, todayInIst } = require("../slots");
 
 async function handleDoctorAndQueueRoutes(ctx) {
   const { req, res, pathname, searchParams, db } = ctx;
@@ -30,36 +31,45 @@ async function handleDoctorAndQueueRoutes(ctx) {
       success: true,
       doctorId: docId,
       isOnLeave: doctor.isOnLeave,
-      message: doctor.isOnLeave ? `${doctor.name} leave status set to Active (Slots Closed)` : `${doctor.name} is now Available for OPD`
+      message: doctor.isOnLeave
+        ? `${formatDoctorDisplayName(doctor.name)} is marked on leave (slots closed).`
+        : `${formatDoctorDisplayName(doctor.name)} is now available for OPD.`
     });
     return true;
   }
 
   if (pathname.startsWith("/api/doctors/") && pathname.endsWith("/slots") && req.method === "GET") {
     const docId = pathname.split("/")[3];
-    const date = searchParams.get("date") || new Date().toISOString().split("T")[0];
+    const date = searchParams.get("date") || todayInIst();
     const doctor = db.doctors.find((d) => d.id === docId);
     if (!doctor) {
       sendJson(res, 404, { error: "Doctor not found." });
       return true;
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      sendJson(res, 400, { error: "Date must use YYYY-MM-DD format." });
+      return true;
+    }
 
-    const standardSlots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30"];
-    const booked = db.appointments
-      .filter((a) => a.doctorId === docId && a.date === date && a.status !== "cancelled")
-      .map((a) => a.slot);
+    const scheduleSlots = getDoctorSlotsForDate(doctor, date);
+    const isClosedDay = !isValidBookingDate(date) || scheduleSlots.length === 0;
+    const booked = new Set(
+      db.appointments
+        .filter((a) => a.doctorId === docId && a.date === date && a.status !== "cancelled")
+        .map((a) => a.slot)
+    );
 
-    const slots = standardSlots.map((slot) => {
-      const isTaken = booked.includes(slot);
-      const isBlocked = doctor.isOnLeave;
+    const slots = scheduleSlots.map((slot) => {
+      const isTaken = booked.has(slot);
+      const isBlocked = doctor.isOnLeave || isClosedDay;
       return {
         slot,
         isAvailable: !isTaken && !isBlocked,
-        status: isBlocked ? "doctor_leave" : (isTaken ? "full" : "available")
+        status: doctor.isOnLeave ? "doctor_leave" : (isClosedDay ? "closed" : (isTaken ? "full" : "available"))
       };
     });
 
-    sendJson(res, 200, { doctorId: docId, date, isOnLeave: doctor.isOnLeave, slots });
+    sendJson(res, 200, { doctorId: docId, date, isOnLeave: doctor.isOnLeave, isClosedDay, slots });
     return true;
   }
 
@@ -160,7 +170,7 @@ async function handleDoctorAndQueueRoutes(ctx) {
         }
         db.queueSync = {
           doctorId: payload.doctorId || "ananya-rao",
-          currentToken: Number(payload.currentToken) || 8,
+          currentToken: Math.max(1, Number(payload.currentToken) || 1),
           updatedAt: new Date().toISOString()
         };
         saveDb();

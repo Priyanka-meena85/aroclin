@@ -224,6 +224,14 @@
       if (data.token) this.setToken(data.token);
       return data;
     },
+    async requestPasswordReset(email) {
+      return request("/api/auth/patient/forgot-password", { method: "POST", body: { email } });
+    },
+    async resetPatientPassword(token, password) {
+      const data = await request("/api/auth/patient/reset-password", { method: "POST", body: { token, password } });
+      if (data.token) this.setToken(data.token);
+      return data;
+    },
     async signUpWithPassword(name, email, password, profile) {
       return this.signupPatient({ name, email, password, ...(profile && typeof profile === "object" ? profile : {}) });
     },

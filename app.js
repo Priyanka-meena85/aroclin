@@ -182,7 +182,9 @@ function pushOutbox(entry) {
 }
 
 function phoneDigits(value) {
-  return String(value || "").replace(/\D/g, "").slice(0, 10);
+  return window.CareWellCore?.normalizePhone
+    ? window.CareWellCore.normalizePhone(value)
+    : String(value || "").replace(/\D/g, "");
 }
 
 function validPhone(value) {

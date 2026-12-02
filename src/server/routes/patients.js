@@ -37,7 +37,9 @@ async function handlePatientRoutes(ctx) {
       ...(patient.familyMembers || []).flatMap((member) => [member.id, member.patientId])
     ]);
     const patientRx = db.prescriptions.filter((r) => ownedPatientIds.has(r.patientId));
-    const patientReports = db.reports.filter((rep) => ownedPatientIds.has(rep.patientId));
+    const patientReports = db.reports
+      .filter((rep) => ownedPatientIds.has(rep.patientId))
+      .map(({ filePath, fileDataBase64, ...safe }) => safe);
 
     sendJson(res, 200, {
       patient: sanitizePatient(patient),

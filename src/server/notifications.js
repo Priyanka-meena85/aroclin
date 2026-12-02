@@ -3,31 +3,40 @@
 const { WHATSAPP_API_VERSION } = require("./config");
 const { acquireDb, saveDb } = require("./db");
 
-async function sendEmailOtp(email, otp) {
+async function sendResendEmail({ to, subject, text, html }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) throw new Error("Email verification is not configured. Contact the clinic.");
+  if (!apiKey || !from) throw new Error("Email delivery is not configured. Contact the clinic.");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject: "Your aroclin sign-in code",
-      text: `Your aroclin verification code is ${otp}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
-      html: `<p>Your aroclin sign-in code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${otp}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`
-    }),
+    body: JSON.stringify({ from, to: [to], subject, text, html }),
     signal: AbortSignal.timeout(15000)
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    console.error("Email OTP delivery failed:", response.status, result.name || "provider_error");
-    throw new Error("We could not send the verification email. Check the address and try again.");
+    console.error("Email delivery failed:", response.status, result.name || "provider_error");
+    throw new Error("We could not send the email. Check the address and try again.");
   }
   return result;
+}
+
+async function sendPasswordResetEmail(email, resetUrl) {
+  const safeUrl = String(resetUrl || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  return sendResendEmail({
+    to: email,
+    subject: "Reset your aroclin Patient Portal password",
+    text: `We received a request to reset your aroclin Patient Portal password. Open this link within 15 minutes to set a new password:\n\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.`,
+    html: `<p>We received a request to reset your <strong>aroclin Patient Portal</strong> password.</p><p><a href="${safeUrl}" style="display:inline-block;padding:10px 18px;background:#0B4F6C;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Reset Password</a></p><p>This link expires in 15 minutes. If you did not request a reset, you can ignore this email.</p>`
+  });
 }
 
 async function processScheduledWhatsApp() {
@@ -93,6 +102,6 @@ async function processScheduledWhatsApp() {
 }
 
 module.exports = {
-  sendEmailOtp,
+  sendPasswordResetEmail,
   processScheduledWhatsApp
 };

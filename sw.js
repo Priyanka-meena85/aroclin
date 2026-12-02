@@ -1,4 +1,4 @@
-const CACHE_NAME = "carewell-pwa-v19";
+const CACHE_NAME = "carewell-pwa-v21";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "/styles.css",
   "/js/core.js",
   "/js/tailwind-config.js",
+  "/js/vendor/lucide.min.js",
   "/data.js",
   "/api.js",
   "/automations.js",

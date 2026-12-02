@@ -16,7 +16,7 @@ process.env.JWT_SECRET = "arch-test-secret-".padEnd(64, "z");
 process.env.NODE_ENV = "test";
 process.env.DEMO_AUTH_ENABLED = "false";
 
-const { server, createJwt, isPublicStaticFile, checkRateLimit, setFirebaseServicesForTests } = require("../server");
+const { server, loadDb, createJwt, isPublicStaticFile, checkRateLimit, setFirebaseServicesForTests } = require("../server");
 const { getPublicFirebaseConfig } = require("../src/server/firebase");
 
 let baseUrl;
@@ -197,14 +197,26 @@ test("Google sign-in and normal patient password signup/login work without Fires
     });
     assert.equal(conflictRes.status, 409);
 
-    // 3. Normal patient signup creates an account without exposing password hashes and allows immediate login
+    // 3. Normal patient signup validates required age, normalizes +91 phones, hides hashes, and allows immediate login
+    const missingAgeRes = await fetch(`${baseUrl}/api/auth/patient/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "No Age",
+        email: "noage@example.test",
+        phone: "9876543210",
+        password: "MyClinicPass!2026"
+      })
+    });
+    assert.equal(missingAgeRes.status, 400);
+
     const signupRes = await fetch(`${baseUrl}/api/auth/patient/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "Priya Verma",
         email: "priya.verma@example.test",
-        phone: "9876543210",
+        phone: "+91 98765 43210",
         age: 29,
         gender: "Female",
         password: "MyClinicPass!2026"
@@ -214,6 +226,7 @@ test("Google sign-in and normal patient password signup/login work without Fires
     const signupJson = await signupRes.json();
     assert.ok(signupJson.token);
     assert.equal(signupJson.patient.name, "Priya Verma");
+    assert.equal(signupJson.patient.phone, "9876543210");
     assert.equal(signupJson.patient.passwordHash, undefined);
     assert.equal(signupJson.patient.salt, undefined);
 
@@ -224,6 +237,7 @@ test("Google sign-in and normal patient password signup/login work without Fires
       body: JSON.stringify({
         name: "Duplicate",
         email: "priya.verma@example.test",
+        age: 25,
         password: "AnotherPass!2026"
       })
     });
@@ -248,6 +262,51 @@ test("Google sign-in and normal patient password signup/login work without Fires
     assert.equal(loginJson.patient.email, "priya.verma@example.test");
     assert.equal(loginJson.patient.passwordHash, undefined);
     assert.equal(loginJson.patient.salt, undefined);
+
+    // 4. Patient password reset link updates password once, rejects replay, and enables login with the new password
+    const crypto = require("node:crypto");
+    const dbRecord = loadDb().patients.find((p) => p.email === "priya.verma@example.test");
+    const pwSig = crypto.createHash("sha256").update(String(dbRecord.passwordHash)).digest("hex").slice(0, 16);
+    const resetToken = createJwt({
+      purpose: "password_reset",
+      jti: "reset-test-jti-1",
+      patientId: dbRecord.id,
+      email: dbRecord.email,
+      pwSig,
+      exp: Date.now() + 60000
+    });
+
+    const resetOk = await fetch(`${baseUrl}/api/auth/patient/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: resetToken, password: "NewClinicPass!2026" })
+    });
+    assert.equal(resetOk.status, 200);
+    const resetJson = await resetOk.json();
+    assert.ok(resetJson.token);
+
+    // Replaying the same reset token is rejected
+    const replayReset = await fetch(`${baseUrl}/api/auth/patient/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: resetToken, password: "ThirdClinicPass!2026" })
+    });
+    assert.equal(replayReset.status, 401);
+
+    // Old password no longer works; new password logs in cleanly
+    const oldPwdRes = await fetch(`${baseUrl}/api/auth/patient/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "priya.verma@example.test", password: "MyClinicPass!2026" })
+    });
+    assert.equal(oldPwdRes.status, 401);
+
+    const newPwdRes = await fetch(`${baseUrl}/api/auth/patient/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "priya.verma@example.test", password: "NewClinicPass!2026" })
+    });
+    assert.equal(newPwdRes.status, 200);
   } finally {
     setFirebaseServicesForTests(undefined);
   }

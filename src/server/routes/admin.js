@@ -5,6 +5,13 @@ const { saveDb } = require("../db");
 const { parseJsonBody, requireAuth, sendJson } = require("../http");
 const { processScheduledWhatsApp } = require("../notifications");
 const { hashPassword, safeSecretEqual } = require("../security");
+const {
+  allocateNextToken,
+  findSlotConflict,
+  formatDoctorDisplayName,
+  getDoctorSlotsForDate,
+  todayInIst
+} = require("../slots");
 
 async function handleAdminAndAutomationRoutes(ctx) {
   const { req, res, pathname, db } = ctx;
@@ -90,20 +97,28 @@ async function handleAdminAndAutomationRoutes(ctx) {
   if (pathname === "/api/admin/dashboard" && req.method === "GET") {
     const claims = requireAuth(req, res, ["admin"]);
     if (!claims) return true;
+    const today = todayInIst();
+    const monthPrefix = today.slice(0, 7);
     const totalAppointments = db.appointments.length;
     const confirmed = db.appointments.filter((a) => a.status === "confirmed");
     const cancelled = db.appointments.filter((a) => a.status === "cancelled");
-    const totalRevenue = confirmed.reduce((sum, a) => sum + (Number(a.paymentAmount) || 500), 0);
-    const monthlyProjection = totalRevenue * 26;
+    const paidAmount = (a) => (a.paymentStatus === "paid" ? (Number(a.paymentAmount) || 0) : 0);
+    const todayRevenue = db.appointments
+      .filter((a) => a.date === today && a.status !== "cancelled")
+      .reduce((sum, a) => sum + paidAmount(a), 0);
+    const monthlyRevenue = db.appointments
+      .filter((a) => String(a.date || "").startsWith(monthPrefix) && a.status !== "cancelled")
+      .reduce((sum, a) => sum + paidAmount(a), 0);
 
     const doctorStats = db.doctors.map((d) => {
       const docApts = confirmed.filter((a) => a.doctorId === d.id);
+      const docRevenue = docApts.reduce((sum, a) => sum + paidAmount(a), 0);
       return {
         id: d.id,
         name: d.name,
         specialty: d.specialty,
         patientCount: docApts.length,
-        revenue: docApts.length * d.fees,
+        revenue: docRevenue,
         rating: d.rating,
         isOnLeave: d.isOnLeave
       };
@@ -113,8 +128,8 @@ async function handleAdminAndAutomationRoutes(ctx) {
       totalBookings: totalAppointments,
       confirmedCount: confirmed.length,
       cancelledCount: cancelled.length,
-      todayRevenue: totalRevenue,
-      monthlyRevenue: monthlyProjection,
+      todayRevenue,
+      monthlyRevenue,
       doctorStats,
       followups: db.followups || []
     });
@@ -132,16 +147,31 @@ async function handleAdminAndAutomationRoutes(ctx) {
         sendJson(res, 404, { error: "Appointment or target doctor not found." });
         return true;
       }
+      if (targetDoc.isOnLeave) {
+        sendJson(res, 409, { error: `${formatDoctorDisplayName(targetDoc.name)} is currently on leave.` });
+        return true;
+      }
+      const allowedSlots = getDoctorSlotsForDate(targetDoc, apt.date);
+      if (!allowedSlots.includes(apt.slot)) {
+        sendJson(res, 400, { error: `${formatDoctorDisplayName(targetDoc.name)} is not scheduled at ${apt.slot} on ${apt.date}.` });
+        return true;
+      }
+      if (findSlotConflict(db, targetDoc.id, apt.date, apt.slot, apt.id)) {
+        sendJson(res, 409, { error: `${formatDoctorDisplayName(targetDoc.name)} already has an appointment booked at ${apt.slot} on ${apt.date}.` });
+        return true;
+      }
       apt.doctorId = targetDoc.id;
-      apt.doctorName = targetDoc.name;
+      apt.doctorName = formatDoctorDisplayName(targetDoc.name);
       apt.specialty = targetDoc.specialty;
+      apt.tokenNo = allocateNextToken(db, targetDoc.id, apt.date, apt.id);
       saveDb();
       sendJson(res, 200, {
         success: true,
-        message: `Patient ${apt.patientName} successfully shifted to ${targetDoc.name}.`
+        appointment: apt,
+        message: `Patient ${apt.patientName} shifted to ${formatDoctorDisplayName(targetDoc.name)} (Token #${apt.tokenNo}).`
       });
     } catch (e) {
-      sendJson(res, 400, { error: e.message });
+      sendJson(res, e.statusCode || 400, { error: e.message });
     }
     return true;
   }
@@ -197,9 +227,11 @@ async function handleAdminAndAutomationRoutes(ctx) {
       const claims = requireAuth(req, res, ["admin", "receptionist"]);
       if (!claims) return true;
       const { phone, replyText, appointmentId } = await parseJsonBody(req);
-      const apt = db.appointments.find((a) => (appointmentId ? a.id === appointmentId : a.patientPhone === phone));
+      const apt = appointmentId
+        ? db.appointments.find((a) => a.id === appointmentId)
+        : db.appointments.find((a) => a.patientPhone === phone && a.status !== "cancelled");
       if (!apt) {
-        sendJson(res, 404, { error: "No active appointment found for this number" });
+        sendJson(res, 404, { error: "No active appointment found for this reference" });
         return true;
       }
       if (typeof replyText !== "string") {
@@ -207,6 +239,18 @@ async function handleAdminAndAutomationRoutes(ctx) {
         return true;
       }
       if (replyText.trim() === "1") {
+        const doctor = db.doctors.find((d) => d.id === apt.doctorId);
+        if (doctor && doctor.isOnLeave) {
+          sendJson(res, 409, { error: `${formatDoctorDisplayName(doctor.name)} is on leave. Slot cannot be confirmed.` });
+          return true;
+        }
+        if (findSlotConflict(db, apt.doctorId, apt.date, apt.slot, apt.id)) {
+          sendJson(res, 409, { error: "This slot has already been booked by another patient." });
+          return true;
+        }
+        if (apt.status === "cancelled") {
+          apt.tokenNo = allocateNextToken(db, apt.doctorId, apt.date, apt.id);
+        }
         apt.status = "confirmed";
         saveDb();
         sendJson(res, 200, {

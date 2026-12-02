@@ -58,7 +58,13 @@ function verifyPassword(password, salt, storedHash) {
 
 function createJwt(payload) {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
-  const claims = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 86400000 })).toString("base64url");
+  const now = Date.now();
+  const claims = Buffer.from(JSON.stringify({
+    ...payload,
+    jti: payload.jti || crypto.randomBytes(12).toString("hex"),
+    iat: payload.iat ?? now,
+    exp: payload.exp ?? (now + 86400000)
+  })).toString("base64url");
   const sig = crypto.createHmac("sha256", JWT_SECRET).update(`${header}.${claims}`).digest("base64url");
   return `${header}.${claims}.${sig}`;
 }
@@ -83,13 +89,25 @@ function safeSecretEqual(left, right) {
 }
 
 function issueCsrfToken() {
-  if (csrfTokens.size >= MAX_CSRF_TOKENS) {
-    const first = csrfTokens.values().next().value;
-    if (first !== undefined) csrfTokens.delete(first);
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const exp = Date.now() + 24 * 60 * 60 * 1000;
+  const payload = `${nonce}.${exp}`;
+  const sig = crypto.createHmac("sha256", JWT_SECRET).update(`csrf:${payload}`).digest("hex");
+  return `${payload}.${sig}`;
+}
+
+function verifyCsrfToken(token) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return false;
+    const [nonce, expStr, sig] = parts;
+    const exp = Number(expStr);
+    if (!nonce || !Number.isFinite(exp) || Date.now() > exp) return false;
+    const expected = crypto.createHmac("sha256", JWT_SECRET).update(`csrf:${nonce}.${expStr}`).digest("hex");
+    return safeSecretEqual(sig, expected);
+  } catch (_) {
+    return false;
   }
-  const token = crypto.randomBytes(24).toString("hex");
-  csrfTokens.add(token);
-  return token;
 }
 
 module.exports = {
@@ -99,5 +117,6 @@ module.exports = {
   createJwt,
   verifyJwt,
   safeSecretEqual,
-  issueCsrfToken
+  issueCsrfToken,
+  verifyCsrfToken
 };

@@ -1,23 +1,66 @@
 "use strict";
 
 const crypto = require("crypto");
-const { normalizeEmail } = require("../../../firebase-otp");
+const { normalizeEmail } = require("../email");
 const {
   getFirebasePatientMapping,
   saveFirebasePatientMapping
 } = require("../../../firebase-patient");
-const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED, DEMO_PREVIEW_DEPLOYMENT, JWT_SECRET } = require("../config");
+const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED, DEMO_PREVIEW_DEPLOYMENT, JWT_SECRET, ALLOWED_ORIGINS, PORT } = require("../config");
 const { generateUniqueId, sanitizePatient, saveDb } = require("../db");
 const { getFirebaseServices } = require("../firebase");
 const { clearSessionCookie, getAuthClaims, parseJsonBody, requireAuth, sendJson, setSessionCookie } = require("../http");
-const { checkRateLimit, createJwt, hashPassword, safeSecretEqual, verifyPassword } = require("../security");
+const { sendPasswordResetEmail } = require("../notifications");
+const { checkRateLimit, createJwt, hashPassword, safeSecretEqual, verifyJwt, verifyPassword } = require("../security");
+
+const MAX_CONSUMED_RESET_TOKENS = 2000;
+const consumedResetTokens = new Set();
+
+function normalizePhone(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits;
+}
+
+function passwordSig(hash) {
+  return crypto.createHash("sha256").update(String(hash || "")).digest("hex").slice(0, 16);
+}
+
+function resolveSafeOrigin(req) {
+  const originHeader = String(req.headers.origin || "").trim().replace(/\/$/, "");
+  if (originHeader && ALLOWED_ORIGINS.has(originHeader)) return originHeader;
+  const siteUrl = String(process.env.SITE_URL || "").trim().replace(/\/$/, "");
+  if (siteUrl) return siteUrl;
+  if (process.env.VERCEL_URL) return `https://${String(process.env.VERCEL_URL).trim()}`;
+  return `http://localhost:${PORT}`;
+}
+
+// Firestore holds only the email-to-Google-account link. Sign-in may fall back to the local clinic
+// database ONLY when Firestore is not set up (API disabled / no database) or is temporarily
+// unreachable. Anything else (wrong IAM/security rules, wrong project, bugs) must fail loudly
+// instead of silently turning the account-takeover protection off.
+const FIRESTORE_NOT_SET_UP = /Cloud Firestore API (has not been used|is disabled)|SERVICE_DISABLED|database .{0,80}does not exist/i;
 
 function isFirestoreUnavailableError(error) {
   if (!error) return false;
-  const code = Number(error.code);
   const msg = String(error.message || "");
-  return code === 7 || code === 5 || code === 14
-    || /firestore\.googleapis\.com|Cloud Firestore API|Firebase Admin is not configured|UNAVAILABLE|PERMISSION_DENIED|NOT_FOUND/i.test(msg);
+  if (/Firebase Admin is not configured/i.test(msg)) return true;
+  if (Number(error.code) === 14 || /\bUNAVAILABLE\b/.test(msg)) return true;
+  return FIRESTORE_NOT_SET_UP.test(msg);
+}
+
+let lastFirestoreWarningAt = 0;
+function warnFirestoreFallback(error) {
+  const now = Date.now();
+  if (now - lastFirestoreWarningAt < 10 * 60 * 1000) return;
+  lastFirestoreWarningAt = now;
+  const reason = String((error && error.message) || error || "unknown").split("\n")[0].slice(0, 300);
+  console.warn(
+    "FIRESTORE UNAVAILABLE: Google/patient sign-in is using the local clinic database only, so the "
+    + "email-to-account link that prevents account takeover is NOT being enforced. "
+    + "Enable Cloud Firestore for the Firebase project (see FIREBASE_SETUP.md). Reason: " + reason
+  );
 }
 
 async function handleAuthRoutes(ctx) {
@@ -35,7 +78,7 @@ async function handleAuthRoutes(ctx) {
       const email = normalizeEmail(payload.email);
       const password = String(payload.password || "");
       const name = String(payload.name || profile.name || "").trim().slice(0, 100);
-      const phoneRaw = String(payload.phone ?? profile.phone ?? "").replace(/\D/g, "");
+      const phoneRaw = normalizePhone(payload.phone ?? profile.phone ?? "");
       const ageVal = Number(payload.age ?? profile.age);
       const genderRaw = String(payload.gender ?? profile.gender ?? "");
       const gender = ["Female", "Male", "Other"].includes(genderRaw) ? genderRaw : "Not specified";
@@ -46,6 +89,10 @@ async function handleAuthRoutes(ctx) {
       }
       if (name.length < 2) {
         sendJson(res, 400, { error: "Please enter your full name." });
+        return true;
+      }
+      if (!Number.isInteger(ageVal) || ageVal < 1 || ageVal > 120) {
+        sendJson(res, 400, { error: "Please enter a valid age between 1 and 120." });
         return true;
       }
       if (password.length < 8 || password.length > 128) {
@@ -72,7 +119,7 @@ async function handleAuthRoutes(ctx) {
         name,
         email,
         phone: phoneRaw || "",
-        age: Number.isInteger(ageVal) && ageVal > 0 && ageVal <= 120 ? ageVal : 30,
+        age: ageVal,
         gender,
         role: "patient",
         salt: passwordRecord.salt,
@@ -158,6 +205,112 @@ async function handleAuthRoutes(ctx) {
     return true;
   }
 
+  if (pathname === "/api/auth/patient/forgot-password" && req.method === "POST") {
+    try {
+      const payload = await parseJsonBody(req);
+      const email = normalizeEmail(payload.email);
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        sendJson(res, 400, { error: "Enter a valid email address." });
+        return true;
+      }
+      const limit = checkRateLimit(`patient-forgot:${clientIp}:${email}`, 5, 3600000);
+      if (!limit.allowed) {
+        sendJson(res, 429, { error: "Too many reset requests. Please try again later." });
+        return true;
+      }
+      if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+        sendJson(res, 503, { error: "Password reset email is not configured on this server. Contact the clinic desk (+91 98765 43210) or sign in with Google." });
+        return true;
+      }
+
+      const patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+      if (patient && (patient.passwordHash || patient.hash)) {
+        const jti = crypto.randomBytes(12).toString("hex");
+        const resetToken = createJwt({
+          purpose: "password_reset",
+          jti,
+          patientId: patient.id,
+          email,
+          pwSig: passwordSig(patient.passwordHash || patient.hash),
+          exp: Date.now() + 15 * 60 * 1000
+        });
+        const resetUrl = `${resolveSafeOrigin(req)}/login?role=patient&tab=reset&token=${encodeURIComponent(resetToken)}`;
+        sendPasswordResetEmail(email, resetUrl).catch((err) => {
+          console.error("Password reset delivery failed:", err?.message || "send_error");
+        });
+      }
+
+      sendJson(res, 200, {
+        success: true,
+        message: "If an email-and-password account exists for that address, a reset link has been sent to your inbox."
+      });
+    } catch (e) {
+      sendJson(res, e.statusCode || 400, { error: e.message || "Could not process password reset." });
+    }
+    return true;
+  }
+
+  if (pathname === "/api/auth/patient/reset-password" && req.method === "POST") {
+    try {
+      const limit = checkRateLimit(`patient-reset:${clientIp}`, 10, 15 * 60 * 1000);
+      if (!limit.allowed) {
+        sendJson(res, 429, { error: "Too many password reset attempts. Please try again later." });
+        return true;
+      }
+      const payload = await parseJsonBody(req);
+      const resetToken = String(payload.token || "");
+      const password = String(payload.password || "");
+      if (!resetToken || resetToken.length > 2000) {
+        sendJson(res, 400, { error: "Invalid or missing password reset link." });
+        return true;
+      }
+      if (password.length < 8 || password.length > 128) {
+        sendJson(res, 400, { error: "New password must be between 8 and 128 characters." });
+        return true;
+      }
+
+      const claims = verifyJwt(resetToken);
+      if (!claims || claims.purpose !== "password_reset" || !claims.patientId || !claims.email || !claims.jti || consumedResetTokens.has(claims.jti)) {
+        sendJson(res, 401, { error: "This password reset link is invalid or has expired. Request a new one." });
+        return true;
+      }
+
+      const patient = db.patients.find(
+        (item) => item.id === claims.patientId && normalizeEmail(item.email) === normalizeEmail(claims.email)
+      );
+      const currentHash = patient && (patient.passwordHash || patient.hash);
+      if (!patient || !currentHash || !safeSecretEqual(claims.pwSig, passwordSig(currentHash))) {
+        sendJson(res, 401, { error: "This password reset link has already been used or is no longer valid." });
+        return true;
+      }
+
+      if (consumedResetTokens.size >= MAX_CONSUMED_RESET_TOKENS) {
+        const first = consumedResetTokens.values().next().value;
+        if (first !== undefined) consumedResetTokens.delete(first);
+      }
+      consumedResetTokens.add(claims.jti);
+
+      const passwordRecord = hashPassword(password);
+      patient.salt = passwordRecord.salt;
+      patient.passwordHash = passwordRecord.hash;
+      delete patient.hash;
+      saveDb();
+
+      const sessionToken = createJwt({
+        role: "patient",
+        patientId: patient.id,
+        email: patient.email,
+        phone: patient.phone || "",
+        name: patient.name
+      });
+      setSessionCookie(req, res, sessionToken);
+      sendJson(res, 200, { success: true, token: sessionToken, patient: sanitizePatient(patient) });
+    } catch (e) {
+      sendJson(res, 400, { error: e.message || "Could not reset password." });
+    }
+    return true;
+  }
+
   if (pathname === "/api/auth/firebase/session" && req.method === "POST") {
     try {
       const { firebaseIdToken, profile } = await parseJsonBody(req);
@@ -186,6 +339,7 @@ async function handleAuthRoutes(ctx) {
       } catch (mapErr) {
         if (!isFirestoreUnavailableError(mapErr)) throw mapErr;
         firestoreAvailable = false;
+        warnFirestoreFallback(mapErr);
       }
 
       let patient = mapping
@@ -209,8 +363,13 @@ async function handleAuthRoutes(ctx) {
         const profileAge = Number(details.age);
         const profileGender = ["Female", "Male", "Other"].includes(details.gender) ? details.gender : "";
         patient = db.patients.find((item) => normalizeEmail(item.email) === email);
+        // A brand-new record is only added to the database after the account link is saved, and
+        // changes to an existing record are undone if the link cannot be saved, so a failed
+        // sign-in never leaves a stray or half-linked patient behind.
+        let newPatient = null;
+        let undoLink = () => {};
         if (!patient) {
-          patient = {
+          newPatient = {
             id: generateUniqueId(db),
             name: profileName || "Verified Patient",
             email,
@@ -221,12 +380,23 @@ async function handleAuthRoutes(ctx) {
             firebaseUid: decoded.uid,
             familyMembers: []
           };
-          db.patients.push(patient);
+          patient = newPatient;
         } else {
           if (patient.firebaseUid && patient.firebaseUid !== decoded.uid) {
             sendJson(res, 409, { error: "This email is already linked to another sign-in method. Please use that method to log in." });
             return true;
           }
+          const existingPatient = patient;
+          const before = {};
+          for (const key of ["firebaseUid", "passwordHash", "hash", "salt", "name"]) {
+            if (Object.prototype.hasOwnProperty.call(existingPatient, key)) before[key] = existingPatient[key];
+          }
+          undoLink = () => {
+            for (const key of ["firebaseUid", "passwordHash", "hash", "salt", "name"]) {
+              if (Object.prototype.hasOwnProperty.call(before, key)) existingPatient[key] = before[key];
+              else delete existingPatient[key];
+            }
+          };
           if (!patient.firebaseUid) {
             patient.firebaseUid = decoded.uid;
             // Email/password sign-up never verified the email. Now that Google has proven who
@@ -251,11 +421,23 @@ async function handleAuthRoutes(ctx) {
               documentSecret: JWT_SECRET
             });
           } catch (saveErr) {
-            if (!isFirestoreUnavailableError(saveErr)) {
-              sendJson(res, 409, { error: "This email is already linked to another sign-in method. Please use that method to log in." });
-              return true;
+            if (isFirestoreUnavailableError(saveErr)) {
+              warnFirestoreFallback(saveErr);
+            } else {
+              undoLink();
+              if (saveErr && saveErr.code === "mapping/conflict") {
+                sendJson(res, 409, { error: "This email is already linked to another sign-in method. Please use that method to log in." });
+                return true;
+              }
+              throw saveErr;
             }
           }
+        }
+        if (newPatient) {
+          // Another request may have created this patient while the link was being saved.
+          const concurrent = db.patients.find((item) => normalizeEmail(item.email) === email);
+          if (concurrent) patient = concurrent;
+          else db.patients.push(newPatient);
         }
         saveDb();
       }
@@ -353,6 +535,7 @@ async function handleAuthRoutes(ctx) {
     try {
       const { adminId, password } = await parseJsonBody(req);
       const loginName = String(adminId || "").trim();
+      const submittedPassword = String(password || "");
       const loginLimit = checkRateLimit(`admin-login:${clientIp}:${loginName}`, 8, 15 * 60 * 1000);
       if (!loginLimit.allowed) {
         sendJson(res, 429, { error: "Too many sign-in attempts. Try again later." });
@@ -360,14 +543,16 @@ async function handleAuthRoutes(ctx) {
       }
       const isDemoAdmin = DEMO_AUTH_ENABLED
         && safeSecretEqual(loginName, DEMO_ACCOUNTS.admin.username)
-        && safeSecretEqual(password, DEMO_ACCOUNTS.admin.password);
+        && safeSecretEqual(submittedPassword, DEMO_ACCOUNTS.admin.password);
       const isConfiguredAdmin = !DEMO_PREVIEW_DEPLOYMENT
         && safeSecretEqual(loginName, process.env.ADMIN_USERNAME)
-        && safeSecretEqual(password, process.env.ADMIN_PASSWORD);
+        && safeSecretEqual(submittedPassword, process.env.ADMIN_PASSWORD);
       const registeredAdmin = (db.staffAccounts || []).find(
         (item) => item.role === "admin" && String(item.username || "").toLowerCase() === loginName.toLowerCase() && item.active !== false
       );
-      const isRegisteredAdmin = Boolean(registeredAdmin && verifyPassword(password, registeredAdmin.salt, registeredAdmin.hash || registeredAdmin.passwordHash));
+      const isRegisteredAdmin = Boolean(
+        registeredAdmin && submittedPassword && verifyPassword(submittedPassword, registeredAdmin.salt, registeredAdmin.hash || registeredAdmin.passwordHash)
+      );
       if (!isConfiguredAdmin && !isDemoAdmin && !isRegisteredAdmin) {
         sendJson(res, 401, { error: "Invalid administrator credentials." });
         return true;
@@ -418,7 +603,7 @@ async function handleAuthRoutes(ctx) {
         sendJson(res, 403, { error: "Admin accounts can only be created by a signed-in administrator from the Admin portal." });
         return true;
       }
-      if (!DEMO_AUTH_ENABLED && !isAdminCaller && !hasValidInvite) {
+      if (!isAdminCaller && !hasValidInvite) {
         sendJson(res, 403, { error: "A valid Clinic Invite Code (or Admin session) is required to register staff accounts." });
         return true;
       }
@@ -521,6 +706,18 @@ async function handleAuthRoutes(ctx) {
   }
 
   if (pathname === "/api/auth/logout" && req.method === "POST") {
+    const claims = getAuthClaims(req);
+    if (claims && claims.jti) {
+      const now = Date.now();
+      db.revokedTokens = (db.revokedTokens || []).filter((entry) => entry && entry.exp > now);
+      if (!db.revokedTokens.some((entry) => entry.jti === claims.jti)) {
+        db.revokedTokens.push({ jti: claims.jti, exp: claims.exp || (now + 86400000) });
+      }
+      if (db.revokedTokens.length > 2000) {
+        db.revokedTokens = db.revokedTokens.slice(-2000);
+      }
+      saveDb();
+    }
     clearSessionCookie(res);
     sendJson(res, 200, { success: true });
     return true;
@@ -590,4 +787,4 @@ async function handleAuthRoutes(ctx) {
   return false;
 }
 
-module.exports = { handleAuthRoutes };
+module.exports = { handleAuthRoutes, isFirestoreUnavailableError };

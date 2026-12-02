@@ -10,6 +10,7 @@
   const $$ = (sel, parent = document) => parent.querySelectorAll(sel);
 
   const { escapeHtml, readJson, writeJson, showToast, refreshIcons } = window.CareWellCore;
+  const normalizePhone = window.CareWellCore.normalizePhone || ((v) => String(v || "").replace(/\D/g, ""));
 
   // Same post-login steps the patient portal expects as before; only called after the server issued a session.
   function finishPatientSignIn(patient) {
@@ -51,7 +52,10 @@
       if (localStorage.getItem("carewell_admin_auth") === "true") return "admin";
       if (localStorage.getItem("carewell_receptionist_auth") === "true") return "receptionist";
       if (localStorage.getItem("carewell_doctor_auth_id")) return "doctor";
-      if (localStorage.getItem("carewell_patient_auth") === "true") return "patient";
+      if (localStorage.getItem("carewell_patient_auth") === "true") {
+        if (readJson("carewell_active_patient_user", null)) return "patient";
+        localStorage.removeItem("carewell_patient_auth");
+      }
       return null;
     },
 
@@ -71,27 +75,30 @@
       }
       if (role === "patient") {
         const patientUser = readJson("carewell_active_patient_user", null);
-        if (patientUser) return { role: "patient", ...patientUser };
-        return { role: "patient", name: "Riya Sharma", patientId: "CW-2048", phone: "9811111111" };
+        return patientUser ? { role: "patient", ...patientUser } : null;
       }
       return null;
     },
 
-    logout() {
-      window.CareWellApi?.logout().catch(() => {});
+    async logout() {
       localStorage.removeItem("carewell_jwt_token");
       localStorage.removeItem("carewell_admin_auth");
       localStorage.removeItem("carewell_receptionist_auth");
       localStorage.removeItem("carewell_doctor_auth_id");
       localStorage.removeItem("carewell_patient_auth");
       localStorage.removeItem("carewell_active_patient_user");
+      localStorage.removeItem("carewell_active_patient_member");
       localStorage.removeItem("carewell_session_exp");
       showToast("You have been logged out successfully.");
       window.CareWellAuth.renderHeaderAuth();
-      if (window.location.pathname.includes("patient.html") ||
-          window.location.pathname.includes("doctor.html") ||
-          window.location.pathname.includes("receptionist.html") ||
-          window.location.pathname.includes("admin.html")) {
+      try {
+        await Promise.race([
+          window.CareWellApi?.logout().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 800))
+        ]);
+      } catch (_) {}
+      const cleanPath = window.location.pathname.replace(/\/+$/, "").toLowerCase();
+      if (/^\/(patient|doctor|receptionist|admin)(\.html)?$/.test(cleanPath)) {
         window.location.href = "/";
       }
     }
@@ -99,7 +106,8 @@
 
   // Auth Modal & Form Renderer Component
   let currentAuthRole = "patient"; // 'patient' | 'doctor' | 'receptionist' | 'admin'
-  let currentAuthTab = "login";    // 'login' | 'signup'
+  let currentAuthTab = "login";    // 'login' | 'signup' | 'forgot' | 'reset'
+  let currentResetToken = "";
   let authRuntimeConfig = {
     loaded: false,
     demoAuthEnabled: false,
@@ -324,6 +332,7 @@
           <span>Create ${roleTitles[role]} Account &amp; Sign In</span>
           <span class="icon icon-check"></span>
         </button>
+        <p id="staff-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>
       </form>`;
   }
 
@@ -347,7 +356,57 @@
           <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-400" aria-hidden="true">
             <span class="h-px flex-1 bg-slate-200"></span><span>or use email &amp; password</span><span class="h-px flex-1 bg-slate-200"></span>
           </div>`;
-      const status = `<p id="patient-auth-status" class="text-xs text-slate-500" aria-live="polite"></p>`;
+      const status = `<p id="patient-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>`;
+
+      if (tab === "forgot") {
+        return `
+          ${renderAuthTabs(false, "Patient account")}
+          <form id="form-auth-patient-forgot" class="space-y-4 text-xs">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Reset your password</h4>
+              <p class="text-xs text-slate-500 mt-1">Enter your registered email address and we will send you a password reset link.</p>
+            </div>
+            <div>
+              <label for="forgot-pat-email" class="font-semibold text-slate-700 block mb-1">Email address</label>
+              <input id="forgot-pat-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+            </div>
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
+              Send Reset Link
+            </button>
+            <button type="button" data-tab-btn="login" class="w-full h-9 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              Back to Log in
+            </button>
+            ${status}
+          </form>
+        `;
+      }
+
+      if (tab === "reset") {
+        return `
+          ${renderAuthTabs(false, "Patient account")}
+          <form id="form-auth-patient-reset" class="space-y-3 text-xs">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Choose a new password</h4>
+              <p class="text-xs text-slate-500 mt-1">Enter a new password of at least 8 characters for your Patient Portal account.</p>
+            </div>
+            <div>
+              <label for="reset-pat-pwd" class="font-semibold text-slate-700 block mb-1">New password</label>
+              <input id="reset-pat-pwd" type="password" autocomplete="new-password" minlength="8" placeholder="Min 8 characters" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+            </div>
+            <div>
+              <label for="reset-pat-pwd2" class="font-semibold text-slate-700 block mb-1">Confirm new password</label>
+              <input id="reset-pat-pwd2" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+            </div>
+            <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
+              Update Password &amp; Sign In
+            </button>
+            <button type="button" data-tab-btn="login" class="w-full h-9 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              Back to Log in
+            </button>
+            ${status}
+          </form>
+        `;
+      }
 
       if (!isSignup) {
         return `
@@ -360,7 +419,7 @@
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="in-pat-pwd" class="font-semibold text-slate-700">Password</label>
-                <button id="btn-patient-forgot" type="button" class="text-[11px] font-semibold text-tealbrand hover:underline">Need help signing in?</button>
+                <button id="btn-patient-forgot" type="button" class="text-[11px] font-semibold text-tealbrand hover:underline">Forgot password?</button>
               </div>
               <input id="in-pat-pwd" type="password" autocomplete="current-password" placeholder="Enter your password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
@@ -387,7 +446,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="up-pat-phone" class="font-semibold text-slate-700 block mb-1">Mobile (10 Digits)</label>
-                <input id="up-pat-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98XXXXXXXX" required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
+                <input id="up-pat-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="98XXXXXXXX or +91..." required class="h-10 w-full px-3 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
               </div>
               <div>
                 <label for="up-pat-age" class="font-semibold text-slate-700 block mb-1">Age (Years)</label>
@@ -443,6 +502,7 @@
               <span>Open Doctor Workspace</span>
               <span class="icon icon-arrow-right"></span>
             </button>
+            <p id="staff-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>
           </form>
           ${renderDemoLoginBox("doctor")}
         `;
@@ -470,6 +530,7 @@
               <span>Open Receptionist Desk</span>
               <span class="icon icon-arrow-right"></span>
             </button>
+            <p id="staff-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>
           </form>
           ${renderDemoLoginBox("receptionist")}
         `;
@@ -497,6 +558,7 @@
               <span>Verify &amp; Open Admin Portal</span>
               <span class="icon icon-arrow-right"></span>
             </button>
+            <p id="staff-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>
           </form>
           ${renderDemoLoginBox("admin")}
         `;
@@ -555,12 +617,38 @@
       window.CareWellAuth.closeModal();
     });
 
-    const setPatientStatus = (message) => {
-      const status = $("#patient-auth-status", container);
-      if (status) status.textContent = message;
+    const setStatus = (targetId, message, isError = false) => {
+      const status = $(targetId, container);
+      if (!status) return;
+      status.textContent = message || "";
+      status.className = isError
+        ? "text-xs font-semibold text-red-600 min-h-[1rem]"
+        : "text-xs text-slate-600 min-h-[1rem]";
     };
+    const setPatientStatus = (message, isError = false) => setStatus("#patient-auth-status", message, isError);
+    const setStaffStatus = (message, isError = false) => setStatus("#staff-auth-status", message, isError);
     const setBusy = (form, busy) => {
-      $$("button", form).forEach((btn) => { btn.disabled = busy; });
+      if (form) form.dataset.submitting = busy ? "true" : "false";
+      $$("button, input[type='submit']", form).forEach((btn) => { btn.disabled = busy; });
+    };
+    const bindStaffLogin = (formSelector, submitHandler) => {
+      const form = $(formSelector, container);
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (form.dataset.submitting === "true") return;
+        setBusy(form, true);
+        setStaffStatus("Signing in...");
+        try {
+          await submitHandler(form);
+        } catch (error) {
+          const msg = error?.message || "Invalid credentials.";
+          setStaffStatus(msg, true);
+          showToast(msg);
+        } finally {
+          setBusy(form, false);
+        }
+      });
     };
 
     // Google sign-in / sign-up (Firebase verifies the Google account's email).
@@ -574,7 +662,7 @@
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         finishPatientSignIn(result.patient);
       } catch (error) {
-        setPatientStatus(error.message);
+        setPatientStatus(error.message, true);
         showToast(error.message);
       } finally {
         btn.disabled = false;
@@ -585,10 +673,17 @@
     $("#form-auth-patient-login", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
+      if (form.dataset.submitting === "true") return;
       const email = $("#in-pat-email", container)?.value.trim().toLowerCase() || "";
       const password = $("#in-pat-pwd", container)?.value || "";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
-      if (!password) return showToast("Enter your password.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setPatientStatus("Enter a valid email address.", true);
+        return showToast("Enter a valid email address.");
+      }
+      if (!password) {
+        setPatientStatus("Enter your password.", true);
+        return showToast("Enter your password.");
+      }
       setBusy(form, true);
       setPatientStatus("Signing you in...");
       try {
@@ -596,7 +691,7 @@
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         finishPatientSignIn(result.patient);
       } catch (error) {
-        setPatientStatus(error.message);
+        setPatientStatus(error.message, true);
         showToast(error.message);
       } finally {
         setBusy(form, false);
@@ -604,28 +699,111 @@
     });
 
     $("#btn-patient-forgot", container)?.addEventListener("click", () => {
-      const msg = "If you forgot your password, sign in with Google or contact the clinic desk (+91 98765 43210).";
-      setPatientStatus(msg);
-      showToast(msg);
+      const prefill = $("#in-pat-email", container)?.value.trim().toLowerCase() || "";
+      currentAuthTab = "forgot";
+      reRenderContainer(container);
+      const emailInput = $("#forgot-pat-email", container);
+      if (emailInput && prefill) emailInput.value = prefill;
+      emailInput?.focus();
+    });
+
+    $("#form-auth-patient-forgot", container)?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      if (form.dataset.submitting === "true") return;
+      const email = $("#forgot-pat-email", container)?.value.trim().toLowerCase() || "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setPatientStatus("Enter a valid email address.", true);
+        return showToast("Enter a valid email address.");
+      }
+      setBusy(form, true);
+      setPatientStatus("Sending reset link...");
+      try {
+        const result = await window.CareWellApi.requestPasswordReset(email);
+        const msg = result.message || "If an email-and-password account exists, a reset link has been sent.";
+        setPatientStatus(msg);
+        showToast(msg);
+      } catch (error) {
+        setPatientStatus(error.message, true);
+        showToast(error.message);
+      } finally {
+        setBusy(form, false);
+      }
+    });
+
+    $("#form-auth-patient-reset", container)?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      if (form.dataset.submitting === "true") return;
+      const pwd = $("#reset-pat-pwd", container)?.value || "";
+      const pwd2 = $("#reset-pat-pwd2", container)?.value || "";
+      if (!currentResetToken) {
+        setPatientStatus("Missing password reset link. Request a new reset email.", true);
+        return showToast("Missing password reset link.");
+      }
+      if (pwd.length < 8) {
+        setPatientStatus("New password must be at least 8 characters.", true);
+        return showToast("New password must be at least 8 characters.");
+      }
+      if (pwd !== pwd2) {
+        setPatientStatus("Passwords do not match.", true);
+        return showToast("Passwords do not match.");
+      }
+      setBusy(form, true);
+      setPatientStatus("Updating your password...");
+      try {
+        const result = await window.CareWellApi.resetPatientPassword(currentResetToken, pwd);
+        currentResetToken = "";
+        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+        finishPatientSignIn(result.patient);
+      } catch (error) {
+        setPatientStatus(error.message, true);
+        showToast(error.message);
+      } finally {
+        setBusy(form, false);
+      }
     });
 
     // Patient Sign Up: user sets details + password and logs in immediately.
     $("#form-auth-patient-signup", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
+      if (form.dataset.submitting === "true") return;
       const name = $("#up-pat-name", container)?.value.trim() || "";
       const email = $("#up-pat-email", container)?.value.trim().toLowerCase() || "";
-      const phone = ($("#up-pat-phone", container)?.value || "").replace(/\D/g, "");
-      const age = parseInt($("#up-pat-age", container)?.value || "", 10);
+      const phoneInput = $("#up-pat-phone", container);
+      const phone = normalizePhone(phoneInput?.value || "");
+      const ageRaw = ($("#up-pat-age", container)?.value || "").trim();
+      const age = Number(ageRaw);
       const gender = $("#up-pat-gender", container)?.value || "";
       const pwd = $("#up-pat-pwd", container)?.value || "";
       const pwd2 = $("#up-pat-pwd2", container)?.value || "";
 
-      if (name.length < 2) return showToast("Please enter your full name.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address.");
-      if (!/^\d{10}$/.test(phone)) return showToast("Please enter a valid 10-digit mobile number.");
-      if (pwd.length < 8) return showToast("Password must be at least 8 characters.");
-      if (pwd !== pwd2) return showToast("Passwords do not match.");
+      if (name.length < 2) {
+        setPatientStatus("Please enter your full name.", true);
+        return showToast("Please enter your full name.");
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setPatientStatus("Enter a valid email address.", true);
+        return showToast("Enter a valid email address.");
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        setPatientStatus("Please enter a valid 10-digit mobile number.", true);
+        return showToast("Please enter a valid 10-digit mobile number.");
+      }
+      if (phoneInput) phoneInput.value = phone;
+      if (!ageRaw || !Number.isInteger(age) || age < 1 || age > 110) {
+        setPatientStatus("Please enter a valid age between 1 and 110.", true);
+        return showToast("Please enter a valid age between 1 and 110.");
+      }
+      if (pwd.length < 8) {
+        setPatientStatus("Password must be at least 8 characters.", true);
+        return showToast("Password must be at least 8 characters.");
+      }
+      if (pwd !== pwd2) {
+        setPatientStatus("Passwords do not match.", true);
+        return showToast("Passwords do not match.");
+      }
 
       setBusy(form, true);
       setPatientStatus("Creating your account...");
@@ -634,14 +812,14 @@
           name,
           email,
           phone,
-          age: Number.isFinite(age) ? age : 30,
+          age,
           gender,
           password: pwd
         });
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
         finishPatientSignIn(result.patient);
       } catch (error) {
-        setPatientStatus(error.message);
+        setPatientStatus(error.message, true);
         showToast(error.message);
       } finally {
         setBusy(form, false);
@@ -649,16 +827,13 @@
     });
 
     // 3. Doctor Login Submit
-    $("#form-auth-doc-login", container)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const username = $("#in-doc-select", container)?.value.trim();
-      const password = $("#in-doc-pin", container)?.value;
-      try {
-        const result = await window.CareWellApi.loginDoctor(username, password);
-        localStorage.setItem("carewell_doctor_auth_id", result.doctor.id);
-        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
-        window.location.href = "/doctor";
-      } catch (error) { showToast(error.message); }
+    bindStaffLogin("#form-auth-doc-login", async () => {
+      const username = ($("#in-doc-select", container)?.value || "").trim();
+      const password = $("#in-doc-pin", container)?.value || "";
+      const result = await window.CareWellApi.loginDoctor(username, password);
+      localStorage.setItem("carewell_doctor_auth_id", result.doctor.id);
+      localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+      window.location.href = "/doctor";
     });
 
     // 5. Staff Sign Up (Doctor / Receptionist / Admin)
@@ -670,6 +845,7 @@
     $("#form-auth-staff-signup", container)?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
+      if (form.dataset.submitting === "true") return;
       const role = form.dataset.signupRole || "doctor";
       const name = $("#up-staff-name", container)?.value.trim() || "";
       const username = ($("#up-staff-username", container)?.value || "").trim().toLowerCase();
@@ -677,10 +853,23 @@
       const password2 = $("#up-staff-pwd2", container)?.value || "";
       const inviteCode = ($("#up-staff-invite", container)?.value || "").trim();
 
-      if (name.length < 2) return showToast("Please enter full name.");
-      if (!/^[a-z0-9._@-]{3,80}$/.test(username)) return showToast("Username must be 3-80 characters (a-z, 0-9, . _ @ -).");
-      if (password.length < 8) return showToast("Password must be at least 8 characters.");
-      if (password !== password2) return showToast("Passwords do not match.");
+      if (name.length < 2) {
+        setStaffStatus("Please enter full name.", true);
+        return showToast("Please enter full name.");
+      }
+      if (!/^[a-z0-9._@-]{3,80}$/.test(username)) {
+        const msg = "Username must be 3-80 characters (a-z, 0-9, . _ @ -).";
+        setStaffStatus(msg, true);
+        return showToast(msg);
+      }
+      if (password.length < 8) {
+        setStaffStatus("Password must be at least 8 characters.", true);
+        return showToast("Password must be at least 8 characters.");
+      }
+      if (password !== password2) {
+        setStaffStatus("Passwords do not match.", true);
+        return showToast("Passwords do not match.");
+      }
 
       const payload = { role, name, username, password, inviteCode };
       if (role === "doctor") {
@@ -693,6 +882,7 @@
       }
 
       setBusy(form, true);
+      setStaffStatus("Creating account...");
       try {
         const result = await window.CareWellApi.signupStaff(payload);
         localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
@@ -708,46 +898,73 @@
           window.location.href = "/admin";
         }
       } catch (error) {
-        showToast(error.message || "Could not create staff account.");
+        const msg = error.message || "Could not create staff account.";
+        setStaffStatus(msg, true);
+        showToast(msg);
       } finally {
         setBusy(form, false);
       }
     });
 
     // 6. Admin Login Submit
-    $("#form-auth-admin-login", container)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const username = $("#in-admin-user", container)?.value.trim();
-      const password = $("#in-admin-pwd", container)?.value;
-      try {
-        await window.CareWellApi.loginAdmin(username, password);
-        localStorage.setItem("carewell_admin_auth", "true");
-        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
-        window.location.href = "/admin";
-      } catch (error) { showToast(error.message); }
+    bindStaffLogin("#form-auth-admin-login", async () => {
+      const username = ($("#in-admin-user", container)?.value || "").trim();
+      const password = $("#in-admin-pwd", container)?.value || "";
+      await window.CareWellApi.loginAdmin(username, password);
+      localStorage.setItem("carewell_admin_auth", "true");
+      localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+      window.location.href = "/admin";
     });
 
-    // Staff accounts can only be provisioned in the authenticated admin portal.
-
     // 7. Receptionist Login
-    $("#form-auth-rec-login", container)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    bindStaffLogin("#form-auth-rec-login", async () => {
       const user = ($("#in-rec-user", container)?.value || "").trim();
       const pin = ($("#in-rec-pin", container)?.value || "").trim();
-      try {
-        const result = await window.CareWellApi.loginReceptionist(user, pin);
-        localStorage.setItem("carewell_receptionist_auth", "true");
-        localStorage.setItem("carewell_staff_name", result.receptionist.name);
-        localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
-        window.location.href = "/receptionist";
-      } catch (error) { showToast(error.message); }
+      const result = await window.CareWellApi.loginReceptionist(user, pin);
+      localStorage.setItem("carewell_receptionist_auth", "true");
+      localStorage.setItem("carewell_staff_name", result.receptionist.name);
+      localStorage.setItem("carewell_session_exp", String(Date.now() + 86400000));
+      window.location.href = "/receptionist";
     });
   }
 
-  function reRenderContainer(container) {
+  function reRenderContainer(container, preserveInputs = false) {
+    const savedValues = {};
+    let activeId = "";
+    let selStart = null;
+    let selEnd = null;
+    if (preserveInputs) {
+      const active = document.activeElement;
+      if (active && container.contains(active) && active.id) {
+        activeId = active.id;
+        try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (_) {}
+      }
+      $$("input[id], select[id], textarea[id]", container).forEach((el) => {
+        savedValues[el.id] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value;
+      });
+    }
+
     container.innerHTML = getAuthFormHtml(currentAuthRole, currentAuthTab);
     bindAuthFormEvents(container);
     refreshIcons();
+
+    if (preserveInputs) {
+      Object.entries(savedValues).forEach(([id, value]) => {
+        const el = container.querySelector(`#${CSS.escape(id)}`);
+        if (!el) return;
+        if (el.type === "checkbox" || el.type === "radio") el.checked = Boolean(value);
+        else el.value = value;
+      });
+      if (activeId) {
+        const activeEl = container.querySelector(`#${CSS.escape(activeId)}`);
+        if (activeEl) {
+          activeEl.focus({ preventScroll: true });
+          if (selStart !== null && selEnd !== null) {
+            try { activeEl.setSelectionRange(selStart, selEnd); } catch (_) {}
+          }
+        }
+      }
+    }
   }
 
   // Public Interface
@@ -774,11 +991,12 @@
 
       modalBox.classList.remove("hidden");
       const slot = $("#auth-modal-content-slot", modalBox);
+      const wasConfigLoaded = authRuntimeConfig.loaded;
       bindAuthFormEvents(slot);
       refreshIcons();
       ensureAuthRuntimeConfig().then(() => {
-        if ($("#carewell-auth-modal-root") && slot && !slot.querySelector("input:focus")) {
-          reRenderContainer(slot);
+        if (!wasConfigLoaded && $("#carewell-auth-modal-root") && slot && slot.isConnected) {
+          reRenderContainer(slot, true);
         }
       });
     },
@@ -788,17 +1006,19 @@
       if (modalBox) modalBox.remove();
     },
 
-    mountPageAuth(containerSelector, initialRole = "patient", initialTab = "login") {
+    mountPageAuth(containerSelector, initialRole = "patient", initialTab = "login", resetToken = "") {
       const container = $(containerSelector);
       if (!container) return;
       currentAuthRole = initialRole;
       currentAuthTab = initialTab;
+      if (resetToken) currentResetToken = resetToken;
+      const wasConfigLoaded = authRuntimeConfig.loaded;
       container.innerHTML = getAuthFormHtml(currentAuthRole, currentAuthTab);
       bindAuthFormEvents(container);
       refreshIcons();
       ensureAuthRuntimeConfig().then(() => {
-        if (!container.querySelector("input:focus")) {
-          reRenderContainer(container);
+        if (!wasConfigLoaded && container.isConnected) {
+          reRenderContainer(container, true);
         }
       });
       window.CareWellApi?.completeGoogleRedirect?.()

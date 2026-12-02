@@ -70,7 +70,10 @@
           <input id="patient-login-email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <div>
-          <label for="patient-login-password" class="font-semibold text-slate-700 block mb-1">Password</label>
+          <div class="flex items-center justify-between mb-1">
+            <label for="patient-login-password" class="font-semibold text-slate-700">Password</label>
+            <a href="/login?role=patient&tab=forgot" class="text-[11px] font-semibold text-tealbrand hover:underline">Forgot password?</a>
+          </div>
           <input id="patient-login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
         </div>
         <button type="submit" class="w-full h-11 rounded-xl bg-tealbrand text-white text-sm font-semibold hover:bg-[#083D54] transition shadow-xs">
@@ -275,14 +278,14 @@
     <a href="/#doctors" class="py-2 rounded-xl bg-tealbrand text-white text-center font-bold">+ Book</a>
   </nav>
 
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/vendor/lucide.min.js"></script>
   <script src="/js/core.js"></script>
-  <script src="data.js?v=20261202-5"></script>
-  <script src="api.js?v=20261202-5"></script>
-  <script src="file-store.js?v=20261202-5"></script>
-  <script src="security.js?v=20261202-5"></script>
-  <script src="auth.js?v=20261202-5"></script>
-  <script src="patient.js?v=20261202-5"></script>
+  <script src="data.js?v=20261202-6"></script>
+  <script src="api.js?v=20261202-6"></script>
+  <script src="file-store.js?v=20261202-6"></script>
+  <script src="security.js?v=20261202-6"></script>
+  <script src="auth.js?v=20261202-6"></script>
+  <script src="patient.js?v=20261202-6"></script>
   <script src="pwa.js" defer></script>
 </body>
 </html>

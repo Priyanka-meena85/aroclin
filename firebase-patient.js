@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { normalizeEmail } = require("./firebase-otp");
+const { normalizeEmail } = require("./src/server/email");
 
 function emailMappingDocumentId(email, documentSecret) {
   const normalizedEmail = normalizeEmail(email);
@@ -43,7 +43,7 @@ async function saveFirebasePatientMapping({ fieldValue, firestore, uid, email, p
     const mapping = await transaction.get(mappingRef);
     const mappedUid = mapping.exists ? mapping.data().uid : "";
     if (mappedUid && mappedUid !== uid) {
-      throw new Error("This email is already linked to a different Firebase account.");
+      throw Object.assign(new Error("This email is already linked to a different Firebase account."), { code: "mapping/conflict" });
     }
     const timestamp = fieldValue.serverTimestamp();
     transaction.set(mappingRef, { uid, patientId, updatedAt: timestamp }, { merge: true });
