@@ -712,6 +712,56 @@ html.dark-mode .hero-orb-2 {
   border-radius: 14px 14px 14px 2px;
 }
 
+html.dark-mode #wa-chat-body,
+html.dark-mode #wa-reel-modal {
+  background-color: #0b141a !important;
+  color: #e9edef !important;
+}
+
+html.dark-mode #wa-quick-bar,
+html.dark-mode #wa-chat-form {
+  background-color: #111b21 !important;
+  border-color: #1e3554 !important;
+}
+
+html.dark-mode .chat-bubble-bot {
+  background-color: #202c33 !important;
+  color: #e9edef !important;
+  border: 1px solid #2a3942;
+}
+
+html.dark-mode .chat-bubble-patient {
+  background-color: #005c4b !important;
+  color: #e9edef !important;
+  border: 1px solid #0a7862;
+}
+
+html.dark-mode .chat-bubble-bot .text-slate-800,
+html.dark-mode .chat-bubble-bot .text-slate-900,
+html.dark-mode .chat-bubble-patient .text-slate-800,
+html.dark-mode .chat-bubble-patient .text-slate-900 {
+  color: #e9edef !important;
+}
+
+html.dark-mode .chat-bubble-bot .text-slate-400,
+html.dark-mode .chat-bubble-patient .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .chat-bubble-bot .text-\[\#075E54\],
+html.dark-mode .chat-bubble-bot [class*="text-[#075E54]"] {
+  color: #5eead4 !important;
+}
+
+html.dark-mode #wa-chat-body a,
+html.dark-mode #wa-reel-modal a {
+  color: #7dd3fc;
+}
+
+html.dark-mode .typing-dot {
+  background-color: #25d366;
+}
+
 /* Live Queue Stepper */
 .queue-step-node {
   position: relative;

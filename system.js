@@ -429,7 +429,7 @@
         </div>
 
         <!-- Quick Action Suggestion Pills -->
-        <div class="bg-[#f0f2f5] px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs">
+        <div id="wa-quick-bar" class="bg-[#f0f2f5] px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs">
           <button type="button" data-wa-quick="1" class="shrink-0 px-3 py-1 rounded-full bg-white border border-sky-200 text-tealbrand font-medium hover:bg-sky-50">
             1. Confirm Appointment
           </button>
