@@ -17,6 +17,7 @@ process.env.NODE_ENV = "test";
 process.env.DEMO_AUTH_ENABLED = "false";
 
 const { server, createJwt, isPublicStaticFile, checkRateLimit } = require("../server");
+const { getPublicFirebaseConfig } = require("../src/server/firebase");
 
 let baseUrl;
 test.before(async () => {
@@ -106,4 +107,31 @@ test("demo login and unauthorized staff signup remain blocked when DEMO_AUTH_ENA
   const cfg = await cfgRes.json();
   assert.equal(cfg.demoAuthEnabled, false);
   assert.equal(cfg.demoAccounts, null);
+});
+
+test("getPublicFirebaseConfig sanitizes pasted env prefixes and infers projectId/authDomain", () => {
+  const prev = {
+    FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
+    FIREBASE_APP_ID: process.env.FIREBASE_APP_ID,
+    FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
+    FIREBASE_AUTH_DOMAIN: process.env.FIREBASE_AUTH_DOMAIN,
+    FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL,
+    FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY
+  };
+  try {
+    process.env.FIREBASE_API_KEY = "FIREBASE_API_KEY\n\nAIzaSyTestKey1234567890abcdefghijk";
+    process.env.FIREBASE_APP_ID = "FIREBASE_APP_ID=1:123456:web:abcdef123456";
+    process.env.FIREBASE_PROJECT_ID = "";
+    process.env.FIREBASE_AUTH_DOMAIN = "";
+    process.env.FIREBASE_PRIVATE_KEY = "";
+    process.env.FIREBASE_CLIENT_EMAIL = "firebase-adminsdk@carewell-9ec02.iam.gserviceaccount.com";
+
+    const cfg = getPublicFirebaseConfig();
+    assert.equal(cfg.apiKey, "AIzaSyTestKey1234567890abcdefghijk");
+    assert.equal(cfg.appId, "1:123456:web:abcdef123456");
+    assert.equal(cfg.projectId, "carewell-9ec02");
+    assert.equal(cfg.authDomain, "carewell-9ec02.firebaseapp.com");
+  } finally {
+    Object.assign(process.env, prev);
+  }
 });

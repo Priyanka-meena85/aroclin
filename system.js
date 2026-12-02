@@ -12,6 +12,7 @@
   "use strict";
 
   const $s = (selector) => document.querySelector(selector);
+  const $$s = (selector) => document.querySelectorAll(selector);
   const {
     escapeHtml: sEscapeHtml,
     readJson: sReadJson,

@@ -234,6 +234,10 @@ async function handleAuthRoutes(ctx) {
       sendJson(res, 200, { success: true, token, patient });
     } catch (error) {
       console.error("Firebase patient session exchange failed:", error.code || "firebase_session_error");
+      if (error.message && error.message.startsWith("Firebase Admin is not configured")) {
+        sendJson(res, 503, { error: error.message });
+        return true;
+      }
       sendJson(res, 401, { error: "Firebase patient authentication could not be verified. Please sign in again." });
     }
     return true;

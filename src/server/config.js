@@ -78,10 +78,13 @@ const DEMO_ACCOUNTS = Object.freeze({
 
 const WHATSAPP_API_VERSION = process.env.WHATSAPP_API_VERSION || "v27.0";
 const ALLOWED_ORIGINS = new Set(
-  (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://clinic-demo-self-xi.vercel.app")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean)
+  [
+    ...(process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://clinic-demo-self-xi.vercel.app,https://arolin.vercel.app")
+      .split(",")
+      .map((origin) => origin.trim()),
+    String(process.env.SITE_URL || "").trim().replace(/\/$/, ""),
+    process.env.VERCEL_URL ? `https://${String(process.env.VERCEL_URL).trim()}` : ""
+  ].filter(Boolean)
 );
 
 module.exports = {

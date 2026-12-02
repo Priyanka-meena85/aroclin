@@ -106,6 +106,7 @@
     demoAuthEnabled: false,
     staffSignupRequiresInvite: true,
     firebaseConfigured: false,
+    missingFirebaseVars: [],
     demoAccounts: null
   };
   let authConfigPromise = null;
@@ -116,11 +117,16 @@
         .then((res) => (res.ok ? res.json() : {}))
         .then((cfg) => {
           const fc = cfg?.firebaseConfig || {};
+          const missing = [];
+          if (!fc.apiKey) missing.push("FIREBASE_API_KEY");
+          if (!fc.appId) missing.push("FIREBASE_APP_ID");
+          if (!fc.projectId) missing.push("FIREBASE_PROJECT_ID");
           authRuntimeConfig = {
             loaded: true,
             demoAuthEnabled: Boolean(cfg?.demoAuthEnabled),
             staffSignupRequiresInvite: cfg?.staffSignupRequiresInvite !== false,
-            firebaseConfigured: Boolean(fc.apiKey && fc.appId && fc.projectId),
+            firebaseConfigured: missing.length === 0,
+            missingFirebaseVars: missing,
             demoAccounts: cfg?.demoAccounts || null
           };
           if (authRuntimeConfig.firebaseConfigured && !authRuntimeConfig.demoAuthEnabled) {
@@ -343,7 +349,7 @@
           </button>
           ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? `
             <p class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
-              Google Sign-In needs <code>FIREBASE_API_KEY</code> &amp; <code>FIREBASE_APP_ID</code> in server env (Firebase Console → Web App). Use <strong>Email OTP</strong> below anytime.
+              Google Sign-In needs <code>${escapeHtml((authRuntimeConfig.missingFirebaseVars.length ? authRuntimeConfig.missingFirebaseVars : ["FIREBASE_API_KEY", "FIREBASE_APP_ID", "FIREBASE_PROJECT_ID"]).join(", "))}</code> in server env. Use <strong>Email OTP</strong> below anytime.
             </p>` : ""}
           <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-400" aria-hidden="true">
             <span class="h-px flex-1 bg-slate-200"></span><span>or</span><span class="h-px flex-1 bg-slate-200"></span>

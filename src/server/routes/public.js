@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const { DEMO_ACCOUNTS, DEMO_AUTH_ENABLED } = require("../config");
 const { saveDb } = require("../db");
+const { getPublicFirebaseConfig } = require("../firebase");
 const { parseJsonBody, sendJson } = require("../http");
 const { checkRateLimit, issueCsrfToken } = require("../security");
 
@@ -49,7 +50,6 @@ async function handlePublicRoutes(ctx) {
   }
 
   if (pathname === "/api/public-config" && req.method === "GET") {
-    const firebaseProjectId = String(process.env.FIREBASE_PROJECT_ID || "").trim();
     sendJson(res, 200, {
       demoAuthEnabled: DEMO_AUTH_ENABLED,
       staffSignupRequiresInvite: !DEMO_AUTH_ENABLED,
@@ -62,12 +62,7 @@ async function handlePublicRoutes(ctx) {
       googleReviewUrl: process.env.GOOGLE_REVIEW_URL || "https://www.google.com/maps/search/?api=1&query=214+MG+Road+Camp+Pune",
       clarityProjectId: String(process.env.MICROSOFT_CLARITY_PROJECT_ID || "").trim(),
       googleAnalyticsId: String(process.env.GOOGLE_ANALYTICS_ID || "").trim(),
-      firebaseConfig: {
-        apiKey: String(process.env.FIREBASE_API_KEY || "").trim(),
-        authDomain: String(process.env.FIREBASE_AUTH_DOMAIN || (firebaseProjectId ? `${firebaseProjectId}.firebaseapp.com` : "")).trim(),
-        projectId: firebaseProjectId,
-        appId: String(process.env.FIREBASE_APP_ID || "").trim()
-      }
+      firebaseConfig: getPublicFirebaseConfig()
     });
     return true;
   }
