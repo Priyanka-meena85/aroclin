@@ -21,10 +21,6 @@ body {
   overflow-x: clip;
 }
 
-.hidden {
-  display: none !important;
-}
-
 main section[id] {
   scroll-margin-top: 4.5rem;
 }
