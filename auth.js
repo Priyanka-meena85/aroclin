@@ -177,9 +177,9 @@
 
   function renderAuthTabs(isSignup, label) {
     if (/^admin/i.test(label)) return "";
-    const tabClass = (active) => `h-9 rounded-xl transition ${active ? "bg-white text-tealbrand shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
+    const tabClass = (active) => `auth-tab-btn h-9 rounded-xl transition ${active ? "is-active bg-white text-tealbrand shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
     return `
-      <div class="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-xs font-semibold mb-4" role="tablist" aria-label="${escapeHtml(label)}">
+      <div class="auth-tablist grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 border border-slate-200/80 p-1 text-xs font-semibold mb-4" role="tablist" aria-label="${escapeHtml(label)}">
         <button type="button" role="tab" aria-selected="${!isSignup}" data-tab-btn="login" class="${tabClass(!isSignup)}">Log in</button>
         <button type="button" role="tab" aria-selected="${isSignup}" data-tab-btn="signup" class="${tabClass(isSignup)}">Sign up</button>
       </div>`;
@@ -337,7 +337,7 @@
           </div>
         </div>
         ${inviteField}
-        <button type="submit" class="w-full h-11 rounded-xl ${role === "admin" ? "bg-slate-900 hover:bg-slate-800" : "bg-tealbrand hover:bg-[#083D54]"} text-white text-sm font-semibold transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
+        <button type="submit" class="w-full h-11 rounded-xl ${role === "admin" ? "btn-auth-admin-submit bg-slate-900 hover:bg-slate-800" : "bg-tealbrand hover:bg-[#083D54]"} text-white text-sm font-semibold transition shadow-xs flex items-center justify-center gap-1.5 mt-2">
           <span>Create ${roleTitles[role]} Account &amp; Sign In</span>
           <span class="icon icon-check"></span>
         </button>
@@ -354,15 +354,11 @@
       const googleIcon = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
       const header = `
           ${renderAuthTabs(isSignup, "Patient account")}
-          <button id="btn-patient-google" type="button" class="w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2 ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? "opacity-80" : ""}">
+          <button id="btn-patient-google" type="button" class="btn-google-auth w-full h-11 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-2">
             ${googleIcon}
             <span>${isSignup ? "Sign up with Google" : "Continue with Google"}</span>
           </button>
-          ${authRuntimeConfig.loaded && !authRuntimeConfig.firebaseConfigured ? `
-            <p class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
-              Google Sign-In needs <code>${escapeHtml((authRuntimeConfig.missingFirebaseVars.length ? authRuntimeConfig.missingFirebaseVars : ["FIREBASE_API_KEY", "FIREBASE_APP_ID", "FIREBASE_PROJECT_ID"]).join(", "))}</code> in server env. Use <strong>Email &amp; Password</strong> below anytime.
-            </p>` : ""}
-          <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-400" aria-hidden="true">
+          <div class="flex items-center gap-3 my-3.5 text-[11px] text-slate-500" aria-hidden="true">
             <span class="h-px flex-1 bg-slate-200"></span><span>or use email &amp; password</span><span class="h-px flex-1 bg-slate-200"></span>
           </div>`;
       const status = `<p id="patient-auth-status" class="text-xs text-slate-500 min-h-[1rem]" aria-live="polite"></p>`;
@@ -563,7 +559,7 @@
               <label for="in-admin-pwd" class="font-semibold text-slate-700 block mb-1">Admin Password</label>
               <input id="in-admin-pwd" type="password" autocomplete="current-password" placeholder="Enter Admin Password" required class="h-11 w-full px-3.5 text-sm rounded-xl border border-sky-200 outline-none focus:border-tealbrand">
             </div>
-            <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center justify-center gap-1.5">
+            <button type="submit" class="btn-auth-admin-submit w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center justify-center gap-1.5">
               <span>Verify &amp; Open Admin Portal</span>
               <span class="icon icon-arrow-right"></span>
             </button>

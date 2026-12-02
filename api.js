@@ -34,7 +34,7 @@
         const configResponse = await response.json();
         const config = configResponse.firebaseConfig;
         if (!config || !config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
-          throw new Error("Google sign-in needs FIREBASE_API_KEY and FIREBASE_APP_ID in .env or Vercel Environment Variables (from Firebase Console → Project Settings → Web App).");
+          throw new Error("Google sign-in is currently unavailable. Please sign in with your email and password.");
         }
 
         const sdkVersion = "10.14.1";

@@ -564,6 +564,32 @@ html.dark-mode .bg-slate-50,
 html.dark-mode [class*="bg-slate-50\/"] {
   background-color: #0d192b !important;
 }
+html.dark-mode .bg-slate-100,
+html.dark-mode [class*="bg-slate-100\/"] {
+  background-color: #0d192b !important;
+}
+html.dark-mode .bg-slate-200,
+html.dark-mode [class*="bg-slate-200\/"] {
+  background-color: #1e3554 !important;
+}
+html.dark-mode .bg-sky-100,
+html.dark-mode [class*="bg-sky-100\/"] {
+  background-color: #152e4a !important;
+}
+html.dark-mode .hover\:bg-slate-50:hover,
+html.dark-mode .hover\:bg-slate-100:hover,
+html.dark-mode .hover\:bg-white:hover {
+  background-color: #172c48 !important;
+}
+html.dark-mode .hover\:bg-sky-50:hover,
+html.dark-mode .hover\:bg-sky-100:hover,
+html.dark-mode .hover\:bg-mint:hover {
+  background-color: #183454 !important;
+}
+html.dark-mode .hover\:text-slate-900:hover,
+html.dark-mode .hover\:text-slate-800:hover {
+  color: #ffffff !important;
+}
 html.dark-mode #hold-free-slot-box {
   background: linear-gradient(135deg, #0f2236 0%, #111e33 100%) !important;
   border-color: #1e3554 !important;
@@ -592,8 +618,58 @@ html.dark-mode .bg-tealbrand.text-white {
 }
 html.dark-mode [class*="border-sky-"],
 html.dark-mode .border-slate-200,
-html.dark-mode .border-slate-100 {
+html.dark-mode .border-slate-100,
+html.dark-mode .border-slate-300,
+html.dark-mode .border-slate-400 {
+  border-color: #243e61 !important;
+}
+.auth-tablist {
+  background-color: #eef4f8;
+  border-color: #dbe7f1;
+}
+.auth-tab-btn.is-active {
+  background-color: #ffffff;
+  color: #0b4f6c;
+}
+.auth-tab-btn:not(.is-active) {
+  background-color: transparent;
+  color: #475569;
+}
+.auth-tab-btn:not(.is-active):hover {
+  color: #0f172a;
+}
+html.dark-mode .auth-tablist {
+  background-color: #091322 !important;
   border-color: #1e3554 !important;
+}
+html.dark-mode .auth-tab-btn.is-active {
+  background-color: #0e6ba8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(14, 107, 168, 0.35);
+}
+html.dark-mode .auth-tab-btn:not(.is-active) {
+  background-color: transparent !important;
+  color: #cbd5e1 !important;
+}
+html.dark-mode .auth-tab-btn:not(.is-active):hover {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+  color: #ffffff !important;
+}
+html.dark-mode .btn-google-auth {
+  background-color: #152640 !important;
+  border-color: #2c4a73 !important;
+  color: #f8fafc !important;
+}
+html.dark-mode .btn-google-auth:hover {
+  background-color: #1c3254 !important;
+}
+html.dark-mode .btn-auth-admin-submit {
+  background-color: #1d3b5e !important;
+  border: 1px solid #38bdf8 !important;
+  color: #ffffff !important;
+}
+html.dark-mode .btn-auth-admin-submit:hover {
+  background-color: #254a75 !important;
 }
 html.dark-mode .bg-amber-50,
 html.dark-mode [class*="bg-amber-50\/"],
@@ -619,7 +695,7 @@ html.dark-mode textarea {
 }
 html.dark-mode input::placeholder,
 html.dark-mode textarea::placeholder {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 html.dark-mode .slot-btn {
   background-color: #0f2236;
@@ -706,6 +782,14 @@ html.dark-mode .hero-orb-2 {
 .chat-bubble-bot {
   background: #ffffff;
   border-radius: 14px 14px 14px 2px;
+}
+
+html.dark-mode #brand-logo-image {
+  display: none !important;
+}
+
+html:not(.dark-mode) #brand-logo-image-dark {
+  display: none !important;
 }
 
 html.dark-mode #wa-chat-body,

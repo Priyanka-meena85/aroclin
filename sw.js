@@ -1,4 +1,4 @@
-const CACHE_NAME = "carewell-pwa-v25";
+const CACHE_NAME = "carewell-pwa-v27";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -21,6 +21,7 @@ const APP_SHELL = [
   "/pwa.js",
   "/manifest.webmanifest",
   "/assets/aroclin-logo.png",
+  "/assets/aroclin-logo-dark.png",
   "/assets/aroclin-mark.png",
   "/icon-192.png",
   "/icon-512.png"

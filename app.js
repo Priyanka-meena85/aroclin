@@ -222,6 +222,7 @@ function updateHeaderBrand(name) {
   if (brandName) brandName.textContent = cleanName;
   const useAroclinLogo = cleanName.toLowerCase() === "aroclin";
   $("#brand-logo-image")?.classList.toggle("hidden", !useAroclinLogo);
+  $("#brand-logo-image-dark")?.classList.toggle("hidden", !useAroclinLogo);
   $("#brand-copy")?.classList.toggle("hidden", useAroclinLogo);
 }
 
@@ -719,8 +720,8 @@ function renderFooter() {
   const { clinic, nav } = CareWellData;
   const isAroclinBrand = String(clinic.name || "").trim().toLowerCase() === "aroclin";
   const brandMark = isAroclinBrand
-    ? '<img src="/assets/aroclin-mark.png" alt="" class="h-8 w-8 object-contain" decoding="async">'
-    : '<span class="icon icon-heart text-tealbrand"></span>';
+    ? '<img src="/assets/aroclin-mark.png?v=20261202-10" alt="" class="h-10 w-10 shrink-0 object-contain" decoding="async">'
+    : '<span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-tealbrand"><span class="icon icon-heart text-amber-300"></span></span>';
   $("#site-footer").innerHTML = `
     <!-- Medical Privacy & Role Access Banner -->
     <div class="mb-12 pb-8 border-b border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -749,9 +750,7 @@ function renderFooter() {
       <!-- Col 1: Brand & Credentials -->
       <div class="lg:col-span-2 space-y-4">
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-tealbrand shadow-xs">
-            ${brandMark}
-          </span>
+          ${brandMark}
           <div>
             <span class="block font-display text-xl font-bold leading-none text-white">${escapeHtml(clinic.name)}</span>
             <span class="block text-[11px] text-amber-300 font-medium mt-0.5">Primary Care & Multi-Speciality Clinic</span>
